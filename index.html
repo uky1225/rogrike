@@ -16,22 +16,23 @@
             background-color: #040406;
             color: #e0e0e0;
             font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
             width: 100vw;
             height: 100vh;
+            height: 100dvh;
+            margin: 0;
             overflow: hidden;
         }
 
         #game-container {
-            position: relative;
-            width: min(100vw, 177.78vh);
-            height: min(56.25vw, 100vh);
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
             background-color: #08080c;
-            box-shadow: 0 0 50px rgba(0, 0, 0, 0.95), 0 0 20px rgba(230, 0, 0, 0.2);
-            border: 2px solid #3a1515;
-            border-radius: 6px;
+            box-shadow: none;
+            border: 0;
+            border-radius: 0;
             overflow: hidden;
         }
 
@@ -616,6 +617,136 @@
         .modal-header .ui-icon, .help-title .ui-icon, .setting-section-title .ui-icon { width:16px; height:16px; }
         .upgrade-icon .ui-icon { width:24px; height:24px; margin:0; vertical-align:middle; }
         .upgrade-icon { display:grid; place-items:center; }
+
+        /* 더 커진 전투 HUD */
+        .player-status-container {
+            top: 14px; left: 14px;
+            width: 250px;
+            padding: 12px 14px;
+            border: 1.5px solid rgba(255,255,255,.28);
+            border-radius: 9px;
+        }
+        .bar-label { font-size: 15px; margin-bottom: 6px; }
+        .bar-bg { height: 17px; margin-bottom: 10px; border-radius: 4px; }
+        .xp-bar-bg { height: 14px; border-radius: 4px; }
+        .stage-hud { top: 126px; left: 14px; padding: 9px 13px; font-size: 14px; }
+        .level-status-panel { top: 14px; right: 14px; width: 238px; }
+        .status-panel-header { padding: 9px 11px; font-size: 14px; }
+        .status-panel-body { padding: 8px; gap: 6px; }
+        .status-item { grid-template-columns: 76px 68px 1fr; padding: 5px 7px; font-size: 12px; }
+        .status-name, .status-val { font-size: 12px; }
+        .status-grid { font-size: 11px; }
+        #boss-hud { top: 14px; width: min(610px, calc(100% - 560px)); padding: 10px 16px; }
+        .boss-name-title { font-size: 16px; margin-bottom: 8px; }
+        .boss-hp-bg { height: 20px; }
+        .boss-hp-text { font-size: 13px; }
+        .weapon-hud { bottom: 14px; padding: 9px 20px; font-size: 14px; }
+
+        #run-timer-hud {
+            position: absolute; left: 16px; bottom: 16px;
+            display: flex; flex-direction: column; gap: 5px;
+            min-width: 204px; padding: 12px 15px;
+            border: 1.5px solid rgba(255,190,120,.78);
+            border-radius: 8px;
+            background: linear-gradient(180deg, rgba(20,13,17,.96), rgba(7,7,12,.94));
+            box-shadow: 0 0 0 1px rgba(255,190,120,.10), 0 5px 18px rgba(0,0,0,.55);
+            pointer-events: none;
+            z-index: 4;
+        }
+        .run-timer-label { color: #e4b98d; font-size: 11px; font-weight: 900; letter-spacing: 1.6px; }
+        #run-timer-value { color: #fff3d9; font: 900 26px/1.15 ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(255,193,125,.2); }
+
+        /* 전 세계 플레이어 통합 생존 랭킹 TOP 10 */
+        #start-screen .lobby-record-panel {
+            position: absolute; left: 18px; bottom: 18px; z-index: 3;
+            width: min(370px, 34vw); max-height: min(76vh, 590px); overflow-y: auto;
+            padding: 13px 15px;
+            border: 1px solid rgba(255,193,125,.52);
+            border-radius: 9px;
+            background: linear-gradient(180deg, rgba(20,12,18,.96), rgba(9,8,13,.97));
+            box-shadow: 0 8px 28px rgba(0,0,0,.48);
+            text-align: left;
+            color: #ead8c6;
+            scrollbar-width: thin;
+            scrollbar-color: #a66a48 rgba(255,255,255,.06);
+        }
+        .lobby-record-heading { display:flex; align-items:center; justify-content:space-between; color:#ffc17d; font:800 11px/1.2 ui-monospace,monospace; letter-spacing:1.8px; margin-bottom:9px; }
+        .lobby-record-subheading { color:#9f8878; font:8px/1.4 ui-monospace,monospace; letter-spacing:1px; margin:-3px 0 9px; }
+        .record-live-dot { width:7px; height:7px; border-radius:50%; background:#68d69c; box-shadow:0 0 8px #68d69c; flex:0 0 7px; }
+        .my-record-row { display:flex; flex-direction:column; gap:4px; padding:8px 9px; border-left:2px solid #e77a48; background:rgba(255,255,255,.055); }
+        .my-record-row span { font-size:10px; color:#c5a68b; }
+        .my-record-row strong { color:#fff0dd; font-size:13px; overflow-wrap:anywhere; }
+        .lobby-record-list { list-style:none; display:flex; flex-direction:column; gap:3px; margin-top:9px; padding:0; counter-reset:rank; }
+        .lobby-record-list li { display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:center; gap:7px; min-height:31px; font-size:10px; color:#c8b9ae; border-bottom:1px solid rgba(255,255,255,.075); padding:4px 1px; }
+        .lobby-record-list .record-rank { color:#e8a36f; font:800 10px ui-monospace,monospace; text-align:center; }
+        .lobby-record-list li:nth-child(1) .record-rank { color:#ffd36b; }
+        .lobby-record-list li:nth-child(2) .record-rank { color:#d8dce4; }
+        .lobby-record-list li:nth-child(3) .record-rank { color:#ce916b; }
+        .lobby-record-list .record-person { display:flex; flex-direction:column; gap:2px; min-width:0; }
+        .lobby-record-list .record-name { color:#eee0d1; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .lobby-record-list .record-date { color:#8f8178; font:8px ui-monospace,monospace; white-space:nowrap; }
+        .lobby-record-list .record-time { color:#fff0d8; font:800 10px ui-monospace,monospace; white-space:nowrap; }
+        .lobby-record-list .empty-record { display:flex; justify-content:flex-start; color:#907f75; padding:9px 1px; }
+        .lobby-record-source { margin-top:8px; color:#85766e; font:8px ui-monospace,monospace; letter-spacing:1px; }
+
+        .final-run-time { color:#ffe0a6; font:700 16px ui-monospace,monospace; margin:5px 0 12px; font-variant-numeric:tabular-nums; }
+        .result-entry-form { width:min(410px,88vw); padding:12px 14px; border:1px solid rgba(255,193,125,.4); border-radius:7px; background:rgba(40,22,20,.72); margin:3px 0 6px; }
+        .result-entry-form label { display:block; color:#ffc17d; font-size:12px; font-weight:800; margin-bottom:7px; }
+        .result-entry-controls { display:flex; gap:7px; }
+        .record-name-input { flex:1; min-width:0; border:1px solid #936347; border-radius:4px; background:#120d12; color:#fff; padding:9px 10px; font:600 14px system-ui, sans-serif; user-select:text; outline:none; }
+        .record-name-input:focus { border-color:#ffc17d; box-shadow:0 0 0 2px rgba(255,193,125,.18); }
+        .result-entry-form .btn { min-width:104px; }
+        .result-entry-note { color:#bfa99b; font-size:10px; margin-top:7px; line-height:1.4; }
+
+        @media (max-width: 900px) {
+            .player-status-container { width: 205px; }
+            .bar-label { font-size: 13px; }
+            .bar-bg { height: 14px; }
+            .xp-bar-bg { height: 11px; }
+            .level-status-panel { width: 192px; }
+            .status-item { grid-template-columns: 62px 55px 1fr; font-size:10px; }
+            .status-name, .status-val { font-size:10px; }
+            .status-grid { font-size:9px; }
+            #boss-hud { width:min(390px, calc(100% - 430px)); }
+            .stage-hud { top:110px; font-size:12px; }
+            #start-screen .lobby-record-panel { width:290px; max-height:min(72vh, 500px); }
+        }
+        @media (max-width: 620px) {
+            .player-status-container { top:7px; left:7px; width:168px; padding:8px; }
+            .bar-label { font-size:11px; }
+            .bar-bg { height:11px; margin-bottom:6px; }
+            .xp-bar-bg { height:9px; }
+            .level-status-panel { top:7px; right:7px; width:150px; }
+            .status-panel-header { padding:6px 7px; font-size:10px; }
+            .status-panel-body { padding:5px; gap:3px; }
+            .status-item { grid-template-columns:50px 42px 1fr; padding:3px; font-size:8px; }
+            .status-name, .status-val, .status-grid { font-size:8px; }
+            #boss-hud { top:76px; width:calc(100% - 24px); }
+            .stage-hud { top:105px; left:7px; padding:5px 7px; font-size:9px; }
+            .weapon-hud { bottom:7px; padding:6px 8px; font-size:9px; gap:6px; }
+            #run-timer-hud { left:7px; bottom:7px; min-width:142px; padding:7px 9px; gap:3px; }
+            .run-timer-label { font-size:8px; }
+            #run-timer-value { font-size:18px; }
+            #start-screen { padding:20px 12px 28vh; }
+            #start-screen .lobby-record-panel { left:7px; bottom:7px; width:calc(100% - 14px); max-height:39vh; padding:7px 9px; }
+            .lobby-record-heading { font-size:9px; margin-bottom:6px; }
+            .lobby-record-subheading { font-size:7px; margin-bottom:5px; }
+            .my-record-row { padding:5px 7px; gap:2px; }
+            .my-record-row span { font-size:8px; }
+            .my-record-row strong { font-size:10px; }
+            .lobby-record-list { display:grid; grid-template-columns:1fr 1fr; gap:2px 9px; margin-top:5px; }
+            .lobby-record-list li { min-width:0; min-height:25px; grid-template-columns:16px minmax(0,1fr) auto; gap:4px; padding:2px 0; }
+            .lobby-record-list .record-rank, .lobby-record-list .record-time { font-size:8px; }
+            .lobby-record-list .record-name { font-size:8px; }
+            .lobby-record-list .record-date { font-size:6px; }
+            .lobby-record-source { margin-top:4px; font-size:6px; }
+            .game-title { font-size:36px; }
+            .game-subtitle { font-size:10px; margin-bottom:12px; }
+            .menu-buttons { width:min(220px,72vw); }
+            .lobby-caption { display:none; }
+            .result-entry-controls { flex-direction:column; }
+            .result-entry-form .btn { width:100%; }
+        }
 </style>
 </head>
 <body>
@@ -695,6 +826,10 @@
             <span id="weapon-bow-status"><svg class="ui-icon"><use href="#i-bow"/></svg> 장궁</span>
             <span style="margin-left:8px; color:#888;">[ESC]: 일시정지</span>
         </div>
+        <div id="run-timer-hud" aria-live="off">
+            <span class="run-timer-label">실시간 생존 시간</span>
+            <strong id="run-timer-value">00:00.000</strong>
+        </div>
     </div>
 
     <div id="start-screen">
@@ -708,24 +843,54 @@
             <button class="btn" id="btn-help">전투 가이드</button>
         </div>
         <p class="lobby-caption">LEVEL UP · ADAPT · DEFEAT THE FOUR GUARDIANS</p>
+        <aside class="lobby-record-panel" id="lobby-record-panel">
+            <div class="lobby-record-heading"><span>GLOBAL TOP 10</span><span class="record-live-dot" title="전체 기록 동기화"></span></div>
+            <div class="lobby-record-subheading">LONGEST SURVIVAL · ALL PLAYERS</div>
+            <div class="my-record-row">
+                <span>내 최근 기록</span>
+                <strong id="lobby-my-record">아직 기록이 없습니다.</strong>
+            </div>
+            <ol id="lobby-record-list" class="lobby-record-list">
+                <li class="empty-record">아직 등록된 기록이 없습니다.</li>
+            </ol>
+            <div id="lobby-record-source" class="lobby-record-source">GLOBAL TOP 10 · 전체 플레이어 기록 불러오는 중</div>
+        </aside>
     </div>
 
     <div id="game-over-screen">
         <h1 style="font-size: 36px; color: #ff3333; margin-bottom: 6px;">GAME OVER</h1>
         <p id="final-stage" style="font-size: 14px; color: #ffd700; margin-bottom: 4px;">도달 스테이지: STAGE 1</p>
         <p id="final-score" style="font-size: 13px; color: #ccc; margin-bottom: 4px;">처치한 몬스터: 0</p>
-        <p id="final-level" style="font-size: 12px; color: #00e676; margin-bottom: 16px;">최종 레벨: LV.1</p>
-        <div style="display: flex; gap: 8px;">
-            <button class="btn btn-start" id="btn-restart">다시 시작 (Enter)</button>
+        <p id="final-level" style="font-size: 12px; color: #00e676; margin-bottom: 5px;">최종 레벨: LV.1</p>
+        <p id="final-run-time" class="final-run-time">생존 시간: 00:00.000</p>
+        <form class="result-entry-form" id="gameover-record-form">
+            <label for="gameover-record-name">기록을 남길 이름</label>
+            <div class="result-entry-controls">
+                <input class="record-name-input" id="gameover-record-name" type="text" maxlength="16" autocomplete="nickname" placeholder="이름 입력 후 Enter" required>
+                <button class="btn btn-start" type="submit">기록 저장</button>
+            </div>
+            <p class="result-entry-note" id="gameover-record-note">Enter를 누르면 기록을 저장하고 로비로 돌아갑니다.</p>
+        </form>
+        <div style="display: flex; gap: 8px; margin-top: 8px;">
+            <button class="btn" id="btn-restart">다시 시작</button>
             <button class="btn" id="btn-home">홈으로 (ESC)</button>
         </div>
     </div>
 
     <div id="victory-screen">
         <h1 style="font-size: 40px; color: #ffd700; margin-bottom: 6px; text-shadow: 0 0 20px #ffb74d;"><svg class="ui-icon"><use href="#i-trophy"/></svg> ALL STAGES CLEARED!</h1>
-        <p style="font-size: 14px; color: #fff; margin-bottom: 16px;">지옥 같은 아레나를 정복하고 진정한 레전드가 되셨습니다!</p>
-        <div style="display: flex; gap: 8px;">
-            <button class="btn btn-start" id="btn-victory-restart">다시 도전 (Enter)</button>
+        <p style="font-size: 14px; color: #fff; margin-bottom: 5px;">지옥 같은 아레나를 정복하고 진정한 레전드가 되셨습니다!</p>
+        <p id="victory-run-time" class="final-run-time">완주 시간: 00:00.000</p>
+        <form class="result-entry-form" id="victory-record-form">
+            <label for="victory-record-name">완주 기록을 남길 이름</label>
+            <div class="result-entry-controls">
+                <input class="record-name-input" id="victory-record-name" type="text" maxlength="16" autocomplete="nickname" placeholder="이름 입력 후 Enter" required>
+                <button class="btn btn-start" type="submit">기록 저장</button>
+            </div>
+            <p class="result-entry-note" id="victory-record-note">Enter를 누르면 기록을 저장하고 로비로 돌아갑니다.</p>
+        </form>
+        <div style="display: flex; gap: 8px; margin-top: 8px;">
+            <button class="btn" id="btn-victory-restart">다시 도전</button>
             <button class="btn" id="btn-victory-home">홈으로 (ESC)</button>
         </div>
     </div>
@@ -774,10 +939,10 @@
                 <div class="help-section">
                     <div class="help-title">네 명의 보스</div>
                     <div class="help-desc">
-                        <b>STAGE 1 · 광란의 블레이드 로드</b> HP 1,200: 돌진 강습, 지면 충격파, 삼연참(세 줄의 검기).<br>
-                        <b>STAGE 2 · 환영의 마도사</b> HP 2,400: 영혼탄 난사, 순간이동 분신, 메테오 대폭격.<br>
-                        <b>STAGE 3 · 종말의 카오스 디스트로이어</b> HP 3,600: 공중 강습, 양방향 균열파, 세로 차원 균열 필살기.<br>
-                        <b>STAGE 4 · 심연의 폭풍 군주</b> HP 4,800: 추적 번개 기둥, 천공 낙뢰, 교차 충격파.<br>
+                        <b>STAGE 1 · 광란의 블레이드 로드</b> HP 1,464: 돌진 강습, 지면 충격파, 삼연참(세 줄의 검기).<br>
+                        <b>STAGE 2 · 환영의 마도사</b> HP 3,480: 영혼탄 난사, 순간이동 분신, 메테오 대폭격.<br>
+                        <b>STAGE 3 · 종말의 카오스 디스트로이어</b> HP 6,192: 공중 강습, 양방향 균열파, 세로 차원 균열 필살기.<br>
+                        <b>STAGE 4 · 심연의 폭풍 군주</b> HP 9,840: 추적 번개 기둥, 천공 낙뢰, 교차 충격파.<br>
                         보스전은 10 / 20 / 30 / 40레벨에 진행됩니다. 스테이지마다 배경과 보스 테마가 바뀝니다.
                     </div>
                 </div>
@@ -847,6 +1012,13 @@ let gameState = 'TITLE';
 let score = 0;
 let lastTime = 0;
 let spawnTimer = 0;
+let runElapsedMs = 0;
+let finalRunElapsedMs = 0;
+let runTimerUiAccumulator = 0;
+const RECORD_STORAGE_KEY = 'pixelArenaRecords_v1';
+const LAST_RECORD_STORAGE_KEY = 'pixelArenaLastRecord_v1';
+// Apps Script 웹 앱 배포 후 생성되는 /exec 주소를 여기에 붙여 넣으면 시트와 연결된다.
+const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzx0zuFPeG3a7AiF9VMm6tjhuaH_upPogk64fTUFX7tp6uquSakKfCmgj7vOTyOyqrdSQ/exec';
 const MAX_CONCURRENT_MOBS = 7; // 소환/추가 생성 안전 상한 (일반 스폰 수는 스테이지별 제한 사용)
 const GROUND_Y = 440;
 
@@ -864,17 +1036,17 @@ const MOB_STAGE_ROSTERS = {
 
 // 스테이지마다 체력·공격력·이동속도·스폰 간격·동시 출현 수를 따로 조절한다.
 const STAGE_DIFFICULTY = {
-    1: { hp: 1.00, damage: 1.00, speed: 1.00, spawnMs: 2550, maxMobs: 3, eliteChance: 0.025, levelHp: 0.012, levelDamage: 0.008 },
-    2: { hp: 1.18, damage: 1.12, speed: 1.04, spawnMs: 2150, maxMobs: 4, eliteChance: 0.040, levelHp: 0.014, levelDamage: 0.009 },
-    3: { hp: 1.38, damage: 1.24, speed: 1.08, spawnMs: 1850, maxMobs: 5, eliteChance: 0.055, levelHp: 0.016, levelDamage: 0.010 },
-    4: { hp: 1.62, damage: 1.38, speed: 1.12, spawnMs: 1650, maxMobs: 5, eliteChance: 0.070, levelHp: 0.018, levelDamage: 0.011 }
+    1: { hp: 1.25, damage: 1.22, speed: 1.10, spawnMs: 2050, maxMobs: 4, eliteChance: 0.060, levelHp: 0.018, levelDamage: 0.012 },
+    2: { hp: 1.55, damage: 1.48, speed: 1.18, spawnMs: 1700, maxMobs: 5, eliteChance: 0.090, levelHp: 0.022, levelDamage: 0.016 },
+    3: { hp: 1.95, damage: 1.82, speed: 1.26, spawnMs: 1400, maxMobs: 6, eliteChance: 0.130, levelHp: 0.028, levelDamage: 0.020 },
+    4: { hp: 2.35, damage: 2.15, speed: 1.34, spawnMs: 1120, maxMobs: 7, eliteChance: 0.170, levelHp: 0.034, levelDamage: 0.024 }
 };
 
 const BOSS_DIFFICULTY = {
-    1: { hp: 1.00, damage: 1.00, actionInterval: 1.35, ultInterval: 11.5 },
-    2: { hp: 1.00, damage: 1.00, actionInterval: 1.15, ultInterval: 11.5 },
-    3: { hp: 1.03, damage: 1.03, actionInterval: 0.98, ultInterval: 12.5 },
-    4: { hp: 1.06, damage: 1.05, actionInterval: 0.95, ultInterval: 11.5 }
+    1: { hp: 1.22, damage: 1.22, actionInterval: 1.08, ultInterval: 9.8 },
+    2: { hp: 1.45, damage: 1.42, actionInterval: 0.94, ultInterval: 9.2 },
+    3: { hp: 1.72, damage: 1.68, actionInterval: 0.82, ultInterval: 8.8 },
+    4: { hp: 2.05, damage: 1.92, actionInterval: 0.72, ultInterval: 8.2 }
 };
 
 function getStageDifficulty(stage = currentStage) {
@@ -895,6 +1067,8 @@ function triggerScreenShake(intensity, duration) {
 
 window.addEventListener('keydown', (e) => {
     if (currentlyBindingAction) { handleRebind(e); return; }
+    // 결과 화면에서 이름을 입력하며 누른 Enter는 재시작이 아니라 폼 제출에 사용한다.
+    if (e.code === 'Enter' && e.target && e.target.classList && e.target.classList.contains('record-name-input')) return;
 
     if (e.code === 'Escape') {
         if (gameState === 'PLAYING') {
@@ -1174,7 +1348,7 @@ const UPGRADES_DEF = [
     { id: 'hp', name: '추가 체력', icon: 'heart', max: 5, desc: '최대 체력 +250 증가 및 풀회복' },
     { id: 'shield', name: '보호막 장갑', icon: 'shield', max: 3, desc: '적에게 받는 데미지 12% 감소' },
     { id: 'meleeDmg', name: '칼 대미지', icon: 'sword', max: 5, desc: '칼 기본 데미지 대폭 강화' },
-    { id: 'rangedDmg', name: '활 대미지', icon: 'bow', max: 3, desc: '활 완전 차징 데미지 강화' },
+    { id: 'rangedDmg', name: '활 대미지', icon: 'bow', max: 4, desc: '활 완전 차징 데미지 대폭 강화' },
     { id: 'chargeSpeed', name: '차징 속도', icon: 'lightning', max: 3, desc: '활 차징 속도 향상' },
     { id: 'attackSpeed', name: '공격 쿨타임', icon: 'dagger', max: 5, desc: '칼 베기 쿨다운 감소' },
     { id: 'moveSpeed', name: '이동 속도', icon: 'boot', max: 3, desc: '이동 속도 +10% 증가' },
@@ -1198,8 +1372,9 @@ const player = {
     upgrades: { hp: 0, shield: 0, meleeDmg: 0, rangedDmg: 0, chargeSpeed: 0, attackSpeed: 0, moveSpeed: 0, doubleJump: 0 },
 
     getMeleeDamage() { return 28 + (this.upgrades.meleeDmg * 8); },
-    getRangedDamage() { return 30 + (this.upgrades.rangedDmg * 12); },
-    getChargeTime() { return 1.5 - (this.upgrades.chargeSpeed * 0.3); },
+    // 완전 차징 활은 칼보다 사거리·관통 이점을 살려 큰 한 방을 준다.
+    getRangedDamage() { return 96 + (this.upgrades.rangedDmg * 30); },
+    getChargeTime() { return Math.max(0.58, 1.15 - (this.upgrades.chargeSpeed * 0.19)); },
     getAttackCooldown() { return Math.max(0.30, 0.48 - (this.upgrades.attackSpeed * 0.055)); },
     getSpeed() { return this.baseSpeed * (1 + this.upgrades.moveSpeed * 0.10); },
 
@@ -1327,10 +1502,10 @@ const player = {
         const chargeRatio = Math.min(1.0, chargeDuration / requiredTime);
         const isFullCharge = chargeRatio >= 1.0;
 
-        const unchargedDamage = 6 + (this.upgrades.rangedDmg * 3);
+        const unchargedDamage = 22 + (this.upgrades.rangedDmg * 7);
         const finalDamage = isFullCharge
             ? this.getRangedDamage()
-            : unchargedDamage + (this.getRangedDamage() - unchargedDamage) * chargeRatio * 0.35;
+            : unchargedDamage + (this.getRangedDamage() - unchargedDamage) * chargeRatio * 0.72;
 
         projectiles.push(new PixelArrow(
             this.x + (this.facing === 1 ? this.width + 8 : -8),
@@ -1381,7 +1556,8 @@ const player = {
         // 짧은 피격 보호 시간: 폭발/장판/투사체가 겹쳐도 한순간에 체력이 연속으로 깎이지 않는다.
         if (this.hp <= 0 || this.hurtInvulnTimer > 0) return false;
         const reduction = 1.0 - (this.upgrades.shield * 0.12);
-        const finalDmg = Math.max(1, Math.round(dmg * reduction));
+        const bossDamageScale = bossActive ? (BOSS_DIFFICULTY[currentStage]?.damage || 1) : 1;
+        const finalDmg = Math.max(1, Math.round(dmg * reduction * bossDamageScale));
 
         this.hp = Math.max(0, this.hp - finalDmg);
         this.hurtInvulnTimer = 0.38;
@@ -1583,12 +1759,14 @@ class PixelArrow {
         this.stuckTimer = 1.0;
         this.stuckTarget = null;
         this.offsetX = 0; this.offsetY = 0;
+        this.hitTargets = new Set();
+        this.maxPierce = this.isFullCharge ? 3 : 1;
 
-        // 화살은 탄환처럼 순간적으로 튀어나가지 않도록 속도를 제한하고 포물선을 유지
-        const speed = 11.5 + (chargeRatio * 4.5);
+        // 활의 장점: 빠른 탄속과 완전 차징 시 최대 3개 적 관통
+        const speed = 13.5 + (chargeRatio * 5.5);
         this.vx = facing * speed;
         this.vy = 0;
-        this.gravity = this.isFullCharge ? 0.035 : 0.12;
+        this.gravity = this.isFullCharge ? 0.012 : 0.075;
     }
 
     update(dt = 1/60) {
@@ -1622,14 +1800,25 @@ class PixelArrow {
         if (currentBoss && !currentBoss.isDying) targets.push(currentBoss);
 
         for (const m of targets) {
-            if (!this.stuck && !m.isDying && checkCircleRectOverlap({ x: this.x, y: this.y, radius: 5 }, m)) {
-                m.takeDamage(this.damage, this.facing);
-                createHitParticles(this.x, this.y, this.isFullCharge ? '#ffd700' : '#8d6e63', this.isFullCharge ? 10 : 5);
-                this.stuck = true;
-                this.stuckTarget = m;
-                this.offsetX = this.x - m.x;
-                this.offsetY = this.y - m.y;
-                break;
+            if (!this.active || this.stuck || this.hitTargets.has(m) || m.isDying) continue;
+            if (checkCircleRectOverlap({ x: this.x, y: this.y, radius: this.isFullCharge ? 7 : 5 }, m)) {
+                const targetDamage = (m === currentBoss && this.isFullCharge) ? this.damage * 1.18 : this.damage;
+                m.takeDamage(targetDamage, this.facing);
+                this.hitTargets.add(m);
+                createHitParticles(this.x, this.y, this.isFullCharge ? '#ffd700' : '#8d6e63', this.isFullCharge ? 12 : 6);
+
+                if (!this.isFullCharge || this.hitTargets.size >= this.maxPierce) {
+                    // 일반 화살은 적에게 꽂히고, 완전 차징 화살은 3번째 적까지 관통한다.
+                    if (!this.isFullCharge) {
+                        this.stuck = true;
+                        this.stuckTarget = m;
+                        this.offsetX = this.x - m.x;
+                        this.offsetY = this.y - m.y;
+                    } else {
+                        this.active = false;
+                    }
+                    break;
+                }
             }
         }
     }
@@ -2296,18 +2485,37 @@ class Monster {
             }
         }
         if (!this.isFlying && !this.isDying) {
-            const stride = moving ? Math.sin(this.walkAnimTimer*1.5)*3.2 : 0;
-            const legY=this.y+this.height-11;
-            ctx.fillStyle='#20252b';
-            // 허벅지와 종아리를 분리해 다리가 없는 것처럼 보이던 몬스터의 보행을 보완한다.
-            ctx.fillRect(this.x+8+stride*.45,legY,5,7);
-            ctx.fillRect(this.x+this.width-13-stride*.45,legY,5,7);
-            ctx.fillStyle='#111820';
-            ctx.fillRect(this.x+6+stride,legY+6,8,4);
-            ctx.fillRect(this.x+this.width-14-stride,legY+6,8,4);
-            ctx.fillStyle='rgba(210,220,230,.16)';
-            ctx.fillRect(this.x+9+stride*.45,legY+1,1,4);
-            ctx.fillRect(this.x+this.width-12-stride*.45,legY+1,1,4);
+            // 몸통과 발이 같은 bob 위치를 사용하도록 맞추고, 좌우 한 쌍의 짧은 관절 다리만 그린다.
+            // 기존의 넓은 4중 발판처럼 보이던 오버레이를 줄여 스프라이트의 원래 픽셀 발과 겹침을 완화한다.
+            const stride = moving ? Math.sin(this.walkAnimTimer * 1.45) * 1.7 : 0;
+            const legY = renderY + this.height - 9;
+            const legPairs = [
+                { x: this.x + this.width * 0.31 + stride, foot: this.x + this.width * 0.27 + stride },
+                { x: this.x + this.width * 0.65 - stride, foot: this.x + this.width * 0.61 - stride }
+            ];
+            const legPalette = {
+                orc: ['#536b42', '#27382c', '#17231d'],
+                lancer: ['#667783', '#35434e', '#202a32'],
+                sentinel: ['#90a4ae', '#455a64', '#263238'],
+                bomber: ['#8d6e63', '#4e342e', '#241b19'],
+                golem: ['#8d7569', '#59463f', '#302521'],
+                frost: ['#b3e5fc', '#39718b', '#18394b'],
+                leech: ['#a53b49', '#5b202a', '#2e1118'],
+                assassin: ['#596b75', '#263238', '#131b20'],
+                volt: ['#e3bd45', '#755d21', '#30270f'],
+                default: ['#75828a', '#39454d', '#1b2228']
+            }[this.type] || ['#75828a', '#39454d', '#1b2228'];
+            legPairs.forEach((leg, index) => {
+                const lift = moving ? Math.max(0, (index === 0 ? stride : -stride) * 0.55) : 0;
+                ctx.fillStyle = legPalette[0];
+                ctx.fillRect(Math.round(leg.x), Math.round(legY + lift), 4, 4);
+                ctx.fillStyle = legPalette[1];
+                ctx.fillRect(Math.round(leg.x + (index === 0 ? 0 : 1)), Math.round(legY + 3 + lift), 4, 4);
+                ctx.fillStyle = legPalette[2];
+                ctx.fillRect(Math.round(leg.foot), Math.round(legY + 6 + lift), 7, 3);
+                ctx.fillStyle = 'rgba(235,240,245,.22)';
+                ctx.fillRect(Math.round(leg.x + 1), Math.round(legY + 1 + lift), 1, 2);
+            });
         }
         ctx.restore();
 
@@ -2371,7 +2579,8 @@ class Boss {
 
         const bossBalance = BOSS_DIFFICULTY[stage];
         this.maxHp = Math.round(this.maxHp * bossBalance.hp);
-        this.damage = Math.round(this.damage * bossBalance.damage);
+        // 보스의 this.damage와 고정 피해 패턴 모두 player.takeDamage에서 스테이지 배율을 적용한다.
+
         this.hp = this.maxHp; this.whiteHp = this.maxHp;
         updateBossHUD(this);
     }
@@ -2804,7 +3013,7 @@ function updateSpawns(dt) {
     if (livingCount < balance.maxMobs) {
         spawnTimer += dt * 1000;
         const levelInStage = Math.max(0, Math.min(9, player.level - ((currentStage - 1) * 10) - 1));
-        const interval = Math.max(1250, balance.spawnMs - levelInStage * 38);
+        const interval = Math.max(850, balance.spawnMs - levelInStage * 50);
         if (spawnTimer >= interval) {
             spawnTimer = 0;
             let side = Math.random() < 0.5 ? 'left' : 'right';
@@ -2885,8 +3094,11 @@ function onBossDefeated() {
     document.getElementById('boss-hud').style.display = 'none';
 
     if (currentStage >= 4) {
+        finalRunElapsedMs = Math.floor(runElapsedMs);
         gameState = 'VICTORY';
+        document.getElementById('victory-run-time').innerText = `완주 시간: ${formatRunTime(finalRunElapsedMs)}`;
         document.getElementById('victory-screen').style.display = 'flex';
+        focusResultNameInput('victory-record-name');
     } else {
         currentStage++;
         spawnTimer = 0; // 다음 스테이지 몬스터가 새 난이도 간격을 지켜 등장하도록 초기화
@@ -2975,6 +3187,13 @@ function drawWorldActors() {
 
 function updateGameWorld(dt) {
     if (gameState !== 'PLAYING') return;
+    runElapsedMs += dt * 1000;
+    runTimerUiAccumulator += dt;
+    if (runTimerUiAccumulator >= 0.05) {
+        const timerValue = document.getElementById('run-timer-value');
+        if (timerValue) timerValue.textContent = formatRunTime(runElapsedMs);
+        runTimerUiAccumulator = 0;
+    }
     if (screenShakeTime > 0) screenShakeTime = Math.max(0, screenShakeTime - dt);
 
     player.update(dt);
@@ -3077,6 +3296,211 @@ document.getElementById('status-panel-header').addEventListener('click', () => {
     icon.innerText = body.classList.contains('minimized') ? '▲' : '▼';
 });
 
+function formatRunTime(milliseconds) {
+    const total = Math.max(0, Math.floor(Number(milliseconds) || 0));
+    const minutes = Math.floor(total / 60000);
+    const seconds = Math.floor((total % 60000) / 1000);
+    const millis = total % 1000;
+    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(millis).padStart(3, '0')}`;
+}
+
+function parseRunTimeMs(value) {
+    const text = String(value ?? '').trim();
+    const match = text.match(/^(\d+):(\d{1,2})(?:\.(\d{1,3}))?$/);
+    if (match) return (Number(match[1]) * 60 + Number(match[2])) * 1000 + Number(String(match[3] || '0').padEnd(3, '0'));
+    const numeric = Number(text);
+    return Number.isFinite(numeric) ? Math.round(numeric * 1000) : Number.MAX_SAFE_INTEGER;
+}
+
+function localDateTimeText(date = new Date()) {
+    const pad = value => String(value).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+function readLocalRecords() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(RECORD_STORAGE_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed.filter(row => row && row.name && row.time) : [];
+    } catch (_) {
+        return [];
+    }
+}
+
+function readLastLocalRecord() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(LAST_RECORD_STORAGE_KEY) || 'null');
+        return parsed && parsed.name && parsed.time ? parsed : null;
+    } catch (_) {
+        return null;
+    }
+}
+
+let leaderboardRecords = readLocalRecords();
+let lastSubmittedRecord = readLastLocalRecord();
+let leaderboardTotalRecords = leaderboardRecords.length;
+
+function renderLobbyRecords() {
+    const mine = document.getElementById('lobby-my-record');
+    const list = document.getElementById('lobby-record-list');
+    const source = document.getElementById('lobby-record-source');
+    if (!mine || !list) return;
+
+    mine.textContent = lastSubmittedRecord
+        ? `${lastSubmittedRecord.name}  ·  ${lastSubmittedRecord.time}`
+        : '아직 기록이 없습니다.';
+    list.replaceChildren();
+
+    // 생존 시간이 길수록 높은 순위이며, 동률이면 더 최근 기록을 먼저 표시한다.
+    const sorted = [...leaderboardRecords].sort((a, b) => {
+        const aMs = Number.isFinite(Number(a.timeMs)) ? Number(a.timeMs) : parseRunTimeMs(a.time);
+        const bMs = Number.isFinite(Number(b.timeMs)) ? Number(b.timeMs) : parseRunTimeMs(b.time);
+        return (bMs - aMs) || String(b.date || '').localeCompare(String(a.date || ''));
+    }).slice(0, 10);
+
+    if (!sorted.length) {
+        const empty = document.createElement('li');
+        empty.className = 'empty-record';
+        empty.textContent = '아직 등록된 기록이 없습니다.';
+        list.appendChild(empty);
+    } else {
+        sorted.forEach((record, index) => {
+            const row = document.createElement('li');
+            const rank = document.createElement('span');
+            rank.className = 'record-rank';
+            rank.textContent = `${index + 1}`;
+            const person = document.createElement('span');
+            person.className = 'record-person';
+            const name = document.createElement('span');
+            name.className = 'record-name';
+            name.textContent = record.name;
+            const date = document.createElement('span');
+            date.className = 'record-date';
+            date.textContent = record.date || '날짜 정보 없음';
+            const time = document.createElement('span');
+            time.className = 'record-time';
+            time.textContent = record.time;
+            person.append(name, date);
+            row.append(rank, person, time);
+            list.appendChild(row);
+        });
+    }
+    if (source) source.textContent = GOOGLE_SHEETS_WEB_APP_URL.trim()
+        ? `GLOBAL TOP 10 · 전체 ${leaderboardTotalRecords.toLocaleString('ko-KR')}개 기록 · 30초마다 갱신`
+        : '로컬 미리보기 · 전체 공유 랭킹은 구글 시트 연결 후 이용 가능';
+}
+
+function saveLocalRunRecord(record) {
+    leaderboardRecords = [...readLocalRecords(), record]
+        .sort((a, b) => Number(b.timeMs) - Number(a.timeMs))
+        .slice(0, 50);
+    leaderboardTotalRecords = leaderboardRecords.length;
+    lastSubmittedRecord = record;
+    try {
+        localStorage.setItem(RECORD_STORAGE_KEY, JSON.stringify(leaderboardRecords));
+        localStorage.setItem(LAST_RECORD_STORAGE_KEY, JSON.stringify(record));
+    } catch (_) {
+        // 브라우저 저장 공간이 차단된 경우에도 이번 화면의 기록은 표시한다.
+    }
+    renderLobbyRecords();
+}
+
+function appendQuery(url, query) {
+    return `${url}${url.includes('?') ? '&' : '?'}${query}`;
+}
+
+let leaderboardFetchPromise = null;
+function loadSheetLeaderboard() {
+    const url = GOOGLE_SHEETS_WEB_APP_URL.trim();
+    if (!url) return Promise.resolve(false);
+    if (leaderboardFetchPromise) return leaderboardFetchPromise;
+
+    leaderboardFetchPromise = new Promise(resolve => {
+        const callbackName = '__pixelArenaLeaderboardCallback';
+        const script = document.createElement('script');
+        let settled = false;
+        let timeoutId = null;
+        const finish = success => {
+            if (settled) return;
+            settled = true;
+            if (timeoutId !== null) clearTimeout(timeoutId);
+            script.remove();
+            try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+            resolve(success);
+        };
+        window[callbackName] = payload => {
+            if (payload && payload.ok && Array.isArray(payload.records)) {
+                leaderboardRecords = payload.records.filter(row => row && row.name && row.time).map(row => ({
+                    name: String(row.name),
+                    time: String(row.time),
+                    timeMs: Number.isFinite(Number(row.timeMs)) ? Number(row.timeMs) : parseRunTimeMs(row.time),
+                    date: String(row.date || '')
+                }));
+                leaderboardTotalRecords = Number.isFinite(Number(payload.totalRecords))
+                    ? Number(payload.totalRecords)
+                    : leaderboardRecords.length;
+                renderLobbyRecords();
+                finish(true);
+            } else finish(false);
+        };
+        script.onerror = () => finish(false);
+        script.src = appendQuery(url, `action=list&callback=${callbackName}&_=${Date.now()}`);
+        timeoutId = setTimeout(() => finish(false), 9000);
+        document.head.appendChild(script);
+    }).finally(() => {
+        leaderboardFetchPromise = null;
+    });
+    return leaderboardFetchPromise;
+}
+
+function postRunRecordToSheet(record) {
+    const url = GOOGLE_SHEETS_WEB_APP_URL.trim();
+    if (!url) return;
+    // text/plain + no-cors avoids a preflight request; the Apps Script endpoint appends the row.
+    fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'append', ...record })
+    }).then(() => {
+        setTimeout(() => loadSheetLeaderboard(), 900);
+    }).catch(error => {
+        console.warn('Google Sheets 기록 전송 실패. 로컬 기록은 보존됩니다.', error);
+    });
+}
+
+function submitRunRecord(formEvent, inputId, noteId) {
+    formEvent.preventDefault();
+    const input = document.getElementById(inputId);
+    const note = document.getElementById(noteId);
+    const name = String(input?.value || '').trim().replace(/[<>]/g, '').slice(0, 16);
+    if (!name) {
+        if (note) note.textContent = '이름을 입력해 주세요.';
+        input?.focus();
+        return;
+    }
+
+    const totalMs = Math.max(0, Math.floor(finalRunElapsedMs));
+    const record = {
+        name,
+        time: formatRunTime(totalMs),
+        timeMs: totalMs,
+        date: localDateTimeText(new Date())
+    };
+    saveLocalRunRecord(record);
+    if (GOOGLE_SHEETS_WEB_APP_URL.trim()) {
+        if (note) note.textContent = '기록을 저장했습니다. Google Sheets로 전송 중입니다.';
+        postRunRecordToSheet(record);
+    }
+    goHome();
+}
+
+function focusResultNameInput(inputId) {
+    requestAnimationFrame(() => {
+        const input = document.getElementById(inputId);
+        if (input) { input.value = ''; input.focus(); }
+    });
+}
+
 function startGame() {
     GameAudio.init(); GameAudio.stop();
     clearCombatTasks();
@@ -3086,6 +3510,9 @@ function startGame() {
     const transitionOverlay = document.getElementById('boss-transition-overlay');
     transitionOverlay.classList.remove('active'); transitionOverlay.style.display = 'none';
     score = 0;
+    runElapsedMs = 0; finalRunElapsedMs = 0; runTimerUiAccumulator = 0;
+    const runTimerValue = document.getElementById('run-timer-value');
+    if (runTimerValue) runTimerValue.textContent = '00:00.000';
     currentStage = 1; killCombo = 0; comboTimer = 0; comboBest = 0;
     bossActive = false;
     isTransitioning = false;
@@ -3124,6 +3551,7 @@ function resumeGame() {
 
 function endGame() {
     GameAudio.stop();
+    finalRunElapsedMs = Math.floor(runElapsedMs);
     gameState = 'GAMEOVER';
     clearCombatTasks();
     bossTransition = null;
@@ -3131,7 +3559,9 @@ function endGame() {
     document.getElementById('final-stage').innerText = `도달 스테이지: STAGE ${currentStage}`;
     document.getElementById('final-score').innerText = `처치한 몬스터: ${score} 마리`;
     document.getElementById('final-level').innerText = `최종 레벨: LV.${player.level}`;
+    document.getElementById('final-run-time').innerText = `생존 시간: ${formatRunTime(finalRunElapsedMs)}`;
     gameOverScreen.style.display = 'flex';
+    focusResultNameInput('gameover-record-name');
 }
 
 function goHome() {
@@ -3150,6 +3580,8 @@ function goHome() {
     modalLevelUp.classList.remove('active');
     projectiles = []; particles = []; telegraphs = []; fallingMeteors = []; floatingTexts = [];
     startScreen.style.display = 'flex';
+    renderLobbyRecords();
+    loadSheetLeaderboard();
 }
 
 function updatePlayerHpUI() {
@@ -3297,6 +3729,8 @@ document.getElementById('btn-restart').addEventListener('click', startGame);
 document.getElementById('btn-victory-restart').addEventListener('click', startGame);
 document.getElementById('btn-home').addEventListener('click', goHome);
 document.getElementById('btn-victory-home').addEventListener('click', goHome);
+document.getElementById('gameover-record-form').addEventListener('submit', event => submitRunRecord(event, 'gameover-record-name', 'gameover-record-note'));
+document.getElementById('victory-record-form').addEventListener('submit', event => submitRunRecord(event, 'victory-record-name', 'victory-record-note'));
 document.getElementById('btn-resume').addEventListener('click', resumeGame);
 document.getElementById('btn-pause-exit').addEventListener('click', goHome);
 document.getElementById('btn-help').addEventListener('click', () => { modalHelp.style.display = 'flex'; });
@@ -3336,6 +3770,13 @@ function handleRebind(e) {
     }
     currentlyBindingAction = null;
 }
+
+renderLobbyRecords();
+loadSheetLeaderboard();
+// 로비에 머무르는 동안 다른 플레이어가 추가한 기록도 30초마다 자동 반영한다.
+setInterval(() => {
+    if (gameState === 'TITLE') loadSheetLeaderboard();
+}, 30000);
 
 requestAnimationFrame((ts) => {
     lastTime = ts;
