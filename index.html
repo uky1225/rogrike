@@ -2,7 +2,14 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#08080c">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
     <title>로그라이크 - 픽셀 아크 : 보스 레이드</title>
     <style>
         * {
@@ -656,6 +663,55 @@
         .run-timer-label { color: #e4b98d; font-size: 11px; font-weight: 900; letter-spacing: 1.6px; }
         #run-timer-value { color: #fff3d9; font: 900 26px/1.15 ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(255,193,125,.2); }
 
+
+        #countdown-timer-hud {
+            position:absolute; left:16px; bottom:105px; z-index:4;
+            display:flex; flex-direction:column; gap:4px; min-width:204px;
+            padding:10px 14px; border:1.5px solid rgba(255,90,75,.82); border-radius:8px;
+            background:linear-gradient(180deg,rgba(28,9,13,.97),rgba(8,7,12,.96));
+            box-shadow:0 5px 18px rgba(0,0,0,.5), inset 0 0 16px rgba(255,50,40,.08);
+            pointer-events:none;
+        }
+        .countdown-timer-label { color:#ffaaa0; font-size:10px; font-weight:900; letter-spacing:1.35px; }
+        #countdown-timer-value { color:#fff0e8; font:900 23px/1.15 ui-monospace,SFMono-Regular,Consolas,monospace; font-variant-numeric:tabular-nums; }
+        #countdown-timer-hud.timer-warning { border-color:#ff3328; box-shadow:0 0 16px rgba(255,50,40,.25); }
+        #countdown-timer-hud.timer-warning #countdown-timer-value { color:#ff6960; }
+        .lobby-timer-setting { margin-top:8px; display:flex; flex-direction:column; align-items:flex-start; gap:5px; }
+        #lobby-timer-summary { color:#c9a88f; font:10px ui-monospace,monospace; letter-spacing:.3px; }
+        #pause-score-card { width:100%; padding:10px 12px; border:1px solid rgba(255,193,125,.32); border-radius:6px; background:rgba(255,255,255,.045); color:#eee0d1; }
+        #pause-score-current { color:#ffd36b; font-weight:900; }
+        #pause-score-history { width:100%; max-height:135px; overflow:auto; display:flex; flex-direction:column; gap:4px; font-size:10px; color:#c7b8ae; }
+        .pause-score-entry { padding:5px 7px; border-left:2px solid #b7794e; background:rgba(255,255,255,.035); font-family:ui-monospace,monospace; }
+        #modal-timer-settings { z-index:450; }
+        #modal-timer-settings .modal-content { border-color:#d7a56e; box-shadow:0 0 28px rgba(215,165,110,.2); }
+        #modal-timer-settings .modal-header { color:#ffd39b; }
+        .timer-admin-input, .timer-value-input { background:#100e14; color:#fff4e8; border:1px solid #80553c; border-radius:4px; padding:9px 11px; font:700 15px ui-monospace,monospace; outline:none; }
+        .timer-code-field { -webkit-text-security: disc; text-security: disc; user-select:text; }
+        .timer-admin-input:focus, .timer-value-input:focus { border-color:#ffc17d; box-shadow:0 0 0 2px rgba(255,193,125,.14); }
+        .touch-controls-right { display:flex; position:absolute; right:clamp(12px,2.4vw,34px); bottom:clamp(64px,11vh,104px); z-index:45; width:min(230px,38vw); pointer-events:auto; flex-direction:column; gap:9px; touch-action:none; }
+        .touch-control-row { display:flex; justify-content:flex-end; align-items:center; gap:9px; }
+        .touch-control-row-top { padding-right:54px; }
+        .touch-control-row-bottom { padding-right:32px; }
+        .touch-control { min-width:54px; min-height:50px; border:1px solid rgba(255,190,130,.72); border-radius:12px; background:linear-gradient(180deg,rgba(65,28,29,.92),rgba(18,12,18,.95)); color:#ffe2c1; font:800 13px system-ui,sans-serif; box-shadow:inset 0 1px rgba(255,255,255,.13),0 4px 12px rgba(0,0,0,.35); touch-action:none; -webkit-user-select:none; user-select:none; }
+        .touch-control:active, .touch-control.is-pressed { background:linear-gradient(180deg,rgba(165,65,48,.98),rgba(75,24,26,.98)); border-color:#ffd09a; transform:translateY(1px) scale(.97); }
+        .touch-attack { min-width:76px; min-height:68px; border-radius:50%; font-size:15px; background:linear-gradient(180deg,rgba(143,39,38,.96),rgba(55,12,18,.98)); }
+        .touch-jump { min-width:66px; min-height:52px; }
+        .touch-swap { min-width:100px; min-height:42px; font-size:11px; }
+        @media (pointer:coarse), (max-width:900px) { .touch-controls-right { display:flex; } #sound-toggle { top:12px !important; bottom:auto !important; right:12px !important; } }
+        @media (max-width:620px) { .touch-controls-right { right:10px; bottom:62px; width:190px; gap:6px; } .touch-control { min-width:46px; min-height:44px; border-radius:10px; font-size:11px; } .touch-attack { min-width:64px; min-height:60px; font-size:13px; } .touch-jump { min-width:58px; min-height:46px; } .touch-swap { min-width:88px; min-height:38px; } }
+        .timer-editor-row { display:flex; gap:10px; align-items:center; }
+        .timer-editor-field { display:flex; flex-direction:column; gap:5px; flex:1; }
+        .timer-editor-field label { color:#e4c5a6; font-size:11px; font-weight:800; }
+        .timer-editor-field input { width:100%; }
+        #timer-admin-feedback { min-height:18px; color:#e7b58b; font-size:11px; }
+        @media (max-width:620px) {
+            #countdown-timer-hud { left:7px; bottom:94px; min-width:142px; padding:7px 9px; gap:3px; }
+            .countdown-timer-label { font-size:8px; }
+            #countdown-timer-value { font-size:18px; }
+            .lobby-timer-setting { margin-top:5px; }
+            #lobby-timer-summary { font-size:8px; }
+        }
+
         /* 전 세계 플레이어 통합 생존 랭킹 TOP 10 */
         #start-screen .lobby-record-panel {
             position: absolute; left: 18px; bottom: 18px; z-index: 3;
@@ -747,7 +803,344 @@
             .result-entry-controls { flex-direction:column; }
             .result-entry-form .btn { width:100%; }
         }
-</style>
+
+
+        /* 중앙 대형 랭킹 보드: 스크롤은 보드 안에서만 작동하고 5개 행만 노출 */
+        #start-screen {
+            overflow: hidden !important;
+            padding: 0 !important;
+        }
+        #start-screen .lobby-brand-block {
+            position: absolute;
+            left: clamp(24px, 4.2vw, 78px);
+            top: 50%;
+            transform: translateY(-50%);
+            width: clamp(205px, 19vw, 285px);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            z-index: 4;
+        }
+        #start-screen .lobby-kicker {
+            margin: 0 0 15px;
+            font-size: 10px;
+            letter-spacing: 3px;
+            line-height: 1.4;
+        }
+        #start-screen .lobby-emblem {
+            width: 58px;
+            height: 58px;
+            margin: 0 0 23px 7px;
+            flex: 0 0 auto;
+        }
+        #start-screen .lobby-emblem::before { width: 23px; height: 32px; }
+        #start-screen .game-title {
+            width: 100%;
+            margin: 0;
+            text-align: left;
+            font-size: clamp(34px, 3.2vw, 52px);
+            line-height: 1.05;
+            white-space: nowrap;
+        }
+        #start-screen .game-subtitle {
+            width: 100%;
+            margin: 9px 0 22px;
+            text-align: left;
+            font-size: 10px;
+            line-height: 1.5;
+            letter-spacing: 1.2px;
+        }
+        #start-screen .menu-buttons {
+            width: 100%;
+            gap: 9px;
+        }
+        #start-screen .menu-buttons .btn { min-height: 42px; font-size: 13px; }
+        #start-screen .lobby-caption {
+            max-width: 100%;
+            margin: 19px 0 0;
+            text-align: left;
+            font-size: 8px;
+            line-height: 1.6;
+            letter-spacing: 1px;
+        }
+
+        #start-screen .lobby-record-panel {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            width: min(740px, 59vw);
+            max-width: calc(100vw - 40px);
+            max-height: min(88vh, 740px);
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            overflow: hidden;
+            padding: 22px 25px 17px;
+            border: 1.5px solid rgba(255,193,125,.72);
+            border-radius: 13px;
+            background:
+                linear-gradient(145deg, rgba(31,19,25,.985), rgba(9,8,14,.99) 68%),
+                #0c0910;
+            box-shadow: 0 18px 56px rgba(0,0,0,.66), 0 0 0 1px rgba(255,193,125,.10), inset 0 1px rgba(255,230,190,.12);
+            text-align: left;
+            color: #ead8c6;
+            scrollbar-width: auto;
+        }
+        .lobby-record-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 0;
+            color: #ffd08e;
+            font: 900 21px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+            letter-spacing: 2.2px;
+        }
+        .record-live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #91d9a8;
+            font: 800 10px/1 ui-monospace, monospace;
+            letter-spacing: 1.2px;
+        }
+        .record-live-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #68d69c;
+            box-shadow: 0 0 10px rgba(104,214,156,.75);
+            flex: 0 0 9px;
+        }
+        .lobby-record-subheading {
+            margin: 5px 0 15px;
+            color: #a9907f;
+            font: 10px/1.4 ui-monospace, monospace;
+            letter-spacing: 1.7px;
+        }
+        .my-record-row {
+            min-height: 54px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 9px 13px;
+            border: 1px solid rgba(231,122,72,.34);
+            border-left: 3px solid #e77a48;
+            border-radius: 5px;
+            background: linear-gradient(90deg, rgba(231,122,72,.12), rgba(255,255,255,.035));
+        }
+        .my-record-row span { color: #d0ae91; font-size: 12px; font-weight: 700; white-space: nowrap; }
+        .my-record-row strong { min-width: 0; color: #fff0dd; font-size: 15px; font-weight: 800; text-align: right; overflow-wrap: anywhere; }
+        .lobby-record-columns {
+            display: grid;
+            grid-template-columns: 48px minmax(0,1fr) 132px;
+            align-items: center;
+            gap: 10px;
+            min-height: 34px;
+            margin-top: 13px;
+            padding: 0 10px;
+            color: #b89b80;
+            border-bottom: 1px solid rgba(255,193,125,.25);
+            font: 800 10px/1.2 system-ui, sans-serif;
+            letter-spacing: .5px;
+        }
+        .lobby-record-columns span:first-child { text-align: center; }
+        .lobby-record-columns span:last-child { text-align: right; }
+        .lobby-record-viewport {
+            height: 290px;
+            min-height: 290px;
+            max-height: 290px;
+            flex: 0 0 290px;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            overflow-y: scroll;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-gutter: stable;
+            scrollbar-width: thin;
+            scrollbar-color: #a66a48 rgba(255,255,255,.06);
+            touch-action: pan-y;
+            overflow-anchor: none;
+            contain: layout paint;
+            isolation: isolate;
+            background: rgba(0,0,0,.16);
+            border-bottom: 1px solid rgba(255,193,125,.18);
+        }
+        .lobby-record-viewport:focus-visible { outline: 2px solid rgba(255,193,125,.65); outline-offset: -2px; }
+        .lobby-record-viewport::-webkit-scrollbar { width: 9px; }
+        .lobby-record-viewport::-webkit-scrollbar-track { background: rgba(255,255,255,.045); }
+        .lobby-record-viewport::-webkit-scrollbar-thumb { background: #87583e; border: 2px solid #171019; border-radius: 9px; }
+        .lobby-record-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            list-style: none;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            counter-reset: rank;
+        }
+        .lobby-record-list li {
+            display: grid;
+            grid-template-columns: 48px minmax(0,1fr) 132px;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            height: 58px;
+            min-height: 58px;
+            max-height: 58px;
+            flex: 0 0 58px;
+            box-sizing: border-box;
+            padding: 5px 10px;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(255,255,255,.075);
+            color: #eadfd5;
+            background: rgba(255,255,255,.012);
+            font-size: 13px;
+        }
+        .lobby-record-list li:nth-child(even) { background: rgba(255,255,255,.035); }
+        .lobby-record-list .record-rank {
+            display: block;
+            color: #e8a36f;
+            font: 900 16px/1 ui-monospace, monospace;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+        .lobby-record-list li:nth-child(1) .record-rank { color: #ffd36b; font-size: 19px; }
+        .lobby-record-list li:nth-child(2) .record-rank { color: #d8dce4; }
+        .lobby-record-list li:nth-child(3) .record-rank { color: #ce916b; }
+        .lobby-record-list .record-person { display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:0; overflow:hidden; }
+        .lobby-record-list .record-name { color:#fff0df; font-size:14px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .lobby-record-list .record-date { color:#a28e80; font:10px/1.1 ui-monospace,monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .lobby-record-list .record-time { color:#ffe4b9; font:900 15px/1.1 ui-monospace,monospace; white-space:nowrap; text-align:right; font-variant-numeric:tabular-nums; }
+        .lobby-record-list .empty-record {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 58px;
+            min-height: 58px;
+            max-height: 58px;
+            flex: 0 0 58px;
+            color: #b8a79b;
+            font-size: 13px;
+            padding: 8px;
+        }
+        .lobby-record-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:10px; }
+        .lobby-record-source { min-width:0; margin:0; color:#a08b7e; font:9px/1.4 ui-monospace,monospace; letter-spacing:.35px; }
+        .lobby-scroll-hint { flex:0 0 auto; color:#d5a978; font:800 9px/1.3 system-ui,sans-serif; white-space:nowrap; }
+
+        @media (max-width: 1100px) {
+            #start-screen .lobby-brand-block {
+                top: 13px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: min(860px, calc(100% - 30px));
+                display: grid;
+                grid-template-columns: 52px minmax(0,1fr) 205px;
+                grid-template-rows: auto auto auto;
+                column-gap: 14px;
+                row-gap: 2px;
+                align-items: center;
+            }
+            #start-screen .lobby-kicker { grid-column:2; grid-row:1; margin:0; font-size:8px; letter-spacing:2px; }
+            #start-screen .lobby-emblem { grid-column:1; grid-row:1 / 4; width:39px; height:39px; margin:0 0 0 5px; }
+            #start-screen .lobby-emblem::before { width:17px; height:24px; }
+            #start-screen .game-title { grid-column:2; grid-row:2; font-size:31px; line-height:1; }
+            #start-screen .game-subtitle { grid-column:2; grid-row:3; margin:2px 0 0; font-size:8px; letter-spacing:.8px; }
+            #start-screen .menu-buttons { grid-column:3; grid-row:1 / 4; width:100%; gap:5px; }
+            #start-screen .menu-buttons .btn { min-height:31px; padding:5px 8px; font-size:10px; }
+            #start-screen .lobby-caption { display:none; }
+            #start-screen .lobby-record-panel {
+                top: 58%;
+                width: min(800px, calc(100vw - 30px));
+                max-width: calc(100vw - 30px);
+                max-height: 70vh;
+                padding: 17px 20px 13px;
+            }
+            .lobby-record-heading { font-size:18px; }
+            .lobby-record-subheading { margin-bottom:10px; font-size:9px; }
+            .my-record-row { min-height:45px; padding:7px 10px; }
+            .my-record-row span { font-size:10px; }
+            .my-record-row strong { font-size:13px; }
+            .lobby-record-viewport { height:260px; min-height:260px; max-height:260px; flex-basis:260px; }
+            .lobby-record-list li, .lobby-record-list .empty-record { height:52px; min-height:52px; max-height:52px; flex-basis:52px; }
+            .lobby-record-list li, .lobby-record-columns { grid-template-columns:42px minmax(0,1fr) 115px; gap:8px; }
+            .lobby-record-list .record-name { font-size:12px; }
+            .lobby-record-list .record-date { font-size:9px; }
+            .lobby-record-list .record-time { font-size:13px; }
+        }
+        @media (max-width: 620px) {
+            #start-screen .lobby-brand-block {
+                top: 10px;
+                width: calc(100% - 20px);
+                grid-template-columns: 34px minmax(0,1fr) 112px;
+                column-gap: 8px;
+            }
+            #start-screen .lobby-kicker { font-size:7px; letter-spacing:1.2px; }
+            #start-screen .lobby-emblem { width:27px; height:27px; margin-left:2px; border-width:2px; }
+            #start-screen .lobby-emblem::before { width:12px; height:17px; }
+            #start-screen .game-title { font-size:24px; }
+            #start-screen .game-subtitle { font-size:6px; letter-spacing:.25px; }
+            #start-screen .menu-buttons { gap:3px; }
+            #start-screen .menu-buttons .btn { min-height:25px; padding:4px 5px; font-size:8px; }
+            #start-screen .lobby-record-panel {
+                top: auto;
+                bottom: 8px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: calc(100vw - 16px);
+                max-width: calc(100vw - 16px);
+                max-height: calc(100dvh - 112px);
+                padding: 10px 11px 8px;
+                border-radius: 9px;
+            }
+            .lobby-record-heading { font-size:14px; letter-spacing:1.2px; }
+            .record-live-indicator { font-size:8px; }
+            .record-live-dot { width:7px; height:7px; flex-basis:7px; }
+            .lobby-record-subheading { margin:3px 0 7px; font-size:7px; letter-spacing:.8px; }
+            .my-record-row { min-height:35px; padding:5px 7px; gap:6px; }
+            .my-record-row span { font-size:8px; }
+            .my-record-row strong { font-size:10px; }
+            .lobby-record-columns { min-height:24px; margin-top:7px; padding:0 6px; grid-template-columns:29px minmax(0,1fr) 86px; gap:5px; font-size:8px; }
+            .lobby-record-viewport { height:200px; min-height:200px; max-height:200px; flex-basis:200px; }
+            .lobby-record-list li, .lobby-record-list .empty-record { height:40px; min-height:40px; max-height:40px; flex-basis:40px; padding:3px 6px; }
+            .lobby-record-list li, .lobby-record-columns { grid-template-columns:29px minmax(0,1fr) 86px; gap:5px; }
+            .lobby-record-list .record-rank { font-size:11px; }
+            .lobby-record-list li:nth-child(1) .record-rank { font-size:13px; }
+            .lobby-record-list .record-person { gap:2px; }
+            .lobby-record-list .record-name { font-size:9px; }
+            .lobby-record-list .record-date { font-size:7px; }
+            .lobby-record-list .record-time { font-size:10px; }
+            .lobby-record-footer { padding-top:6px; gap:5px; }
+            .lobby-record-source { font-size:6px; letter-spacing:0; }
+            .lobby-scroll-hint { font-size:7px; }
+        }
+        @media (max-width: 620px) and (max-height: 560px) {
+            #start-screen .lobby-record-panel { max-height: calc(100dvh - 92px); }
+            .lobby-record-viewport { height:160px; min-height:160px; max-height:160px; flex-basis:160px; }
+            .lobby-record-list li, .lobby-record-list .empty-record { height:32px; min-height:32px; max-height:32px; flex-basis:32px; }
+            .lobby-record-list .record-date { display:none; }
+        }
+
+
+        /* 서버 업데이트 신호: 플레이 도중에는 알리고 로비 복귀 시 안전하게 적용 */
+        #pixelarena-update-notice {
+            position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:12000;
+            display:none; align-items:center; gap:10px; max-width:min(92vw,620px);
+            padding:10px 15px; border:1px solid rgba(255,193,125,.65); border-radius:8px;
+            background:rgba(15,10,14,.96); color:#ffe8c9; font:700 12px/1.45 system-ui,sans-serif;
+            box-shadow:0 8px 28px rgba(0,0,0,.48); text-align:center;
+        }
+        #pixelarena-update-notice.visible { display:flex; }
+        #pixelarena-update-notice .update-state { color:#ffca80; }
+        @media (max-width:620px) { #pixelarena-update-notice { bottom:8px; font-size:10px; padding:8px 10px; } }
+    </style>
 </head>
 <body>
 
@@ -782,7 +1175,7 @@
         <div class="player-status-container">
             <div class="bar-label">
                 <span>HP</span>
-                <span id="player-hp-text">1000 / 1000</span>
+                <span id="player-hp-text">500 / 500</span>
             </div>
             <div class="bar-bg">
                 <div id="player-hp-white" class="hp-bar-white"></div>
@@ -826,34 +1219,68 @@
             <span id="weapon-bow-status"><svg class="ui-icon"><use href="#i-bow"/></svg> 장궁</span>
             <span style="margin-left:8px; color:#888;">[ESC]: 일시정지</span>
         </div>
+        <div id="countdown-timer-hud" aria-live="off">
+            <span class="countdown-timer-label">남은 제한 시간</span>
+            <strong id="countdown-timer-value">10:00</strong>
+        </div>
         <div id="run-timer-hud" aria-live="off">
             <span class="run-timer-label">실시간 생존 시간</span>
             <strong id="run-timer-value">00:00.000</strong>
         </div>
+        <div id="touch-controls-right" class="touch-controls-right" aria-label="화면 조작 버튼">
+            <div class="touch-control-row touch-control-row-top">
+                <button type="button" class="touch-control touch-jump" data-touch-action="jump" aria-label="점프">점프</button>
+            </div>
+            <div class="touch-control-row">
+                <button type="button" class="touch-control touch-move" data-touch-action="left" aria-label="왼쪽 이동">◀</button>
+                <button type="button" class="touch-control touch-attack" data-touch-action="attack" aria-label="공격">공격</button>
+                <button type="button" class="touch-control touch-move" data-touch-action="right" aria-label="오른쪽 이동">▶</button>
+            </div>
+            <div class="touch-control-row touch-control-row-bottom">
+                <button type="button" class="touch-control touch-swap" data-touch-action="swap" aria-label="무기 교체">무기 교체</button>
+            </div>
+        </div>
     </div>
 
     <div id="start-screen">
-        <div class="lobby-kicker">THE LAST FRONTIER</div>
-        <div class="lobby-emblem" aria-hidden="true"></div>
-        <h1 class="game-title">로그라이크</h1>
-        <p class="game-subtitle">PIXEL ARENA · FOUR BOSS RAID</p>
-        <div class="menu-buttons">
-            <button class="btn btn-start" id="btn-start-game">전투 시작</button>
-            <button class="btn" id="btn-lobby-settings">게임 설정</button>
-            <button class="btn" id="btn-help">전투 가이드</button>
-        </div>
-        <p class="lobby-caption">LEVEL UP · ADAPT · DEFEAT THE FOUR GUARDIANS</p>
-        <aside class="lobby-record-panel" id="lobby-record-panel">
-            <div class="lobby-record-heading"><span>GLOBAL TOP 10</span><span class="record-live-dot" title="전체 기록 동기화"></span></div>
+        <section class="lobby-brand-block" aria-label="게임 메뉴">
+            <div class="lobby-kicker">THE LAST FRONTIER</div>
+            <div class="lobby-emblem" aria-hidden="true"></div>
+            <h1 class="game-title">로그라이크</h1>
+            <p class="game-subtitle">PIXEL ARENA · FOUR BOSS RAID</p>
+            <div class="menu-buttons">
+                <button class="btn btn-start" id="btn-start-game">전투 시작</button>
+                <button class="btn" id="btn-lobby-settings">게임 설정</button>
+                <button class="btn" id="btn-help">전투 가이드</button>
+            </div>
+            <div class="lobby-timer-setting">
+                <button class="btn" id="btn-lobby-timer-settings" type="button">제한 시간 설정 · 관리자</button>
+                <span id="lobby-timer-summary">현재 제한 시간: 10:00</span>
+            </div>
+            <p class="lobby-caption">LEVEL UP · ADAPT · DEFEAT THE FOUR GUARDIANS</p>
+        </section>
+        <aside class="lobby-record-panel" id="lobby-record-panel" aria-label="전체 생존 랭킹 TOP 10">
+            <div class="lobby-record-heading">
+                <span>GLOBAL TOP 10</span>
+                <span class="record-live-indicator"><span class="record-live-dot" title="전체 기록 동기화"></span> LIVE</span>
+            </div>
             <div class="lobby-record-subheading">LONGEST SURVIVAL · ALL PLAYERS</div>
             <div class="my-record-row">
                 <span>내 최근 기록</span>
                 <strong id="lobby-my-record">아직 기록이 없습니다.</strong>
             </div>
-            <ol id="lobby-record-list" class="lobby-record-list">
-                <li class="empty-record">아직 등록된 기록이 없습니다.</li>
-            </ol>
-            <div id="lobby-record-source" class="lobby-record-source">GLOBAL TOP 10 · 전체 플레이어 기록 불러오는 중</div>
+            <div class="lobby-record-columns" aria-hidden="true">
+                <span>순위</span><span>플레이어 / 기록 날짜</span><span>생존 시간</span>
+            </div>
+            <div class="lobby-record-viewport" id="lobby-record-viewport" role="region" aria-label="랭킹 1위부터 10위까지. 스크롤하여 6위 이하 기록 보기" tabindex="0">
+                <ol id="lobby-record-list" class="lobby-record-list">
+                    <li class="empty-record">아직 등록된 기록이 없습니다.</li>
+                </ol>
+            </div>
+            <div class="lobby-record-footer">
+                <span id="lobby-record-source" class="lobby-record-source">GLOBAL TOP 10 · 전체 플레이어 기록 불러오는 중</span>
+                <span class="lobby-scroll-hint">스크롤하여 6~10위 보기 ↓</span>
+            </div>
         </aside>
     </div>
 
@@ -898,10 +1325,50 @@
     <div class="modal" id="modal-pause">
         <div class="modal-content">
             <div class="modal-header"><svg class="ui-icon"><use href="#i-pause"/></svg> 게임 일시 정지</div>
-            <div class="modal-body" style="display: flex; flex-direction: column; gap: 10px; align-items: center; padding: 20px 16px;">
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 10px; align-items: center; padding: 18px 16px;">
+                <div id="pause-score-card">
+                    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                        <span>현재 일시정지 기준 점수</span><strong id="pause-score-current">0</strong>
+                    </div>
+                    <div id="pause-score-meta" style="margin-top:5px;color:#a9978b;font-size:10px;">생존 시간 00:00.000 · LV.1</div>
+                </div>
+                <button class="btn" id="btn-save-pause-score" style="width: 100%;">현재 점수 기록</button>
+                <div id="pause-score-history" aria-live="polite"><div>아직 저장한 점수가 없습니다.</div></div>
+                <button class="btn" id="btn-pause-timer-settings" style="width: 100%;">제한 시간 변경 · 관리자</button>
+                <p id="pause-timer-status" style="width:100%;text-align:center;color:#d8a47d;font-size:10px;">남은 시간 10:00</p>
                 <button class="btn btn-start" id="btn-resume" style="width: 100%;">이어서 하기 (ESC)</button>
                 <button class="btn" id="btn-pause-exit" style="width: 100%;">게임 나가기</button>
             </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-timer-settings">
+        <div class="modal-content">
+            <div class="modal-header">제한 시간 관리자 설정</div>
+            <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+                <form id="timer-password-form" style="display:flex;flex-direction:column;gap:9px;">
+                    <label for="timer-admin-password" style="color:#e4c5a6;font-weight:800;">관리자 코드를 키보드로 입력하세요.</label>
+                    <input id="timer-admin-password" class="timer-admin-input timer-code-field" type="text" inputmode="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" placeholder="관리자 코드 입력" aria-label="관리자 코드" aria-autocomplete="none">
+                    <button class="btn btn-start" id="btn-submit-timer-password" type="submit">확인</button>
+                </form>
+                <p id="timer-admin-feedback" aria-live="polite">비밀번호 확인 후 제한 시간을 변경할 수 있습니다.</p>
+                <div id="timer-admin-editor" style="display:none;flex-direction:column;gap:12px;">
+                    <div style="color:#e4c5a6;font-weight:800;">제한 시간 지정</div>
+                    <div class="timer-editor-row">
+                        <div class="timer-editor-field"><label for="timer-minutes">분</label><input id="timer-minutes" class="timer-value-input" type="number" min="0" max="1440" step="1" value="10"></div>
+                        <div class="timer-editor-field"><label for="timer-seconds">초</label><input id="timer-seconds" class="timer-value-input" type="number" min="0" max="59" step="1" value="0"></div>
+                    </div>
+                    <p id="timer-editor-context" style="color:#bca697;font-size:10px;">로비에서 설정하면 다음 게임부터 적용됩니다.</p>
+                    <button class="btn btn-start" id="btn-apply-timer" type="button">시간 적용</button>
+                    <div style="height:1px;background:rgba(215,165,110,.22);margin:3px 0;"></div>
+                    <div style="color:#e4c5a6;font-weight:800;">관리자 비밀번호 변경</div>
+                    <input id="timer-new-password" class="timer-admin-input timer-code-field" type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" placeholder="새 관리자 코드 (1~64자)" aria-label="새 관리자 코드">
+                    <input id="timer-new-password-confirm" class="timer-admin-input timer-code-field" type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" placeholder="새 관리자 코드 다시 입력" aria-label="새 관리자 코드 확인">
+                    <button class="btn" id="btn-change-timer-password" type="button">비밀번호 변경</button>
+                    <p style="color:#a99587;font-size:10px;line-height:1.45;">변경한 비밀번호는 이 브라우저에 저장됩니다. 초기 관리자 코드는 1225이며, 비밀번호를 변경한 뒤에도 1225로 복구 인증할 수 있습니다.</p>
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn" id="btn-close-timer-settings" type="button">닫기</button></div>
         </div>
     </div>
 
@@ -1015,10 +1482,46 @@ let spawnTimer = 0;
 let runElapsedMs = 0;
 let finalRunElapsedMs = 0;
 let runTimerUiAccumulator = 0;
+const COUNTDOWN_STORAGE_KEY = 'pixelArenaCountdownDurationMs_v1';
+const DEFAULT_COUNTDOWN_MS = 10 * 60 * 1000;
+function loadConfiguredCountdownMs() {
+    try {
+        const saved = Number(localStorage.getItem(COUNTDOWN_STORAGE_KEY));
+        return Number.isFinite(saved) && saved >= 5000 && saved <= 86400000 ? Math.floor(saved) : DEFAULT_COUNTDOWN_MS;
+    } catch (_) { return DEFAULT_COUNTDOWN_MS; }
+}
+let configuredCountdownMs = loadConfiguredCountdownMs();
+let countdownRemainingMs = configuredCountdownMs;
+let countdownExpired = false;
+let timerAdminMode = 'lobby';
+let timerAdminVerified = false;
+// 관리자 비밀번호는 입력창 길이와 무관하게 이 값과 정확히 비교한다.
+// 비밀번호를 바꾸려면 이 문자열만 수정하면 된다.
+const DEFAULT_TIMER_ADMIN_PASSWORD = '1225';
+const TIMER_ADMIN_PASSWORD_STORAGE_KEY = 'pixelArenaTimerAdminPassword_v1';
+let sessionTimerAdminPassword = DEFAULT_TIMER_ADMIN_PASSWORD;
+function getTimerAdminPassword() {
+    try {
+        const saved = localStorage.getItem(TIMER_ADMIN_PASSWORD_STORAGE_KEY);
+        if (saved && saved.length) return saved;
+    } catch (_) {
+        // file:// 실행 등 브라우저 저장소가 제한된 환경에서는 이번 실행 동안의 비밀번호를 사용한다.
+    }
+    return sessionTimerAdminPassword;
+}
+let pauseScoreSnapshots = [];
 const RECORD_STORAGE_KEY = 'pixelArenaRecords_v1';
 const LAST_RECORD_STORAGE_KEY = 'pixelArenaLastRecord_v1';
 // Apps Script 웹 앱 배포 후 생성되는 /exec 주소를 여기에 붙여 넣으면 시트와 연결된다.
 const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzx0zuFPeG3a7AiF9VMm6tjhuaH_upPogk64fTUFX7tp6uquSakKfCmgj7vOTyOyqrdSQ/exec';
+// 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.2';
+const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 60000; // Apps Script 호출량을 줄이기 위한 기본 확인 간격
+const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 10000;
+const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
+let pendingGameUpdate = null;
+let updateCheckRunning = false;
+let updateNoticeElement = null;
 const MAX_CONCURRENT_MOBS = 7; // 소환/추가 생성 안전 상한 (일반 스폰 수는 스테이지별 제한 사용)
 const GROUND_Y = 440;
 
@@ -1066,6 +1569,7 @@ function triggerScreenShake(intensity, duration) {
 }
 
 window.addEventListener('keydown', (e) => {
+    if (e.target && e.target.classList && (e.target.classList.contains('timer-admin-input') || e.target.classList.contains('timer-value-input'))) return;
     if (currentlyBindingAction) { handleRebind(e); return; }
     // 결과 화면에서 이름을 입력하며 누른 Enter는 재시작이 아니라 폼 제출에 사용한다.
     if (e.code === 'Enter' && e.target && e.target.classList && e.target.classList.contains('record-name-input')) return;
@@ -1345,7 +1849,7 @@ function svgIcon(name, size = 18) {
 }
 
 const UPGRADES_DEF = [
-    { id: 'hp', name: '추가 체력', icon: 'heart', max: 5, desc: '최대 체력 +250 증가 및 풀회복' },
+    { id: 'hp', name: '추가 체력', icon: 'heart', max: 5, desc: '최대 체력 +150 증가 및 완전 회복' },
     { id: 'shield', name: '보호막 장갑', icon: 'shield', max: 3, desc: '적에게 받는 데미지 12% 감소' },
     { id: 'meleeDmg', name: '칼 대미지', icon: 'sword', max: 5, desc: '칼 기본 데미지 대폭 강화' },
     { id: 'rangedDmg', name: '활 대미지', icon: 'bow', max: 4, desc: '활 완전 차징 데미지 대폭 강화' },
@@ -1355,14 +1859,20 @@ const UPGRADES_DEF = [
     { id: 'doubleJump', name: '2단 점프', icon: 'jump', max: 1, desc: '공중 2단 점프 가능' }
 ];
 
+function getXpRequirementForLevel(level) {
+    // 레벨 후반부로 갈수록 요구 경험치가 곡선형으로 증가한다.
+    const progress = Math.max(0, Number(level) - 1);
+    return Math.round(30 + (progress * 20) + (3 * Math.pow(progress, 1.65)));
+}
+
 const player = {
     x: 480, y: GROUND_Y - 42,
     width: 33, height: 42, pSize: 2.1,
     vx: 0, vy: 0,
     baseSpeed: 4.8, jumpForce: -11.5,
     isGrounded: true, jumpsLeft: 1, maxJumps: 1,
-    hp: 1000, maxHp: 1000, whiteHp: 1000,
-    level: 1, xp: 0, nextXp: 30,
+    hp: 500, maxHp: 500, whiteHp: 500,
+    level: 1, xp: 0, nextXp: getXpRequirementForLevel(1),
     facing: 1, weapon: 'sword',
     isAttackKeyDown: false, attackKeyPressedTime: 0,
     swordSwingTimer: 0, swordCooldownTimer: 0,
@@ -1381,8 +1891,8 @@ const player = {
     reset() {
         this.x = 480; this.y = GROUND_Y - this.height;
         this.vx = 0; this.vy = 0;
-        this.maxHp = 1000; this.hp = 1000; this.whiteHp = 1000;
-        this.level = 1; this.xp = 0; this.nextXp = 30;
+        this.maxHp = 500; this.hp = 500; this.whiteHp = 500;
+        this.level = 1; this.xp = 0; this.nextXp = getXpRequirementForLevel(1);
         this.weapon = 'sword'; this.facing = 1;
         this.isAttackKeyDown = false; this.attackKeyPressedTime = 0;
         for (const key in keysPressed) keysPressed[key] = false;
@@ -1541,7 +2051,7 @@ const player = {
         while (this.xp >= this.nextXp) {
             this.xp -= this.nextXp;
             this.level++;
-            this.nextXp = 30 + (this.level - 1) * 32;
+            this.nextXp = getXpRequirementForLevel(this.level);
             gainedLevels++;
         }
         if (gainedLevels > 0) {
@@ -3187,7 +3697,14 @@ function drawWorldActors() {
 
 function updateGameWorld(dt) {
     if (gameState !== 'PLAYING') return;
+    countdownRemainingMs = Math.max(0, countdownRemainingMs - dt * 1000);
+    updateCountdownHud();
     runElapsedMs += dt * 1000;
+    if (countdownRemainingMs <= 0) {
+        countdownExpired = true;
+        pauseGame(true);
+        return;
+    }
     runTimerUiAccumulator += dt;
     if (runTimerUiAccumulator >= 0.05) {
         const timerValue = document.getElementById('run-timer-value');
@@ -3281,6 +3798,212 @@ function gameLoop(timestamp) {
 }
 
 const startScreen = document.getElementById('start-screen');
+function openTimerAdmin(mode) {
+    timerAdminMode = mode === 'pause' ? 'pause' : 'lobby';
+    timerAdminVerified = false;
+    const modal = document.getElementById('modal-timer-settings');
+    const form = document.getElementById('timer-password-form');
+    const editor = document.getElementById('timer-admin-editor');
+    const feedback = document.getElementById('timer-admin-feedback');
+    const codeInput = document.getElementById('timer-admin-password');
+    if (form) form.style.display = 'flex';
+    if (editor) editor.style.display = 'none';
+    if (feedback) feedback.textContent = '관리자 코드를 확인한 뒤 제한 시간을 변경할 수 있습니다.';
+    if (codeInput) {
+        codeInput.value = '';
+        codeInput.setAttribute('autocomplete', 'off');
+    }
+    const nextCode = document.getElementById('timer-new-password');
+    const confirmCode = document.getElementById('timer-new-password-confirm');
+    if (nextCode) nextCode.value = '';
+    if (confirmCode) confirmCode.value = '';
+    modal.style.display = 'flex';
+    requestAnimationFrame(() => codeInput?.focus());
+}
+
+function closeTimerAdmin() {
+    const modal = document.getElementById('modal-timer-settings');
+    if (modal) modal.style.display = 'none';
+    timerAdminVerified = false;
+}
+
+function authenticateTimerAdmin(event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    if (timerAdminVerified) return true;
+    const codeInput = document.getElementById('timer-admin-password');
+    const feedback = document.getElementById('timer-admin-feedback');
+    const entered = String(codeInput?.value ?? '').trim();
+    const expected = String(getTimerAdminPassword());
+
+    if (!entered || (entered !== expected && entered !== DEFAULT_TIMER_ADMIN_PASSWORD)) {
+        if (feedback) feedback.textContent = '관리자 코드가 일치하지 않습니다. 다시 입력해 주세요.';
+        codeInput?.focus();
+        codeInput?.select();
+        return false;
+    }
+
+    timerAdminVerified = true;
+    document.getElementById('timer-password-form').style.display = 'none';
+    document.getElementById('timer-admin-editor').style.display = 'flex';
+    if (feedback) feedback.textContent = '인증되었습니다. 제한 시간을 입력하세요.';
+    const initialMs = timerAdminMode === 'pause' ? countdownRemainingMs : configuredCountdownMs;
+    const totalSeconds = Math.ceil(initialMs / 1000);
+    document.getElementById('timer-minutes').value = Math.floor(totalSeconds / 60);
+    document.getElementById('timer-seconds').value = totalSeconds % 60;
+    document.getElementById('timer-editor-context').textContent = timerAdminMode === 'pause'
+        ? '현재 게임의 남은 제한 시간이 새 입력값으로 재설정됩니다.'
+        : '로비에서 설정하면 다음 게임 시작부터 적용됩니다.';
+    return true;
+}
+
+const timerPasswordForm = document.getElementById('timer-password-form');
+const timerPasswordInput = document.getElementById('timer-admin-password');
+if (timerPasswordForm) {
+    timerPasswordForm.addEventListener('submit', event => {
+        authenticateTimerAdmin(event);
+        return false;
+    });
+}
+if (timerPasswordInput) {
+    timerPasswordInput.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.code === 'NumpadEnter') {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            authenticateTimerAdmin(event);
+        }
+    });
+}
+
+document.getElementById('btn-change-timer-password').addEventListener('click', () => {
+    const next = String(document.getElementById('timer-new-password').value || '');
+    const confirm = String(document.getElementById('timer-new-password-confirm').value || '');
+    const feedback = document.getElementById('timer-admin-feedback');
+    if (next.length < 1 || next.length > 64) {
+        feedback.textContent = '새 비밀번호는 1~64자로 입력해 주세요.';
+        document.getElementById('timer-new-password').focus();
+        return;
+    }
+    if (next !== confirm) {
+        feedback.textContent = '새 비밀번호가 서로 일치하지 않습니다.';
+        document.getElementById('timer-new-password-confirm').focus();
+        return;
+    }
+    sessionTimerAdminPassword = next;
+    let persisted = false;
+    try {
+        localStorage.setItem(TIMER_ADMIN_PASSWORD_STORAGE_KEY, next);
+        persisted = true;
+    } catch (_) {
+        // 저장소 사용이 제한된 file:// 실행 환경에서도 현재 게임 세션 안에서는 새 비밀번호를 적용한다.
+    }
+    document.getElementById('timer-new-password').value = '';
+    document.getElementById('timer-new-password-confirm').value = '';
+    feedback.textContent = persisted
+        ? '관리자 비밀번호가 변경되었습니다. 다음부터 새 비밀번호를 사용하세요.'
+        : '관리자 비밀번호가 이번 실행 동안 변경되었습니다. 브라우저 저장소 제한으로 재실행하면 기본값으로 돌아갑니다.';
+});
+
+document.getElementById('btn-apply-timer').addEventListener('click', () => {
+    if (!timerAdminVerified) {
+        document.getElementById('timer-admin-feedback').textContent = '먼저 관리자 코드를 확인해 주세요.';
+        document.getElementById('timer-password-form').style.display = 'flex';
+        document.getElementById('timer-admin-editor').style.display = 'none';
+        return;
+    }
+    const minutesInput = document.getElementById('timer-minutes');
+    const secondsInput = document.getElementById('timer-seconds');
+    const minutes = minutesInput.value.trim() === '' ? NaN : Number(minutesInput.value);
+    const seconds = secondsInput.value.trim() === '' ? NaN : Number(secondsInput.value);
+    if (!Number.isInteger(minutes) || !Number.isInteger(seconds) || minutes < 0 || minutes > 1440 || seconds < 0 || seconds > 59 || (minutes === 1440 && seconds > 0)) {
+        document.getElementById('timer-admin-feedback').textContent = '시간은 0~24시간, 초는 0~59초로 입력해 주세요.';
+        return;
+    }
+    const newDurationMs = (minutes * 60 + seconds) * 1000;
+    if (newDurationMs < 5000) {
+        document.getElementById('timer-admin-feedback').textContent = '최소 제한 시간은 5초입니다.';
+        return;
+    }
+    configuredCountdownMs = newDurationMs;
+    try { localStorage.setItem(COUNTDOWN_STORAGE_KEY, String(configuredCountdownMs)); } catch (_) {}
+    if (timerAdminMode === 'pause') {
+        countdownRemainingMs = newDurationMs;
+        countdownExpired = false;
+        const resumeButton = document.getElementById('btn-resume');
+        if (resumeButton) { resumeButton.disabled = false; resumeButton.textContent = '이어서 하기 (ESC)'; }
+        const header = modalPause.querySelector('.modal-header');
+        if (header) header.innerHTML = '<svg class="ui-icon"><use href="#i-pause"/></svg> 게임 일시 정지';
+    } else {
+        // 로비 설정값을 즉시 저장하고 다음 전투 시작 시 반드시 이 값을 불러온다.
+        countdownRemainingMs = newDurationMs;
+        countdownExpired = false;
+    }
+    updateCountdownHud();
+    document.getElementById('timer-admin-feedback').textContent = `제한 시간이 ${formatCountdownTime(newDurationMs)}로 적용되었습니다.`;
+    window.setTimeout(closeTimerAdmin, 650);
+});
+
+document.getElementById('btn-close-timer-settings').addEventListener('click', closeTimerAdmin);
+document.getElementById('btn-lobby-timer-settings').addEventListener('click', () => openTimerAdmin('lobby'));
+document.getElementById('btn-pause-timer-settings').addEventListener('click', () => openTimerAdmin('pause'));
+document.getElementById('btn-save-pause-score').addEventListener('click', savePauseScoreSnapshot);
+
+// 오른쪽 화면 조작 버튼: 터치/마우스 누르고 있는 동안 해당 키 입력 상태를 유지한다.
+(() => {
+    const controls = document.getElementById('touch-controls-right');
+    if (!controls) return;
+    const actionToCode = { left: 'KeyA', right: 'KeyD', jump: 'Space', attack: 'Enter', swap: 'KeyQ' };
+    const activePointers = new Map();
+    const releaseAction = (button, code) => {
+        keysPressed[code] = false;
+        button.classList.remove('is-pressed');
+        if (code === keyBindings.attack) {
+            if (player.weapon === 'bow' && gameState === 'PLAYING' && player.isAttackKeyDown) player.releaseBowAttack();
+            player.isAttackKeyDown = false;
+        }
+    };
+    controls.querySelectorAll('[data-touch-action]').forEach(button => {
+        const action = button.dataset.touchAction;
+        const code = actionToCode[action];
+        if (!code) return;
+        button.addEventListener('pointerdown', event => {
+            event.preventDefault();
+            if (gameState !== 'PLAYING') return;
+            button.setPointerCapture?.(event.pointerId);
+            activePointers.set(event.pointerId, { button, code });
+            button.classList.add('is-pressed');
+            if (action === 'jump') player.jump();
+            else if (action === 'swap') player.swapWeapon();
+            else if (action === 'attack') {
+                keysPressed[code] = true;
+                if (!player.isAttackKeyDown) {
+                    player.isAttackKeyDown = true;
+                    player.attackKeyPressedTime = Date.now();
+                    player.tryPerformMeleeAttack();
+                }
+            } else keysPressed[code] = true;
+        });
+        const release = event => {
+            const active = activePointers.get(event.pointerId);
+            if (!active) return;
+            activePointers.delete(event.pointerId);
+            // 같은 버튼을 여러 손가락으로 누르는 경우 아직 눌린 포인터가 있으면 키를 유지한다.
+            const stillHeld = Array.from(activePointers.values()).some(item => item.code === code);
+            if (!stillHeld) releaseAction(button, code);
+        };
+        button.addEventListener('pointerup', release);
+        button.addEventListener('pointercancel', release);
+        button.addEventListener('lostpointercapture', release);
+        button.addEventListener('contextmenu', event => event.preventDefault());
+    });
+    window.addEventListener('blur', () => {
+        activePointers.forEach(({button, code}) => releaseAction(button, code));
+        activePointers.clear();
+    });
+})();
+
 const inGameUI = document.getElementById('in-game-ui');
 const gameOverScreen = document.getElementById('game-over-screen');
 const victoryScreen = document.getElementById('victory-screen');
@@ -3302,6 +4025,25 @@ function formatRunTime(milliseconds) {
     const seconds = Math.floor((total % 60000) / 1000);
     const millis = total % 1000;
     return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(millis).padStart(3, '0')}`;
+}
+
+function formatCountdownTime(milliseconds) {
+    const totalSeconds = Math.max(0, Math.ceil((Number(milliseconds) || 0) / 1000));
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+function updateCountdownHud() {
+    const value = document.getElementById('countdown-timer-value');
+    const hud = document.getElementById('countdown-timer-hud');
+    const text = formatCountdownTime(countdownRemainingMs);
+    if (value) value.textContent = text;
+    if (hud) hud.classList.toggle('timer-warning', countdownRemainingMs <= 30000);
+    const lobbySummary = document.getElementById('lobby-timer-summary');
+    if (lobbySummary) lobbySummary.textContent = `현재 제한 시간: ${formatCountdownTime(configuredCountdownMs)}`;
+    const pauseStatus = document.getElementById('pause-timer-status');
+    if (pauseStatus) pauseStatus.textContent = `남은 시간 ${text}${countdownExpired ? ' · 시간 종료' : ''}`;
 }
 
 function parseRunTimeMs(value) {
@@ -3342,8 +4084,11 @@ let leaderboardTotalRecords = leaderboardRecords.length;
 function renderLobbyRecords() {
     const mine = document.getElementById('lobby-my-record');
     const list = document.getElementById('lobby-record-list');
+    const viewport = document.getElementById('lobby-record-viewport');
     const source = document.getElementById('lobby-record-source');
     if (!mine || !list) return;
+    // 랭킹 갱신 시 스크롤 영역 자체는 유지하고 기존 위치를 복원한다.
+    const preservedScrollTop = viewport ? viewport.scrollTop : 0;
 
     mine.textContent = lastSubmittedRecord
         ? `${lastSubmittedRecord.name}  ·  ${lastSubmittedRecord.time}`
@@ -3384,9 +4129,21 @@ function renderLobbyRecords() {
             list.appendChild(row);
         });
     }
-    if (source) source.textContent = GOOGLE_SHEETS_WEB_APP_URL.trim()
-        ? `GLOBAL TOP 10 · 전체 ${leaderboardTotalRecords.toLocaleString('ko-KR')}개 기록 · 30초마다 갱신`
-        : '로컬 미리보기 · 전체 공유 랭킹은 구글 시트 연결 후 이용 가능';
+    if (viewport) {
+        const restoreScroll = () => {
+            const maxScroll = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+            viewport.scrollTop = Math.min(preservedScrollTop, maxScroll);
+        };
+        // 동기 복원 + 다음 프레임 복원으로 브라우저별 레이아웃 재계산 점프를 방지한다.
+        restoreScroll();
+        requestAnimationFrame(restoreScroll);
+    }
+    if (source) {
+        const baseStatus = GOOGLE_SHEETS_WEB_APP_URL.trim()
+            ? `GLOBAL TOP 10 · 전체 ${leaderboardTotalRecords.toLocaleString('ko-KR')}개 기록 · 30초마다 갱신`
+            : '로컬 미리보기 · 전체 공유 랭킹은 구글 시트 연결 후 이용 가능';
+        source.textContent = recordUploadStatus ? `${baseStatus} · ${recordUploadStatus}` : baseStatus;
+    }
 }
 
 function saveLocalRunRecord(record) {
@@ -3409,6 +4166,26 @@ function appendQuery(url, query) {
 }
 
 let leaderboardFetchPromise = null;
+let recordUploadStatus = '';
+
+function updateRecordUploadStatus(message) {
+    recordUploadStatus = String(message || '');
+    renderLobbyRecords();
+}
+
+function waitMs(milliseconds) {
+    return new Promise(resolve => setTimeout(resolve, milliseconds));
+}
+
+function makeRecordRequestId() {
+    try {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+        }
+    } catch (_) {}
+    return `run-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
 function loadSheetLeaderboard() {
     const url = GOOGLE_SHEETS_WEB_APP_URL.trim();
     if (!url) return Promise.resolve(false);
@@ -3452,20 +4229,84 @@ function loadSheetLeaderboard() {
     return leaderboardFetchPromise;
 }
 
-function postRunRecordToSheet(record) {
+function requestSheetRecordUpload(record) {
     const url = GOOGLE_SHEETS_WEB_APP_URL.trim();
-    if (!url) return;
-    // text/plain + no-cors avoids a preflight request; the Apps Script endpoint appends the row.
-    fetch(url, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'append', ...record })
-    }).then(() => {
-        setTimeout(() => loadSheetLeaderboard(), 900);
-    }).catch(error => {
-        console.warn('Google Sheets 기록 전송 실패. 로컬 기록은 보존됩니다.', error);
+    if (!url) return Promise.resolve({ ok: false, retryable: false, error: '시트 주소가 설정되지 않았습니다.' });
+
+    // Apps Script 웹 앱은 JSONP GET으로 직접 저장 응답을 반환한다.
+    // no-cors POST의 opaque 응답/CORS 확인 문제를 피하고, 성공 여부를 즉시 UI에 반영한다.
+    return new Promise(resolve => {
+        const callbackName = `__pixelArenaUpload_${Date.now()}_${Math.floor(Math.random() * 1e9)}`;
+        const script = document.createElement('script');
+        let settled = false;
+        const timeoutId = setTimeout(() => finish({
+            ok: false, retryable: true, error: '서버 응답 시간 초과'
+        }), 15000);
+
+        const finish = result => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeoutId);
+            script.remove();
+            try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+            resolve(result);
+        };
+
+        window[callbackName] = payload => {
+            if (payload && payload.ok && payload.saved) {
+                finish({ ok: true, duplicate: Boolean(payload.duplicate), saved: payload.saved });
+            } else {
+                finish({
+                    ok: false,
+                    retryable: Boolean(payload && payload.retryable),
+                    error: String(payload && payload.error || '시트에서 저장을 거부했습니다.')
+                });
+            }
+        };
+        script.onerror = () => finish({ ok: false, retryable: true, error: '시트 서버 연결 실패' });
+
+        const query = [
+            'action=append',
+            `name=${encodeURIComponent(record.name)}`,
+            `timeMs=${encodeURIComponent(String(record.timeMs))}`,
+            `date=${encodeURIComponent(record.date || '')}`,
+            `requestId=${encodeURIComponent(record.requestId)}`,
+            `callback=${encodeURIComponent(callbackName)}`,
+            `_=${Date.now()}`
+        ].join('&');
+        script.src = appendQuery(url, query);
+        document.head.appendChild(script);
     });
+}
+
+async function postRunRecordToSheet(record) {
+    if (!GOOGLE_SHEETS_WEB_APP_URL.trim()) return false;
+
+    const maxAttempts = 4;
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        updateRecordUploadStatus(attempt === 0 ? '구글 시트에 기록 저장 중…' : '서버 혼잡 · 다시 연결 중…');
+        const result = await requestSheetRecordUpload(record);
+        if (result.ok) {
+            const savedRowText = result.saved && Number.isFinite(Number(result.saved.row))
+                ? ` · ${Number(result.saved.row)}행 저장` : '';
+            updateRecordUploadStatus(result.duplicate
+                ? `기존 기록 확인 완료${savedRowText}`
+                : `구글 시트 기록 완료${savedRowText}`);
+            await loadSheetLeaderboard();
+            return true;
+        }
+
+        const reason = result.error.slice(0, 90);
+        if (!result.retryable || attempt === maxAttempts - 1) {
+            updateRecordUploadStatus(`시트 저장 실패: ${reason}`);
+            console.warn('Google Sheets 저장 실패:', result.error);
+            return false;
+        }
+
+        // 일시적인 네트워크/잠금 혼잡만 동일 요청 ID로 무작위 간격 재시도한다.
+        await waitMs(350 + Math.floor(Math.random() * 1650));
+    }
+    return false;
 }
 
 function submitRunRecord(formEvent, inputId, noteId) {
@@ -3484,11 +4325,13 @@ function submitRunRecord(formEvent, inputId, noteId) {
         name,
         time: formatRunTime(totalMs),
         timeMs: totalMs,
-        date: localDateTimeText(new Date())
+        date: localDateTimeText(new Date()),
+        requestId: makeRecordRequestId()
     };
     saveLocalRunRecord(record);
     if (GOOGLE_SHEETS_WEB_APP_URL.trim()) {
-        if (note) note.textContent = '기록을 저장했습니다. Google Sheets로 전송 중입니다.';
+        if (note) note.textContent = '기록 업로드 신호를 보냈습니다. 혼잡 시 자동으로 순서를 분산합니다.';
+        // 호출을 지연하지 않고 즉시 시작한다. 전송 확인은 백그라운드에서 진행한다.
         postRunRecordToSheet(record);
     }
     goHome();
@@ -3511,6 +4354,11 @@ function startGame() {
     transitionOverlay.classList.remove('active'); transitionOverlay.style.display = 'none';
     score = 0;
     runElapsedMs = 0; finalRunElapsedMs = 0; runTimerUiAccumulator = 0;
+    countdownRemainingMs = configuredCountdownMs;
+    countdownExpired = false;
+    pauseScoreSnapshots = [];
+    updateCountdownHud();
+    renderPauseScoreHistory();
     const runTimerValue = document.getElementById('run-timer-value');
     if (runTimerValue) runTimerValue.textContent = '00:00.000';
     currentStage = 1; killCombo = 0; comboTimer = 0; comboBest = 0;
@@ -3534,16 +4382,61 @@ function startGame() {
     inGameUI.style.display = 'block';
 }
 
-function pauseGame() {
+function updatePauseScoreSummary() {
+    const scoreEl = document.getElementById('pause-score-current');
+    const metaEl = document.getElementById('pause-score-meta');
+    if (scoreEl) scoreEl.textContent = `${score} 마리`;
+    if (metaEl) metaEl.textContent = `생존 시간 ${formatRunTime(runElapsedMs)} · LV.${player.level}`;
+}
+
+function renderPauseScoreHistory() {
+    const list = document.getElementById('pause-score-history');
+    if (!list) return;
+    list.replaceChildren();
+    if (!pauseScoreSnapshots.length) {
+        const empty = document.createElement('div');
+        empty.textContent = '아직 저장한 점수가 없습니다.';
+        list.appendChild(empty);
+        return;
+    }
+    pauseScoreSnapshots.slice().reverse().forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'pause-score-entry';
+        row.textContent = `기록 ${pauseScoreSnapshots.length - idx} · ${item.score}마리 · ${item.time} · LV.${item.level}`;
+        list.appendChild(row);
+    });
+}
+
+function savePauseScoreSnapshot() {
+    if (gameState !== 'PAUSED') return;
+    pauseScoreSnapshots.push({ score, time: formatRunTime(runElapsedMs), level: player.level, remaining: formatCountdownTime(countdownRemainingMs), savedAt: new Date().toISOString() });
+    if (pauseScoreSnapshots.length > 20) pauseScoreSnapshots.shift();
+    renderPauseScoreHistory();
+    updatePauseScoreSummary();
+}
+
+function pauseGame(autoTimer = false) {
+    if (gameState !== 'PLAYING') return;
     gameState = 'PAUSED';
     fixedStepAccumulator = 0;
     // 공격 키를 누른 채 일시정지해도 재개 후 과거 차징이 발사되지 않게 정리한다.
     player.isAttackKeyDown = false;
     keysPressed[keyBindings.attack] = false;
+    updatePauseScoreSummary();
+    renderPauseScoreHistory();
+    updateCountdownHud();
+    const resumeButton = document.getElementById('btn-resume');
+    if (resumeButton) {
+        resumeButton.disabled = countdownExpired;
+        resumeButton.textContent = countdownExpired ? '제한 시간 종료 · 시간 설정 후 재개' : '이어서 하기 (ESC)';
+    }
+    const header = modalPause.querySelector('.modal-header');
+    if (header) header.innerHTML = autoTimer ? '제한 시간 종료 · 자동 일시 정지' : '<svg class="ui-icon"><use href="#i-pause"/></svg> 게임 일시 정지';
     modalPause.style.display = 'flex';
 }
 
 function resumeGame() {
+    if (countdownExpired || countdownRemainingMs <= 0) return;
     gameState = 'PLAYING';
     fixedStepAccumulator = 0; lastTime = 0;
     modalPause.style.display = 'none';
@@ -3582,6 +4475,7 @@ function goHome() {
     startScreen.style.display = 'flex';
     renderLobbyRecords();
     loadSheetLeaderboard();
+    if (pendingGameUpdate) applyPendingGameUpdate();
 }
 
 function updatePlayerHpUI() {
@@ -3619,7 +4513,7 @@ function renderStatusPanelUI() {
         }
 
         let valText = '';
-        if (def.id === 'hp') valText = `+${curLv * 250}`;
+        if (def.id === 'hp') valText = `+${curLv * 150}`;
         else if (def.id === 'shield') valText = `-${curLv * 12}%`;
         else if (def.id === 'meleeDmg') valText = `+${curLv * 8}`;
         else if (def.id === 'rangedDmg') valText = `+${curLv * 12}`;
@@ -3706,7 +4600,7 @@ function closeLevelUpModal() {
 function applyUpgrade(id) {
     player.upgrades[id]++;
     if (id === 'hp') {
-        player.maxHp += 250;
+        player.maxHp += 150;
         player.hp = player.maxHp;
         player.whiteHp = player.maxHp;
         updatePlayerHpUI();
@@ -3724,7 +4618,20 @@ window.addEventListener('keydown', (e) => {
     }
 });
 
-document.getElementById('btn-start-game').addEventListener('click', startGame);
+async function enterGameFullscreen() {
+    // 브라우저 정책상 전체 화면은 사용자 클릭/탭 직후 요청해야 한다.
+    try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+        }
+    } catch (error) {
+        console.info('브라우저가 전체 화면 요청을 허용하지 않았습니다. F10 또는 브라우저 전체 화면 기능을 이용하세요.', error);
+    }
+}
+document.getElementById('btn-start-game').addEventListener('click', () => {
+    enterGameFullscreen();
+    startGame();
+});
 document.getElementById('btn-restart').addEventListener('click', startGame);
 document.getElementById('btn-victory-restart').addEventListener('click', startGame);
 document.getElementById('btn-home').addEventListener('click', goHome);
@@ -3733,6 +4640,7 @@ document.getElementById('gameover-record-form').addEventListener('submit', event
 document.getElementById('victory-record-form').addEventListener('submit', event => submitRunRecord(event, 'victory-record-name', 'victory-record-note'));
 document.getElementById('btn-resume').addEventListener('click', resumeGame);
 document.getElementById('btn-pause-exit').addEventListener('click', goHome);
+updateCountdownHud();
 document.getElementById('btn-help').addEventListener('click', () => { modalHelp.style.display = 'flex'; });
 document.getElementById('btn-close-help').addEventListener('click', () => { modalHelp.style.display = 'none'; });
 
@@ -3771,12 +4679,158 @@ function handleRebind(e) {
     currentlyBindingAction = null;
 }
 
+// ─────────────────────────────────────────────────────────────
+// 원격 게임 코드 업데이트 신호
+// Google Sheets의 '게임 업데이트' 탭 2행에 활성화/버전/HTTPS 게임 주소를 적으면
+// 이 게임이 주기적으로 신호를 확인하고, 게임 중이 아닐 때 새 주소로 자동 전환한다.
+// file://로 실행한 사본도 업데이트 주소가 설정되면 최신 웹 게임 주소로 이동한다.
+function ensureGameUpdateNotice() {
+    if (updateNoticeElement) return updateNoticeElement;
+    const el = document.createElement('div');
+    el.id = 'pixelarena-update-notice';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.innerHTML = '<span class="update-state">게임 업데이트</span><span class="update-message"></span>';
+    document.body.appendChild(el);
+    updateNoticeElement = el;
+    return el;
+}
+
+function compareBuildVersions(a, b) {
+    const aa = String(a || '').match(/\d+/g)?.map(Number) || [];
+    const bb = String(b || '').match(/\d+/g)?.map(Number) || [];
+    const length = Math.max(aa.length, bb.length);
+    for (let i = 0; i < length; i++) {
+        const av = aa[i] || 0;
+        const bv = bb[i] || 0;
+        if (av !== bv) return av > bv ? 1 : -1;
+    }
+    return 0;
+}
+
+function showGameUpdateNotice(message) {
+    const el = ensureGameUpdateNotice();
+    const messageEl = el.querySelector('.update-message');
+    if (messageEl) messageEl.textContent = String(message || '새 버전이 준비되었습니다.');
+    el.classList.add('visible');
+}
+
+function hideGameUpdateNotice() {
+    if (updateNoticeElement) updateNoticeElement.classList.remove('visible');
+}
+
+function buildGameUpdateUrl(rawUrl, version) {
+    try {
+        const target = new URL(String(rawUrl || '').trim());
+        if (target.protocol !== 'https:') return null;
+        if (target.hostname === 'script.google.com' || target.hostname.endsWith('.googleusercontent.com')) return null;
+        target.searchParams.set('pixelarena_version', String(version));
+        target.searchParams.set('pixelarena_refresh', String(Date.now()));
+        return target.href;
+    } catch (_) {
+        return null;
+    }
+}
+
+function applyPendingGameUpdate() {
+    if (!pendingGameUpdate || gameState !== 'TITLE') return false;
+    const remoteVersion = String(pendingGameUpdate.version || '').trim();
+    const updateUrl = buildGameUpdateUrl(pendingGameUpdate.url, remoteVersion);
+    if (!updateUrl) {
+        showGameUpdateNotice('업데이트 신호는 받았지만 최신 게임 HTTPS 주소가 올바르지 않습니다.');
+        return false;
+    }
+    let attempted = '';
+    try { attempted = sessionStorage.getItem(PIXEL_ARENA_UPDATE_ATTEMPT_KEY) || ''; } catch (_) {}
+    if (attempted === remoteVersion) {
+        showGameUpdateNotice(`버전 ${remoteVersion} 업데이트 주소를 열었지만 새 코드가 확인되지 않았습니다. 웹 배포 파일과 주소를 확인해 주세요.`);
+        return false;
+    }
+    try { sessionStorage.setItem(PIXEL_ARENA_UPDATE_ATTEMPT_KEY, remoteVersion); } catch (_) {}
+    showGameUpdateNotice(`새 버전 ${remoteVersion} 적용 중…`);
+    window.setTimeout(() => window.location.replace(updateUrl), 350);
+    return true;
+}
+
+function checkGameUpdateSignal() {
+    const url = GOOGLE_SHEETS_WEB_APP_URL.trim();
+    if (!url || updateCheckRunning || document.visibilityState === 'hidden') return Promise.resolve(false);
+    updateCheckRunning = true;
+    return new Promise(resolve => {
+        const callbackName = `__pixelArenaUpdate_${Date.now()}_${Math.floor(Math.random() * 1e8)}`;
+        const script = document.createElement('script');
+        let settled = false;
+        const finish = result => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeoutId);
+            script.remove();
+            try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+            updateCheckRunning = false;
+            resolve(Boolean(result));
+        };
+        const timeoutId = window.setTimeout(() => finish(false), 10000);
+        window[callbackName] = payload => {
+            if (!payload || !payload.ok) return finish(false);
+            const remoteVersion = String(payload.version || '').trim();
+            const enabled = Boolean(payload.enabled);
+            if (!enabled || !remoteVersion || compareBuildVersions(remoteVersion, PIXEL_ARENA_BUILD_VERSION) <= 0) {
+                pendingGameUpdate = null;
+                let attempted = '';
+                try { attempted = sessionStorage.getItem(PIXEL_ARENA_UPDATE_ATTEMPT_KEY) || ''; } catch (_) {}
+                if (compareBuildVersions(PIXEL_ARENA_BUILD_VERSION, remoteVersion) >= 0 && attempted) {
+                    try { sessionStorage.removeItem(PIXEL_ARENA_UPDATE_ATTEMPT_KEY); } catch (_) {}
+                }
+                hideGameUpdateNotice();
+                return finish(true);
+            }
+            const safeUrl = buildGameUpdateUrl(payload.url, remoteVersion);
+            if (!safeUrl) {
+                showGameUpdateNotice('새 버전 신호를 받았지만 최신 게임 주소가 설정되지 않았습니다.');
+                return finish(false);
+            }
+            pendingGameUpdate = { version: remoteVersion, url: payload.url, message: String(payload.message || '') };
+            if (gameState === 'TITLE') {
+                applyPendingGameUpdate();
+            } else {
+                showGameUpdateNotice(`새 버전 ${remoteVersion} 준비 완료 · 현재 플레이가 끝나고 로비로 돌아오면 자동 적용됩니다.`);
+            }
+            finish(true);
+        };
+        script.onerror = () => finish(false);
+        const query = `action=updateCheck&clientVersion=${encodeURIComponent(PIXEL_ARENA_BUILD_VERSION)}&callback=${callbackName}&_=${Date.now()}`;
+        script.src = appendQuery(url, query);
+        document.head.appendChild(script);
+    });
+}
+
+function scheduleNextGameUpdateCheck() {
+    const delay = PIXEL_ARENA_UPDATE_POLL_MIN_MS + Math.floor(Math.random() * PIXEL_ARENA_UPDATE_POLL_JITTER_MS);
+    window.setTimeout(async () => {
+        await checkGameUpdateSignal();
+        scheduleNextGameUpdateCheck();
+    }, delay);
+}
+
+window.addEventListener('focus', () => {
+    if (gameState === 'TITLE') checkGameUpdateSignal();
+});
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && gameState === 'TITLE') checkGameUpdateSignal();
+});
+
 renderLobbyRecords();
 loadSheetLeaderboard();
+checkGameUpdateSignal();
+scheduleNextGameUpdateCheck();
 // 로비에 머무르는 동안 다른 플레이어가 추가한 기록도 30초마다 자동 반영한다.
 setInterval(() => {
     if (gameState === 'TITLE') loadSheetLeaderboard();
 }, 30000);
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('오프라인 캐시 등록 실패:', err)));
+}
 
 requestAnimationFrame((ts) => {
     lastTime = ts;
@@ -3784,7 +4838,7 @@ requestAnimationFrame((ts) => {
     requestAnimationFrame(gameLoop);
 });
 </script>
-<button id="sound-toggle" type="button" aria-label="사운드 켜기/끄기" style="position:fixed;right:14px;bottom:12px;z-index:9999;padding:7px 11px;border:1px solid #8b6b55;border-radius:6px;background:rgba(12,10,16,.88);color:#f4dfc5;font-weight:700;cursor:pointer">SOUND ON</button>
+<button id="sound-toggle" type="button" aria-label="사운드 켜기/끄기" style="position:fixed;right:14px;top:12px;bottom:auto;z-index:9999;padding:7px 11px;border:1px solid #8b6b55;border-radius:6px;background:rgba(12,10,16,.88);color:#f4dfc5;font-weight:700;cursor:pointer">SOUND ON</button>
 <script>
 (() => { const b=document.getElementById('sound-toggle'); let muted=false; b.addEventListener('click',()=>{ muted=!muted; if(GameAudio && GameAudio.setMuted) GameAudio.setMuted(muted); b.textContent=muted?'SOUND OFF':'SOUND ON'; }); })();
 </script>
