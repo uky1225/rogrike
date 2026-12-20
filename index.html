@@ -1754,9 +1754,9 @@ let spawnTimer = 0;
 let runElapsedMs = 0;
 let finalRunElapsedMs = 0;
 let runTimerUiAccumulator = 0;
-const COUNTDOWN_STORAGE_KEY = 'pixelArenaCountdownDurationMs_v2';
-// 설정창의 기본값과 일치하도록 기본 제한 시간은 10분이다.
-const DEFAULT_COUNTDOWN_MS = 10 * 60 * 1000;
+const COUNTDOWN_STORAGE_KEY = 'pixelArenaCountdownDurationMs_v3';
+// 새 버전의 기본 제한 시간은 00:00이다. 00:00에서는 게임 시작/재개가 차단된다.
+const DEFAULT_COUNTDOWN_MS = 0;
 function loadConfiguredCountdownMs() {
     try {
         const raw = localStorage.getItem(COUNTDOWN_STORAGE_KEY);
@@ -1790,7 +1790,7 @@ const LAST_RECORD_STORAGE_KEY = 'pixelArenaLastSheetConfirmedRecord_v1';
 // Apps Script 웹 앱 배포 후 생성되는 /exec 주소를 여기에 붙여 넣으면 시트와 연결된다.
 const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzx0zuFPeG3a7AiF9VMm6tjhuaH_upPogk64fTUFX7tp6uquSakKfCmgj7vOTyOyqrdSQ/exec';
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.15';
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.16';
 const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 60000; // Apps Script 호출량을 줄이기 위한 기본 확인 간격
 const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 10000;
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
