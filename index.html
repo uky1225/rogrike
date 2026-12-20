@@ -1321,6 +1321,109 @@
                 max-height:calc(100dvh - 112px);
             }
         }
+
+
+        /* v13: 일시정지 패널 확대 및 입력/버튼 가독성 개선 */
+        #modal-pause .modal-content {
+            width: min(560px, calc(100vw - 36px));
+            max-width: calc(100vw - 24px);
+            max-height: min(90dvh, 760px);
+            border-width: 2px;
+            border-radius: 10px;
+            box-shadow: 0 0 34px rgba(255, 215, 0, 0.32), 0 18px 55px rgba(0,0,0,.65);
+        }
+        #modal-pause .modal-header {
+            padding: 17px 22px;
+            font-size: 20px;
+            letter-spacing: .5px;
+        }
+        #modal-pause .modal-body {
+            min-height: 0;
+            padding: 22px 24px 24px !important;
+            gap: 15px !important;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+        #modal-pause #pause-score-card {
+            padding: 14px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        #modal-pause #pause-score-current { font-size: 16px; }
+        #modal-pause #pause-score-meta {
+            margin-top: 8px !important;
+            font-size: 12px !important;
+            line-height: 1.5;
+        }
+        #modal-pause #pause-record-form {
+            width: 100%;
+            max-width: none;
+            padding: 16px 17px;
+            margin: 0;
+        }
+        #modal-pause #pause-record-form label {
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+        #modal-pause #pause-record-form .result-entry-controls { gap: 9px; }
+        #modal-pause #pause-record-name {
+            min-height: 46px;
+            padding: 11px 13px;
+            font-size: 15px;
+        }
+        #modal-pause #pause-record-form .btn {
+            min-height: 46px;
+            min-width: 154px;
+            padding: 11px 14px;
+            font-size: 13px;
+        }
+        #modal-pause #pause-record-note {
+            margin-top: 10px;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+        #modal-pause #btn-pause-timer-settings,
+        #modal-pause #btn-resume,
+        #modal-pause #btn-pause-exit {
+            min-height: 48px;
+            padding: 12px 16px;
+            font-size: 14px;
+            border-radius: 6px;
+        }
+        #modal-pause #pause-timer-status {
+            margin: -4px 0 !important;
+            font-size: 12px !important;
+            line-height: 1.5;
+        }
+        @media (max-width: 620px) {
+            #modal-pause .modal-content {
+                width: calc(100vw - 24px);
+                max-width: calc(100vw - 24px);
+                max-height: 91dvh;
+            }
+            #modal-pause .modal-header {
+                padding: 14px 14px;
+                font-size: 18px;
+            }
+            #modal-pause .modal-body {
+                padding: 15px 13px 17px !important;
+                gap: 12px !important;
+            }
+            #modal-pause #pause-record-form { padding: 13px 12px; }
+            #modal-pause #pause-record-form .result-entry-controls { flex-direction: column; }
+            #modal-pause #pause-record-form .btn { width: 100%; min-width: 0; }
+            #modal-pause #pause-record-name { width: 100%; box-sizing: border-box; }
+        }
+        @media (max-width: 380px) {
+            #modal-pause .modal-header { font-size: 16px; }
+            #modal-pause #pause-score-card { padding: 11px 12px; font-size: 12px; }
+            #modal-pause #pause-score-current { font-size: 14px; }
+            #modal-pause #btn-pause-timer-settings,
+            #modal-pause #btn-resume,
+            #modal-pause #btn-pause-exit { min-height: 44px; font-size: 12px; }
+        }
+
 </style>
 </head>
 <body data-controls="keyboard-only">
@@ -1430,7 +1533,7 @@
             <div class="lobby-timer-setting">
                 <button class="btn" id="btn-lobby-timer-settings" type="button">제한 시간 설정 · 관리자</button>
                 <span id="lobby-timer-summary">현재 제한 시간: 00:00</span>
-                <span id="lobby-timer-warning" role="status">전투를 시작하려면 관리자 설정에서 제한 시간을 1초 이상 지정하세요.</span>
+                <span id="lobby-timer-warning" role="status" hidden>제한 시간 설정값을 확인해 주세요.</span>
             </div>
         </div>
         <aside class="lobby-record-panel" id="lobby-record-panel" aria-label="전체 생존 랭킹 TOP 10">
@@ -1686,7 +1789,7 @@ const LAST_RECORD_STORAGE_KEY = 'pixelArenaLastRecord_v1';
 // Apps Script 웹 앱 배포 후 생성되는 /exec 주소를 여기에 붙여 넣으면 시트와 연결된다.
 const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzx0zuFPeG3a7AiF9VMm6tjhuaH_upPogk64fTUFX7tp6uquSakKfCmgj7vOTyOyqrdSQ/exec';
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.10';
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.13';
 const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 60000; // Apps Script 호출량을 줄이기 위한 기본 확인 간격
 const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 10000;
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
@@ -1796,6 +1899,7 @@ window.addEventListener('keyup', (e) => {
         // 일시정지/레벨업 중 키를 놓아도 활 차징 상태가 남지 않는다.
         if (player.weapon === 'bow' && gameState === 'PLAYING' && player.isAttackKeyDown) player.releaseBowAttack();
         player.isAttackKeyDown = false;
+        player.attackKeyPressedTime = 0;
     }
 });
 
@@ -2041,8 +2145,10 @@ function getXpRequirementForLevel(level) {
     return Math.round(30 + (progress * 20) + (3 * Math.pow(progress, 1.65)));
 }
 
-// 활은 최소 0.60초 이상 당겨야 발사된다. 짧은 키 연타 발사를 방지한다.
-const MIN_BOW_CHARGE_SECONDS = 0.60;
+// 활은 기존처럼 누르고 당긴 뒤 놓아 발사한다. 짧은 탭과 빠른 연속 발사를 막는다.
+// 최소 1초 이상 당겨야 발사할 수 있고, 발사 후 다음 화살까지 최소 2초가 필요하다.
+const MIN_BOW_CHARGE_SECONDS = 1.0;
+const MIN_BOW_SHOT_INTERVAL_MS = 2000; // 화살 발사 간 최소 간격: 2초
 
 const player = {
     x: 480, y: GROUND_Y - 42,
@@ -2053,7 +2159,7 @@ const player = {
     hp: 500, maxHp: 500, whiteHp: 500,
     level: 1, xp: 0, nextXp: getXpRequirementForLevel(1),
     facing: 1, weapon: 'sword',
-    isAttackKeyDown: false, attackKeyPressedTime: 0,
+    isAttackKeyDown: false, attackKeyPressedTime: 0, lastBowShotAt: 0, bowNextAllowedAt: 0,
     swordSwingTimer: 0, swordCooldownTimer: 0,
     stunTimer: 0, freezeTimer: 0, moveAnimTimer: 0, slashTrails: [],
     knockbackTimer: 0, stunGuardTimer: 0, hurtInvulnTimer: 0,
@@ -2064,6 +2170,7 @@ const player = {
     // 완전 차징 활은 칼보다 사거리·관통 이점을 살려 큰 한 방을 준다.
     getRangedDamage() { return 96 + (this.upgrades.rangedDmg * 30); },
     getChargeTime() { return Math.max(0.58, 1.15 - (this.upgrades.chargeSpeed * 0.19)); },
+    getMinimumBowChargeTime() { return Math.max(MIN_BOW_CHARGE_SECONDS, this.getChargeTime() * 0.88); },
     getAttackCooldown() { return Math.max(0.30, 0.48 - (this.upgrades.attackSpeed * 0.055)); },
     getSpeed() { return this.baseSpeed * (1 + this.upgrades.moveSpeed * 0.10); },
 
@@ -2073,7 +2180,7 @@ const player = {
         this.maxHp = 500; this.hp = 500; this.whiteHp = 500;
         this.level = 1; this.xp = 0; this.nextXp = getXpRequirementForLevel(1);
         this.weapon = 'sword'; this.facing = 1;
-        this.isAttackKeyDown = false; this.attackKeyPressedTime = 0;
+        this.isAttackKeyDown = false; this.attackKeyPressedTime = 0; this.lastBowShotAt = 0; this.bowNextAllowedAt = 0;
         for (const key in keysPressed) keysPressed[key] = false;
         this.swordCooldownTimer = 0; this.swordSwingTimer = 0;
         this.stunTimer = 0; this.freezeTimer = 0; this.moveAnimTimer = 0; this.maxJumps = 1; this.jumpsLeft = 1;
@@ -2180,10 +2287,15 @@ const player = {
     },
 
     releaseBowAttack() {
-        if (this.weapon !== 'bow' || this.stunTimer > 0 || this.freezeTimer > 0) return;
-        const chargeDuration = Math.max(0, (Date.now() - this.attackKeyPressedTime) / 1000);
-        // 충분히 당기지 않은 짧은 클릭은 발사하지 않는다. 차징/발사 흐름은 그대로 유지한다.
-        if (chargeDuration < MIN_BOW_CHARGE_SECONDS) return;
+        if (this.weapon !== 'bow' || this.stunTimer > 0 || this.freezeTimer > 0) return false;
+        const now = Date.now();
+        const chargeDuration = Math.max(0, (now - this.attackKeyPressedTime) / 1000);
+        const requiredTime = this.getChargeTime();
+        // 최소 1초 이상 당기지 않은 짧은 연타 입력은 발사로 인정하지 않는다.
+        const minChargeSeconds = this.getMinimumBowChargeTime();
+        if (chargeDuration < minChargeSeconds) return false;
+        // 다음 발사 가능 시각을 별도 잠금값으로 관리해 입력 반복/키 이벤트 중복에도 연사를 방지한다.
+        if (now < this.bowNextAllowedAt) return false;
 
         // 자동 조준은 레벨업에서 '활 자동 조준'을 획득한 경우에만 활에 적용된다.
         const aimTarget = this.upgrades.bowAutoAim > 0 ? this.getNearestBowTarget() : null;
@@ -2191,7 +2303,6 @@ const player = {
             this.facing = (aimTarget.x + aimTarget.width / 2) >= (this.x + this.width / 2) ? 1 : -1;
         }
 
-        const requiredTime = this.getChargeTime();
         const chargeRatio = Math.min(1.0, chargeDuration / requiredTime);
         const isFullCharge = chargeRatio >= 1.0;
         const unchargedDamage = 22 + (this.upgrades.rangedDmg * 7);
@@ -2199,7 +2310,9 @@ const player = {
             ? this.getRangedDamage()
             : unchargedDamage + (this.getRangedDamage() - unchargedDamage) * chargeRatio * 0.72;
 
-        if(typeof GameAudio!=='undefined') GameAudio.sfx('bow');
+        this.lastBowShotAt = now;
+        this.bowNextAllowedAt = now + MIN_BOW_SHOT_INTERVAL_MS;
+        if (typeof GameAudio !== 'undefined') GameAudio.sfx('bow');
         projectiles.push(new PixelArrow(
             this.x + (this.facing === 1 ? this.width + 8 : -8),
             this.y + 18,
@@ -2209,8 +2322,8 @@ const player = {
             finalDamage,
             aimTarget
         ));
+        return true;
     },
-
     getNearestBowTarget() {
         const targets = [...monsters];
         if (currentBoss && !currentBoss.isDying) targets.push(currentBoss);
@@ -2398,19 +2511,28 @@ const player = {
             ctx.fillStyle = '#3e2723';
             ctx.fillRect(midX - 3, -3, 4, 6);
 
-            // 대기 중 활시위는 활대에서 떨어진 위치에 수직 직선으로 유지한다.
-            // 차징 중에만 가운데 지점이 왼쪽으로 당겨져 시위가 휘어진다.
-            const stringRestX = -2.5;
-            const stringPull = this.isAttackKeyDown ? Math.floor(chargeRatio * 11) : 0;
+            // 대기 상태: 활의 양 끝 장식 중앙을 잇는 팽팽한 수직 직선 시위. 활대와 겹쳐 보이지 않도록 선명하게 분리한다.
+            // 차징 상태: 키를 누르면 시위 중앙의 노크가 뒤로 당겨지며 뚜렷한 V 형태가 된다.
+            const stringRestX = 0.5; // 위·아래 팁의 중앙과 일치
+            const stringPull = this.isAttackKeyDown ? (5 + chargeRatio * 13) : 0;
             const strX = stringRestX - stringPull;
-
-            ctx.strokeStyle = '#f4f0e8';
-            ctx.lineWidth = 1.25;
-            ctx.beginPath();
-            ctx.moveTo(stringRestX, topTipY + 1);
-            ctx.lineTo(this.isAttackKeyDown && chargeRatio > 0 ? strX : stringRestX, 0);
-            ctx.lineTo(stringRestX, botTipY - 1);
-            ctx.stroke();
+            const drawString = () => {
+                ctx.beginPath();
+                ctx.moveTo(stringRestX, topTipY + 1);
+                if (this.isAttackKeyDown) ctx.lineTo(strX, 0);
+                else ctx.lineTo(stringRestX, 0); // 대기 중에는 세 점이 같은 X이므로 완전히 직선
+                ctx.lineTo(stringRestX, botTipY - 1);
+                ctx.stroke();
+            };
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#160e0a';
+            ctx.lineWidth = 3.6;
+            drawString();
+            ctx.strokeStyle = '#fff4dc';
+            ctx.lineWidth = 1.8;
+            drawString();
+            ctx.restore();
 
             if (this.isAttackKeyDown) {
                 // 당겨 놓은 화살의 몸통과 촉
@@ -2423,15 +2545,24 @@ const player = {
                 const barW = 30, barH = 4;
                 const barX = Math.round(this.x + (this.width - barW) / 2);
                 const barY = Math.round(this.y - 12);
-                const minChargeRatio = Math.min(1, MIN_BOW_CHARGE_SECONDS / this.getChargeTime());
-                const canFire = (Date.now() - this.attackKeyPressedTime) / 1000 >= MIN_BOW_CHARGE_SECONDS;
+                const minChargeSeconds = this.getMinimumBowChargeTime();
+                const minChargeRatio = Math.min(1, minChargeSeconds / this.getChargeTime());
+                const chargeElapsed = (Date.now() - this.attackKeyPressedTime) / 1000;
+                const cooldownReady = Date.now() >= this.bowNextAllowedAt;
+                const canFire = chargeElapsed >= minChargeSeconds && cooldownReady;
                 ctx.fillStyle = 'rgba(0,0,0,0.88)';
                 ctx.fillRect(barX - 1, barY - 1, barW + 2, barH + 2);
-                ctx.fillStyle = chargeRatio >= 1.0 ? '#ffd700' : (canFire ? '#42d66b' : '#c58a46');
+                ctx.fillStyle = chargeRatio >= 1.0 && canFire ? '#ffd700' : (canFire ? '#42d66b' : '#c58a46');
                 ctx.fillRect(barX, barY, Math.floor(barW * chargeRatio), barH);
-                // 최소 발사 충전 지점을 눈금으로 표시한다.
+                // 최소 발사 충전 지점을 눈금으로 표시한다. 쿨다운 중에는 주황색을 유지한다.
                 ctx.fillStyle = '#f6e7bd';
                 ctx.fillRect(barX + Math.floor(barW * minChargeRatio), barY - 1, 1, barH + 2);
+                if (chargeElapsed >= minChargeSeconds && !cooldownReady) {
+                    ctx.fillStyle = '#f0c18b';
+                    ctx.font = 'bold 7px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('RELOAD', barX + barW / 2, barY - 3);
+                }
                 ctx.save();
             } else {
                 ctx.restore();
@@ -3920,14 +4051,21 @@ function drawWorldActors() {
 
 function updateGameWorld(dt) {
     if (gameState !== 'PLAYING') return;
-    countdownRemainingMs = Math.max(0, countdownRemainingMs - dt * 1000);
+    if (configuredCountdownMs > 0) {
+        countdownRemainingMs = Math.max(0, countdownRemainingMs - dt * 1000);
+        if (countdownRemainingMs <= 0) {
+            countdownExpired = true;
+            updateCountdownHud();
+            pauseGame(true);
+            return;
+        }
+    } else {
+        // 00:00은 무제한 모드: 시간이 감소하거나 자동 일시정지되지 않는다.
+        countdownRemainingMs = 0;
+        countdownExpired = false;
+    }
     updateCountdownHud();
     runElapsedMs += dt * 1000;
-    if (countdownRemainingMs <= 0) {
-        countdownExpired = true;
-        pauseGame(true);
-        return;
-    }
     runTimerUiAccumulator += dt;
     if (runTimerUiAccumulator >= 0.05) {
         const timerValue = document.getElementById('run-timer-value');
@@ -4153,10 +4291,7 @@ document.getElementById('btn-apply-timer').addEventListener('click', () => {
         return;
     }
     const newDurationMs = (minutes * 60 + seconds) * 1000;
-    if (newDurationMs < 1000) {
-        document.getElementById('timer-admin-feedback').textContent = '최소 제한 시간은 1초입니다. 00:00이면 전투를 시작할 수 없습니다.';
-        return;
-    }
+    // 00:00은 제한 시간 없음으로 허용한다. 1초 이상이면 입력한 시간만큼 카운트다운한다.
     configuredCountdownMs = newDurationMs;
     try { localStorage.setItem(COUNTDOWN_STORAGE_KEY, String(configuredCountdownMs)); } catch (_) {}
     if (timerAdminMode === 'pause') {
@@ -4172,7 +4307,9 @@ document.getElementById('btn-apply-timer').addEventListener('click', () => {
         countdownExpired = false;
     }
     updateCountdownHud();
-    document.getElementById('timer-admin-feedback').textContent = `제한 시간이 ${formatCountdownTime(newDurationMs)}로 적용되었습니다.`;
+    document.getElementById('timer-admin-feedback').textContent = newDurationMs === 0
+        ? '제한 시간 없음(00:00)으로 적용되었습니다.'
+        : `제한 시간이 ${formatCountdownTime(newDurationMs)}로 적용되었습니다.`;
     window.setTimeout(closeTimerAdmin, 650);
 });
 
@@ -4214,25 +4351,26 @@ function formatCountdownTime(milliseconds) {
 function updateCountdownHud() {
     const value = document.getElementById('countdown-timer-value');
     const hud = document.getElementById('countdown-timer-hud');
-    const text = formatCountdownTime(countdownRemainingMs);
+    const unlimited = configuredCountdownMs === 0;
+    const text = unlimited ? '무제한' : formatCountdownTime(countdownRemainingMs);
     if (value) value.textContent = text;
-    if (hud) hud.classList.toggle('timer-warning', countdownRemainingMs <= 30000);
+    if (hud) hud.classList.toggle('timer-warning', !unlimited && countdownRemainingMs <= 30000);
     const lobbySummary = document.getElementById('lobby-timer-summary');
     const timerWarning = document.getElementById('lobby-timer-warning');
     const startButton = document.getElementById('btn-start-game');
-    const canStart = Number.isFinite(configuredCountdownMs) && configuredCountdownMs >= 1000;
-    if (lobbySummary) lobbySummary.textContent = `현재 제한 시간: ${formatCountdownTime(configuredCountdownMs)}`;
+    const canStart = Number.isFinite(configuredCountdownMs) && configuredCountdownMs >= 0;
+    if (lobbySummary) lobbySummary.textContent = unlimited ? '현재 제한 시간: 없음 (00:00)' : `현재 제한 시간: ${formatCountdownTime(configuredCountdownMs)}`;
     if (timerWarning) {
         timerWarning.hidden = canStart;
-        timerWarning.textContent = '전투를 시작하려면 관리자 설정에서 제한 시간을 1초 이상 지정하세요.';
+        timerWarning.textContent = '제한 시간 설정값을 확인해 주세요.';
     }
     if (startButton) {
         startButton.disabled = !canStart;
         startButton.setAttribute('aria-disabled', String(!canStart));
-        startButton.title = canStart ? '전투 시작' : '제한 시간을 1초 이상 설정해야 시작할 수 있습니다.';
+        startButton.title = canStart ? (unlimited ? '제한 시간 없이 전투 시작' : '전투 시작') : '제한 시간 설정값을 확인해 주세요.';
     }
     const pauseStatus = document.getElementById('pause-timer-status');
-    if (pauseStatus) pauseStatus.textContent = `남은 시간 ${text}${countdownExpired ? ' · 시간 종료' : ''}`;
+    if (pauseStatus) pauseStatus.textContent = unlimited ? '제한 시간 없음 · 무제한' : `남은 시간 ${text}${countdownExpired ? ' · 시간 종료' : ''}`;
 }
 
 function parseRunTimeMs(value) {
@@ -4600,7 +4738,7 @@ function focusResultNameInput(inputId) {
 }
 
 function startGame() {
-    if (!Number.isFinite(configuredCountdownMs) || configuredCountdownMs < 1000) {
+    if (!Number.isFinite(configuredCountdownMs) || configuredCountdownMs < 0) {
         updateCountdownHud();
         return false;
     }
@@ -4668,7 +4806,7 @@ function pauseGame(autoTimer = false) {
 }
 
 function resumeGame() {
-    if (countdownExpired || countdownRemainingMs <= 0) return;
+    if (countdownExpired || (configuredCountdownMs > 0 && countdownRemainingMs <= 0)) return;
     gameState = 'PLAYING';
     fixedStepAccumulator = 0; lastTime = 0;
     modalPause.style.display = 'none';
@@ -5044,6 +5182,7 @@ document.addEventListener('visibilitychange', () => {
     if (!document.hidden && gameState === 'TITLE') checkGameUpdateSignal();
 });
 
+updateCountdownHud();
 renderLobbyRecords();
 loadSheetLeaderboard();
 checkGameUpdateSignal();
