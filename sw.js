@@ -1,5 +1,5 @@
 /* Pixel Arena service worker: never cache game HTML or Google Apps Script API responses. */
-const SW_VERSION = 'pixel-arena-network-first-2026.12.20.9';
+const SW_VERSION = 'pixel-arena-network-first-2026.12.20.10';
 self.addEventListener('install', event => {
   self.skipWaiting();
 });
