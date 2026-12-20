@@ -4,9 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#08080c">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1545,12 +1542,8 @@
                 <span class="record-live-indicator"><span class="record-live-dot" title="전체 기록 동기화"></span> LIVE</span>
             </div>
             <div class="lobby-record-subheading">LONGEST SURVIVAL · ALL PLAYERS</div>
-            <div class="my-record-row">
-                <span>내 최근 기록</span>
-                <strong id="lobby-my-record">아직 기록이 없습니다.</strong>
-            </div>
-            <div class="lobby-record-columns" aria-hidden="true">
-                <span>순위</span><span>플레이어 / 기록 날짜</span><span>생존 시간</span>
+<div class="lobby-record-columns" aria-hidden="true">
+                <span>순위</span><span>이름</span><span>기록시간</span>
             </div>
             <div class="lobby-record-viewport" id="lobby-record-viewport" role="region" aria-label="랭킹 1위부터 10위까지. 스크롤하여 6위 이하 기록 보기" tabindex="0">
                 <ol id="lobby-record-list" class="lobby-record-list">
@@ -1791,11 +1784,15 @@ function getTimerAdminPassword() {
 const RECORD_STORAGE_KEY = 'pixelArenaRecords_v1'; // 구버전 로컬 기록 호환용(전체 랭킹에는 사용하지 않음)
 const LAST_RECORD_STORAGE_KEY = 'pixelArenaLastSheetConfirmedRecord_v1';
 // Apps Script 웹 앱 배포 후 생성되는 /exec 주소를 여기에 붙여 넣으면 시트와 연결된다.
-const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzx0zuFPeG3a7AiF9VMm6tjhuaH_upPogk64fTUFX7tp6uquSakKfCmgj7vOTyOyqrdSQ/exec';
+const GOOGLE_SHEETS_WEB_APP_URL = https://script.google.com/macros/s/AKfycbyCZjCwEWfV0Xy7FFWmC400_65IX5UJGMgNQbVa_j9VtB75TiEJbcWNl0SwL8u4e81yRQ/exec;
+function isGoogleSheetsConfigured() {
+    const value = String(GOOGLE_SHEETS_WEB_APP_URL || '').trim();
+    return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(value) && !value.includes('PASTE_NEW_');
+}
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.16';
-const PIXEL_ARENA_UPDATE_POLL_INTERVAL_MS = 12000; // GitHub Pages 최신 버전 확인 간격(12초)
-const PIXEL_ARENA_UPDATE_RELOAD_COOLDOWN_MS = 45000; // 배포 전파 중 무한 새로고침 방지
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.21';
+const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 12000; // GitHub version.json을 12초마다 확인
+const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 0;
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
 let pendingGameUpdate = null;
 let updateCheckRunning = false;
@@ -4438,17 +4435,13 @@ let lastSubmittedRecord = readLastLocalRecord();
 let leaderboardTotalRecords = 0;
 
 function renderLobbyRecords() {
-    const mine = document.getElementById('lobby-my-record');
     const list = document.getElementById('lobby-record-list');
     const viewport = document.getElementById('lobby-record-viewport');
     const source = document.getElementById('lobby-record-source');
-    if (!mine || !list) return;
+    if (!list) return;
     // 랭킹 갱신 시 스크롤 영역 자체는 유지하고 기존 위치를 복원한다.
     const preservedScrollTop = viewport ? viewport.scrollTop : 0;
 
-    mine.textContent = lastSubmittedRecord
-        ? `${lastSubmittedRecord.name}  ·  ${lastSubmittedRecord.time}`
-        : '아직 기록이 없습니다.';
     list.replaceChildren();
 
     // 생존 시간이 길수록 높은 순위이며, 동률이면 더 최근 기록을 먼저 표시한다.
@@ -4474,13 +4467,10 @@ function renderLobbyRecords() {
             const name = document.createElement('span');
             name.className = 'record-name';
             name.textContent = record.name;
-            const date = document.createElement('span');
-            date.className = 'record-date';
-            date.textContent = record.date || '날짜 정보 없음';
             const time = document.createElement('span');
             time.className = 'record-time';
             time.textContent = record.time;
-            person.append(name, date);
+            person.append(name);
             row.append(rank, person, time);
             list.appendChild(row);
         });
@@ -4495,8 +4485,8 @@ function renderLobbyRecords() {
         requestAnimationFrame(restoreScroll);
     }
     if (source) {
-        const baseStatus = GOOGLE_SHEETS_WEB_APP_URL.trim()
-            ? `GLOBAL TOP 10 · 전체 ${leaderboardTotalRecords.toLocaleString('ko-KR')}개 기록 · 30초마다 갱신`
+        const baseStatus = (isGoogleSheetsConfigured() ? GOOGLE_SHEETS_WEB_APP_URL.trim() : '')
+            ? `GLOBAL TOP 10 · 전체 ${leaderboardTotalRecords.toLocaleString('ko-KR')}개 기록 · 15초마다 갱신`
             : '로컬 미리보기 · 전체 공유 랭킹은 구글 시트 연결 후 이용 가능';
         const statusParts = [baseStatus];
         if (leaderboardLoadError) statusParts.push(`불러오기 오류: ${leaderboardLoadError}`);
@@ -4544,7 +4534,7 @@ function makeRecordRequestId() {
 }
 
 function loadSheetLeaderboard() {
-    const url = GOOGLE_SHEETS_WEB_APP_URL.trim();
+    const url = isGoogleSheetsConfigured() ? GOOGLE_SHEETS_WEB_APP_URL.trim() : '';
     if (!url) return Promise.resolve(false);
     if (leaderboardFetchPromise) return leaderboardFetchPromise;
 
@@ -4614,8 +4604,8 @@ function loadSheetLeaderboard() {
 }
 
 function requestSheetRecordUpload(record) {
-    const url = GOOGLE_SHEETS_WEB_APP_URL.trim();
-    if (!url) return Promise.resolve({ ok: false, retryable: false, error: '시트 주소가 설정되지 않았습니다.' });
+    const url = isGoogleSheetsConfigured() ? GOOGLE_SHEETS_WEB_APP_URL.trim() : '';
+    if (!url) return Promise.resolve({ ok: false, retryable: false, error: '새 랭킹 API 주소가 설정되지 않았습니다.' });
 
     // Apps Script 웹 앱은 JSONP GET으로 직접 저장 응답을 반환한다.
     // no-cors POST의 opaque 응답/CORS 확인 문제를 피하고, 성공 여부를 즉시 UI에 반영한다.
@@ -4680,7 +4670,7 @@ function requestSheetRecordUpload(record) {
 }
 
 async function postRunRecordToSheet(record) {
-    if (!GOOGLE_SHEETS_WEB_APP_URL.trim()) return false;
+    if (!isGoogleSheetsConfigured()) return false;
 
     const maxAttempts = 4;
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
@@ -4752,9 +4742,9 @@ async function submitRunRecord(formEvent, inputId, noteId) {
 
     // URL이 없거나 서버가 성공 응답을 주지 않으면 개인 기록으로도 확정 저장하지 않는다.
     // 그래야 브라우저에만 남은 기록이 전체 기록인 것처럼 보이지 않는다.
-    if (!GOOGLE_SHEETS_WEB_APP_URL.trim()) {
-        updateRecordUploadStatus('구글 시트 웹 앱 주소가 없어 서버에 저장할 수 없습니다.');
-        if (note) note.textContent = '구글 시트 연결 주소가 없습니다. 게임의 GOOGLE_SHEETS_WEB_APP_URL 설정을 확인해 주세요.';
+    if (!isGoogleSheetsConfigured()) {
+        updateRecordUploadStatus('새 랭킹보드 웹 앱 주소가 설정되지 않아 기록을 저장할 수 없습니다.');
+        if (note) note.textContent = '새 Google Apps Script 웹 앱 주소를 GOOGLE_SHEETS_WEB_APP_URL에 입력해 주세요.';
         if (submitButton) submitButton.disabled = false;
         return;
     }
@@ -5095,9 +5085,10 @@ function handleRebind(e) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// GitHub Pages 최신 코드 자동 확인
-// 같은 경로의 작은 version.json을 12초마다 cache-buster + no-store로 조회한다.
-// Google Sheets는 게임 기록 저장/조회에만 사용하고 업데이트 확인에는 관여하지 않는다.
+// 원격 게임 코드 업데이트 신호
+// Google Sheets의 '게임 업데이트' 탭 2행에 활성화/버전/HTTPS 게임 주소를 적으면
+// 이 게임이 주기적으로 신호를 확인하고, 게임 중이 아닐 때 새 주소로 자동 전환한다.
+// file://로 실행한 사본도 업데이트 주소가 설정되면 최신 웹 게임 주소로 이동한다.
 function ensureGameUpdateNotice() {
     if (updateNoticeElement) return updateNoticeElement;
     const el = document.createElement('div');
@@ -5133,115 +5124,91 @@ function hideGameUpdateNotice() {
     if (updateNoticeElement) updateNoticeElement.classList.remove('visible');
 }
 
-function getLatestVersionUrl() {
-    // /game/ 및 /game/index.html 두 GitHub Pages 주소 형태를 모두 지원한다.
-    const page = new URL(location.href);
-    page.hash = '';
-    page.search = '';
-    const latest = new URL('./version.json', page);
-    latest.searchParams.set('_pixelarena_update_check', `${Date.now()}_${Math.random().toString(36).slice(2)}`);
-    return latest;
-}
-
-async function fetchRemoteGameBuildVersion() {
-    if (location.protocol !== 'https:' && location.protocol !== 'http:') return null;
-    const response = await fetch(getLatestVersionUrl().href, {
-        method: 'GET',
-        cache: 'no-store',
-        credentials: 'same-origin',
-        headers: { 'Cache-Control': 'no-cache, no-store', 'Pragma': 'no-cache' }
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
-    return data && data.version ? String(data.version).trim() : null;
-}
-
-function readLastUpdateAttempt() {
+function buildGameUpdateUrl(rawUrl, version) {
     try {
-        const raw = sessionStorage.getItem(PIXEL_ARENA_UPDATE_ATTEMPT_KEY) || '';
-        if (!raw) return { version: '', at: 0 };
-        try {
-            const parsed = JSON.parse(raw);
-            return { version: String(parsed.version || ''), at: Number(parsed.at) || 0 };
-        } catch (_) {
-            // 이전 버전이 문자열만 저장했던 값과 호환한다.
-            return { version: raw, at: 0 };
-        }
+        const target = new URL(String(rawUrl || '').trim());
+        if (target.protocol !== 'https:') return null;
+        if (target.hostname === 'script.google.com' || target.hostname.endsWith('.googleusercontent.com')) return null;
+        target.searchParams.set('pixelarena_version', String(version));
+        target.searchParams.set('pixelarena_refresh', String(Date.now()));
+        return target.href;
     } catch (_) {
-        return { version: '', at: 0 };
+        return null;
     }
 }
 
 function applyPendingGameUpdate() {
     if (!pendingGameUpdate || gameState !== 'TITLE') return false;
     const remoteVersion = String(pendingGameUpdate.version || '').trim();
-    if (!remoteVersion || compareBuildVersions(remoteVersion, PIXEL_ARENA_BUILD_VERSION) <= 0) return false;
-
-    const lastAttempt = readLastUpdateAttempt();
-    const now = Date.now();
-    if (lastAttempt.version === remoteVersion && now - lastAttempt.at < PIXEL_ARENA_UPDATE_RELOAD_COOLDOWN_MS) {
-        showGameUpdateNotice(`새 버전 ${remoteVersion} 배포를 확인했습니다. GitHub Pages 반영을 확인하며 자동 재시도합니다.`);
+    const updateUrl = buildGameUpdateUrl(pendingGameUpdate.url, remoteVersion);
+    if (!updateUrl) {
+        showGameUpdateNotice('업데이트 신호는 받았지만 최신 게임 HTTPS 주소가 올바르지 않습니다.');
         return false;
     }
-
-    try {
-        sessionStorage.setItem(PIXEL_ARENA_UPDATE_ATTEMPT_KEY, JSON.stringify({ version: remoteVersion, at: now }));
-    } catch (_) {}
-
-    const updateUrl = new URL(location.href);
-    updateUrl.searchParams.delete('_pixelarena_update_check');
-    updateUrl.searchParams.set('pixelarena_expected_version', remoteVersion);
-    updateUrl.searchParams.set('pixelarena_refresh', String(now));
+    let attempted = '';
+    try { attempted = sessionStorage.getItem(PIXEL_ARENA_UPDATE_ATTEMPT_KEY) || ''; } catch (_) {}
+    if (attempted === remoteVersion) {
+        showGameUpdateNotice(`버전 ${remoteVersion} 업데이트 주소를 열었지만 새 코드가 확인되지 않았습니다. 웹 배포 파일과 주소를 확인해 주세요.`);
+        return false;
+    }
+    try { sessionStorage.setItem(PIXEL_ARENA_UPDATE_ATTEMPT_KEY, remoteVersion); } catch (_) {}
     showGameUpdateNotice(`새 버전 ${remoteVersion} 적용 중…`);
-    window.setTimeout(() => window.location.replace(updateUrl.href), 250);
+    window.setTimeout(() => window.location.replace(updateUrl), 350);
     return true;
 }
 
-async function checkGameUpdateSignal() {
-    if (updateCheckRunning || document.visibilityState === 'hidden') return false;
-    if (location.protocol !== 'https:' && location.protocol !== 'http:') return false;
+function checkGameUpdateSignal() {
+    if (updateCheckRunning || document.visibilityState === 'hidden' || !navigator.onLine) return Promise.resolve(false);
     updateCheckRunning = true;
-    try {
-        const remoteVersion = await fetchRemoteGameBuildVersion();
-        if (!remoteVersion) {
-            showGameUpdateNotice('원격 index.html에서 버전 정보를 읽지 못했습니다. 배포 파일을 확인해 주세요.');
-            return false;
-        }
-
-        if (compareBuildVersions(remoteVersion, PIXEL_ARENA_BUILD_VERSION) <= 0) {
-            pendingGameUpdate = null;
-            try { sessionStorage.removeItem(PIXEL_ARENA_UPDATE_ATTEMPT_KEY); } catch (_) {}
-            hideGameUpdateNotice();
+    const versionUrl = new URL('./version.json', window.location.href);
+    versionUrl.searchParams.set('_', String(Date.now()));
+    return fetch(versionUrl.href, { cache: 'no-store', headers: { 'Cache-Control': 'no-cache' } })
+        .then(response => {
+            if (!response.ok) throw new Error(`버전 파일 응답 오류: ${response.status}`);
+            return response.json();
+        })
+        .then(payload => {
+            const remoteVersion = String(payload && payload.version || '').trim();
+            if (!remoteVersion) throw new Error('version.json에 version 값이 없습니다.');
+            if (compareBuildVersions(remoteVersion, PIXEL_ARENA_BUILD_VERSION) <= 0) {
+                pendingGameUpdate = null;
+                try { sessionStorage.removeItem(PIXEL_ARENA_UPDATE_ATTEMPT_KEY); } catch (_) {}
+                hideGameUpdateNotice();
+                return true;
+            }
+            pendingGameUpdate = {
+                version: remoteVersion,
+                url: window.location.href.split('?')[0].split('#')[0],
+                message: String(payload.message || 'GitHub에 새 게임 버전이 게시되었습니다.')
+            };
+            if (gameState === 'TITLE') {
+                applyPendingGameUpdate();
+            } else {
+                showGameUpdateNotice(`새 버전 ${remoteVersion} 준비 완료 · 게임을 마치고 로비로 돌아오면 자동 적용됩니다.`);
+            }
             return true;
-        }
-
-        pendingGameUpdate = { version: remoteVersion };
-        if (gameState === 'TITLE') {
-            applyPendingGameUpdate();
-        } else {
-            showGameUpdateNotice(`새 버전 ${remoteVersion} 준비 완료 · 현재 플레이가 끝나고 로비로 돌아오면 자동 적용됩니다.`);
-        }
-        return true;
-    } catch (error) {
-        // 네트워크가 잠시 끊겨도 게임 플레이는 계속하고 다음 주기에 다시 확인한다.
-        console.warn('GitHub Pages 업데이트 확인 실패:', error);
-        return false;
-    } finally {
-        updateCheckRunning = false;
-    }
+        })
+        .catch(error => {
+            // 버전 확인 실패는 게임 및 랭킹 이용을 막지 않습니다.
+            console.warn('GitHub 게임 업데이트 확인 실패:', error);
+            return false;
+        })
+        .finally(() => { updateCheckRunning = false; });
 }
 
 function scheduleNextGameUpdateCheck() {
+    const delay = PIXEL_ARENA_UPDATE_POLL_MIN_MS + Math.floor(Math.random() * PIXEL_ARENA_UPDATE_POLL_JITTER_MS);
     window.setTimeout(async () => {
         await checkGameUpdateSignal();
         scheduleNextGameUpdateCheck();
-    }, PIXEL_ARENA_UPDATE_POLL_INTERVAL_MS);
+    }, delay);
 }
 
-window.addEventListener('focus', () => checkGameUpdateSignal());
-window.addEventListener('online', () => checkGameUpdateSignal());
+window.addEventListener('focus', () => {
+    if (gameState === 'TITLE') checkGameUpdateSignal();
+});
 document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) checkGameUpdateSignal();
+    if (!document.hidden && gameState === 'TITLE') checkGameUpdateSignal();
 });
 
 updateCountdownHud();
@@ -5252,18 +5219,10 @@ scheduleNextGameUpdateCheck();
 // 로비에 머무르는 동안 다른 플레이어가 추가한 기록도 30초마다 자동 반영한다.
 setInterval(() => {
     if (gameState === 'TITLE') loadSheetLeaderboard();
-}, 30000);
+}, 15000);
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    window.addEventListener('load', async () => {
-        try {
-            const registration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
-            // 등록 직후 최신 sw.js를 확인한다. HTML 본문은 서비스워커가 캐시하지 않는다.
-            await registration.update();
-        } catch (err) {
-            console.warn('서비스워커 최신 버전 확인 실패:', err);
-        }
-    });
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(err => console.warn('오프라인 캐시 등록 실패:', err)));
 }
 
 requestAnimationFrame((ts) => {
