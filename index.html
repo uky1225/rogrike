@@ -1100,7 +1100,22 @@
         .lobby-record-list li:nth-child(2) .record-rank { color: #d8dce4; }
         .lobby-record-list li:nth-child(3) .record-rank { color: #ce916b; }
         .lobby-record-list .record-person { display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:0; overflow:hidden; }
-        .lobby-record-list .record-name { color:#fff0df; font-size:14px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .lobby-record-list .record-name { min-width:0; color:#fff0df; font-size:14px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .lobby-record-list .record-name-line { display:flex; align-items:center; gap:6px; min-width:0; overflow:hidden; }
+        .lobby-record-list .record-ohora-badge { flex:0 0 auto; display:inline-flex; align-items:center; padding:2px 6px; border-radius:999px; font:800 9px/1.1 system-ui,sans-serif; letter-spacing:.1px; white-space:nowrap; border:1px solid currentColor; }
+        .lobby-record-list .ohora-tier-1 { color:#79bdff; background:rgba(33,150,243,.16); }
+        .lobby-record-list .ohora-tier-2 { color:#ffe16a; background:rgba(255,214,64,.15); }
+        .lobby-record-list .ohora-tier-3 { color:#d6a1ff; background:rgba(171,71,188,.18); }
+        .ohora-legend { display:flex; flex-wrap:wrap; gap:5px; margin:-3px 0 7px; font:800 8px/1.2 system-ui,sans-serif; }
+        .ohora-legend span { padding:2px 5px; border:1px solid currentColor; border-radius:999px; }
+        .ohora-legend .ohora-tier-1 { color:#79bdff; background:rgba(33,150,243,.16); }
+        .ohora-legend .ohora-tier-2 { color:#ffe16a; background:rgba(255,214,64,.15); }
+        .ohora-legend .ohora-tier-3 { color:#d6a1ff; background:rgba(171,71,188,.18); }
+        .ngplus-choice-panel { width:min(430px,90vw); display:flex; flex-direction:column; align-items:center; gap:9px; margin:8px 0 5px; padding:14px 16px; border:1px solid rgba(255,193,125,.45); border-radius:8px; background:rgba(33,18,27,.9); box-shadow:0 8px 26px rgba(0,0,0,.35); }
+        .ngplus-choice-title { color:#ffe1aa; font-size:16px; font-weight:900; margin:0; }
+        .ngplus-choice-desc { color:#c9b4a5; font-size:11px; line-height:1.5; text-align:center; margin:0; }
+        .ngplus-choice-buttons { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; width:100%; }
+        .ngplus-choice-buttons .btn { min-width:140px; }
         .lobby-record-list .record-date { color:#a28e80; font:10px/1.1 ui-monospace,monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .lobby-record-list .record-time { color:#ffe4b9; font:900 15px/1.1 ui-monospace,monospace; white-space:nowrap; text-align:right; font-variant-numeric:tabular-nums; }
         .lobby-record-list .empty-record {
@@ -1698,6 +1713,7 @@
                 <span class="record-live-indicator"><span class="record-live-dot" title="전체 기록 동기화"></span> LIVE</span>
             </div>
             <div class="lobby-record-subheading">LONGEST SURVIVAL · ALL PLAYERS</div>
+            <div class="ohora-legend"><span class="ohora-tier-1">오호라 1회</span><span class="ohora-tier-2">오호라 2회</span><span class="ohora-tier-3">오호라 3회+</span></div>
 <div class="lobby-record-columns" aria-hidden="true">
                 <span>순위</span><span>이름</span><span>기록시간</span>
             </div>
@@ -1720,6 +1736,7 @@
         <p id="final-score" style="font-size: 13px; color: #ccc; margin-bottom: 4px;">처치한 몬스터: 0</p>
         <p id="final-level" style="font-size: 12px; color: #00e676; margin-bottom: 5px;">최종 레벨: LV.1</p>
         <p id="final-run-time" class="final-run-time">생존 시간: 00:00.000</p>
+        <p id="final-countdown-remaining" class="final-run-time" style="color:#80deea">남은 제한 시간: 00:00</p>
         <form autocomplete="off" class="result-entry-form" id="gameover-record-form">
             <label for="gameover-record-name">기록을 남길 이름</label>
             <div class="result-entry-controls">
@@ -1735,21 +1752,26 @@
     </div>
 
     <div id="victory-screen">
-        <h1 style="font-size: 40px; color: #ffd700; margin-bottom: 6px; text-shadow: 0 0 20px #ffb74d;"><svg class="ui-icon"><use href="#i-trophy"/></svg> ALL STAGES CLEARED!</h1>
-        <p style="font-size: 14px; color: #fff; margin-bottom: 5px;">지옥 같은 아레나를 정복하고 진정한 레전드가 되셨습니다!</p>
+        <h1 style="font-size: 40px; color: #ffd700; margin-bottom: 6px; text-shadow: 0 0 20px #ffb74d;"><svg class="ui-icon"><use href="#i-trophy"/></svg> THIRD BOSS CLEARED!</h1>
+        <p id="victory-clear-message" style="font-size: 14px; color: #fff; margin-bottom: 5px;">3번째 보스를 격파했습니다. 계속 도전하시겠습니까?</p>
         <p id="victory-run-time" class="final-run-time">완주 시간: 00:00.000</p>
-        <form autocomplete="off" class="result-entry-form" id="victory-record-form">
-            <label for="victory-record-name">완주 기록을 남길 이름</label>
+        <p id="victory-countdown-remaining" class="final-run-time" style="color:#80deea">남은 제한 시간: 00:00</p>
+        <div id="ngplus-choice" class="ngplus-choice-panel">
+            <p class="ngplus-choice-title">연장 플레이를 하시겠습니까?</p>
+            <p class="ngplus-choice-desc">다음 회차는 난이도 2배 · 모든 업그레이드 2단계 하향 · 스테이지 1부터 재시작</p>
+            <div class="ngplus-choice-buttons">
+                <button class="btn btn-start" id="btn-victory-restart" type="button">연장해서 계속하기</button>
+                <button class="btn" id="btn-victory-home" type="button">클리어 기록 저장</button>
+            </div>
+        </div>
+        <form autocomplete="off" class="result-entry-form" id="victory-record-form" style="display:none">
+            <label for="victory-record-name">클리어 기록을 남길 이름</label>
             <div class="result-entry-controls">
                 <input class="record-name-input" id="victory-record-name" type="text" maxlength="16" autocomplete="off" placeholder="이름 입력 후 Enter" required readonly>
                 <button class="btn btn-start" type="submit">기록 저장</button>
             </div>
-            <p class="result-entry-note" id="victory-record-note">Enter를 누르면 기록을 저장하고 로비로 돌아갑니다.</p>
+            <p class="result-entry-note" id="victory-record-note">클리어 횟수가 함께 랭킹에 저장됩니다.</p>
         </form>
-        <div style="display: flex; gap: 8px; margin-top: 8px;">
-            <button class="btn" id="btn-victory-restart">다시 도전</button>
-            <button class="btn" id="btn-victory-home">홈으로 (ESC)</button>
-        </div>
     </div>
 
     <div class="modal" id="modal-pause">
@@ -1833,26 +1855,24 @@
                         <b>STAGE 3 · 카오스 디스트로이어의 변이 군단</b><br>
                         폭탄병: 지연 폭탄과 폭발 장판. / 바위 골렘: 느리지만 강한 지면 강타와 바위 파편.<br>
                         점액괴물: 도약과 점액탄. / 흡혈수: 도약 물기와 피의 추적탄.<br><br>
-                        <b>STAGE 4 · 심연의 폭풍 군단</b><br>
-                        전격수: 빠른 전격 돌진과 전기 사슬. / 서리 궁수: 얼음 화살과 지면 서리선.<br>
-                        하피: 공중 깃털 연사와 급강하. / 망령: 영혼탄과 위상 이동.<br>
-                        <span style="color:#ffc17d">몬스터는 해당 보스 테마에 맞는 목록에서만 등장합니다. 스테이지가 높아질수록 적의 체력·공격력·이동속도와 스폰 빈도 및 동시 출현 수가 증가합니다. 정예 몬스터 처치 시 추가 경험치와 체력을 얻습니다.</span>
+                        <span style="color:#ffc17d">몬스터는 해당 보스 테마에 맞는 목록에서만 등장합니다. 스테이지가 높아질수록 적의 체력·공격력·이동속도와 스폰 빈도 및 동시 출현 수가 크게 증가합니다. 최종 STAGE 3 보스전에는 최대 14마리, NG+ STAGE 4 보스전에는 최대 18마리의 지원 몬스터가 합류합니다. 정예 몬스터 처치 시 추가 경험치와 체력을 얻습니다.</span>
                     </div>
                 </div>
                 <div class="help-section">
-                    <div class="help-title">네 명의 보스</div>
+                    <div class="help-title">세 명의 보스 · 클리어 로테이션</div>
                     <div class="help-desc">
-                        <b>STAGE 1 · 광란의 블레이드 로드</b> HP 1,464: 돌진 강습, 지면 충격파, 삼연참(세 줄의 검기).<br>
-                        <b>STAGE 2 · 환영의 마도사</b> HP 3,480: 영혼탄 난사, 순간이동 분신, 메테오 대폭격.<br>
-                        <b>STAGE 3 · 종말의 카오스 디스트로이어</b> HP 6,192: 공중 강습, 양방향 균열파, 세로 차원 균열 필살기.<br>
-                        <b>STAGE 4 · 심연의 폭풍 군주</b> HP 9,840: 추적 번개 기둥, 천공 낙뢰, 교차 충격파.<br>
-                        보스전은 10 / 20 / 30 / 40레벨에 진행됩니다. 스테이지마다 배경과 보스 테마가 바뀝니다.
+                        <b>STAGE 1 · 광란의 블레이드 로드</b> HP 1,944: 돌진 강습, 지면 충격파, 삼연참(세 줄의 검기).<br>
+                        <b>STAGE 2 · 환영의 마도사</b> HP 4,848: 영혼탄 난사, 순간이동 분신, 메테오 대폭격.<br>
+                        <b>STAGE 3 · 종말의 카오스 디스트로이어</b> HP 8,712: 공중 강습, 양방향 균열파, 세로 차원 균열 필살기.<br>
+                        <b>STAGE 4 · 심연의 폭풍</b> NG+ 전용: 전격수·서리 궁수·폭풍 하피·뇌전 망령. 폭풍 감시자(중간 보스)는 풍절 파편·삼중 낙뢰 사슬·급강하와 폭풍 감옥 특수 공격, 심연의 폭풍 군주는 돌진·표적 낙뢰·회오리와 천공 낙뢰 필살기를 사용합니다.<br>
+                        <b>STAGE 4 · 심연의 폭풍 군주</b> HP 13,824: 추적 번개 기둥, 천공 낙뢰, 교차 충격파.<br>
+                        보스전은 5레벨마다 진행됩니다. STAGE 1~3의 정식 보스를 10·20·30레벨에 격파하면 클리어 선택창이 나타납니다. 30레벨 세 번째 보스를 격파한 뒤 연장 플레이를 선택하면 스테이지 1부터 다시 시작하며 난이도는 회차마다 2배씩 증가하고 모든 업그레이드가 2단계 하향됩니다.
                     </div>
                 </div>
                 <div class="help-section">
                     <div class="help-title"><svg class="ui-icon"><use href="#i-warning"/></svg> 하드코어 전투 팁</div>
                     <div class="help-desc">
-                        • 10레벨마다 보스전 전환 시네마틱과 함께 강력한 보스가 등장합니다!<br>
+                        • 5레벨마다 중간 보스 또는 정식 보스가 등장합니다. 10레벨 보스를 처치하면 다음 스테이지로 이동합니다!<br>
                         • 보스들이 직접 **점프해서 내리찍거나 공중을 비행**하므로 타이밍에 맞춰 점프로 회피해야 합니다!<br>
                         • 바닥 장판·충격파는 붉은 예고가 끝나기 전에 점프하면 회피할 수 있습니다. 스턴 공격은 준비 동작 뒤 발동하며, 점프 타이밍으로 피할 수 있습니다.<br>• 레벨업 스테이터스에서 「활 자동 조준」을 획득하면 활 화살만 적을 추적합니다. 칼 공격에는 적용되지 않습니다.
                     </div>
@@ -1906,11 +1926,16 @@ let lastTime = 0;
 let spawnTimer = 0;
 let runElapsedMs = 0;
 let finalRunElapsedMs = 0;
+let finalRunRemainingMs = 0;
+let ngPlusClearCount = 0; // 이번 플레이에서 3번째 보스를 격파한 누적 횟수
+function getNgPlusDifficultyMultiplier() { return Math.pow(2, Math.min(8, Math.max(0, ngPlusClearCount))); }
 let runCheckpointAccumulator = 0;
 let currentRunRequestId = '';
 let activeResultRequestId = '';
 let runTimerUiAccumulator = 0;
-const COUNTDOWN_STORAGE_KEY = 'pixelArenaCountdownDurationMs_v4';
+const COUNTDOWN_STORAGE_KEY = 'pixelArenaCountdownDurationMs_v5';
+const COUNTDOWN_REMAINING_STORAGE_KEY = 'pixelArenaCountdownRemainingMs_v1';
+const COUNTDOWN_HAS_RUN_KEY = 'pixelArenaCountdownHasRun_v1';
 // 최초 실행 기본값은 00:00이며, 관리자가 시간을 설정하기 전에는 게임 시작을 허용하지 않는다.
 const DEFAULT_COUNTDOWN_MS = 0;
 
@@ -1924,7 +1949,9 @@ function suppressBrowserInputHistory() {
         form.setAttribute('data-bwignore', 'true');
     });
     document.querySelectorAll('input, textarea, select').forEach((field, index) => {
-        field.setAttribute('autocomplete', 'off');
+        const isRecordNameField = field.matches('.record-name-input, #pending-record-name');
+        // Record-name inputs use the browser's most reliable autofill opt-out token in addition to readonly-until-focus.
+        field.setAttribute('autocomplete', isRecordNameField ? 'new-password' : 'off');
         field.setAttribute('autocorrect', 'off');
         field.setAttribute('autocapitalize', 'off');
         field.setAttribute('spellcheck', 'false');
@@ -1954,15 +1981,30 @@ document.addEventListener('focusin', event => {
 function loadConfiguredCountdownMs() {
     try {
         const raw = localStorage.getItem(COUNTDOWN_STORAGE_KEY);
-        if (raw === null || raw === '') return DEFAULT_COUNTDOWN_MS;
-        const saved = Number(raw);
+        const legacyRaw = raw === null || raw === '' ? localStorage.getItem('pixelArenaCountdownDurationMs_v4') : null;
+        const storedRaw = raw === null || raw === '' ? legacyRaw : raw;
+        if (storedRaw === null || storedRaw === '') return DEFAULT_COUNTDOWN_MS;
+        const saved = Number(storedRaw);
         return Number.isFinite(saved) && (saved === 0 || (saved >= 1000 && saved <= 86400000))
             ? Math.floor(saved) : DEFAULT_COUNTDOWN_MS;
     } catch (_) { return DEFAULT_COUNTDOWN_MS; }
 }
 let configuredCountdownMs = loadConfiguredCountdownMs();
-let countdownRemainingMs = configuredCountdownMs;
-let countdownExpired = false;
+let countdownHasRun = (() => { try { return localStorage.getItem(COUNTDOWN_HAS_RUN_KEY) === '1'; } catch (_) { return false; } })();
+let countdownRemainingMs = (() => {
+    if (!countdownHasRun) return configuredCountdownMs;
+    try {
+        const saved = Number(localStorage.getItem(COUNTDOWN_REMAINING_STORAGE_KEY));
+        return Number.isFinite(saved) && saved >= 0 && saved <= configuredCountdownMs ? Math.floor(saved) : configuredCountdownMs;
+    } catch (_) { return configuredCountdownMs; }
+})();
+let countdownExpired = countdownRemainingMs <= 0 && configuredCountdownMs > 0;
+// 이전 빌드에서 이미 플레이가 진행된 상태라면, 저장된 남은 시간을 별도 조회하지 않고
+// 즉시 현재 제한시간 값으로 승격해 관리자 설정창과 다음 게임의 기준을 일치시킨다.
+if (countdownHasRun) {
+    configuredCountdownMs = countdownRemainingMs;
+    try { localStorage.setItem(COUNTDOWN_STORAGE_KEY, String(configuredCountdownMs)); } catch (_) {}
+}
 let timerAdminMode = 'lobby';
 let timerAdminVerified = false;
 // 관리자 비밀번호는 입력창 길이와 무관하게 이 값과 정확히 비교한다.
@@ -1991,17 +2033,19 @@ function isGoogleSheetsConfigured() {
     return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(value) && !value.includes('PASTE_NEW_');
 }
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.29';
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.39';
 const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 3000; // GitHub version.json을 3초마다 확인
 const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 1200; // 동시 접속자의 버전 확인 요청이 한 시점에 몰리지 않도록 분산
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
 let pendingGameUpdate = null;
 let updateCheckRunning = false;
 let updateNoticeElement = null;
-const MAX_CONCURRENT_MOBS = 7; // 소환/추가 생성 안전 상한 (일반 스폰 수는 스테이지별 제한 사용)
+const MAX_CONCURRENT_MOBS = 18; // 전장 전체 몬스터 안전 상한. 후반 스테이지의 대규모 웨이브 지원
 const GROUND_Y = 440;
 
 let currentStage = 1;
+// 5레벨 단위로 보스전을 예약한다. 10레벨 단위의 보스 격파 때만 다음 스테이지로 넘어간다.
+let pendingBossMilestones = [];
 let killCombo = 0, comboTimer = 0, comboBest = 0;
 let stagePulse = 0;
 
@@ -2010,22 +2054,24 @@ const MOB_STAGE_ROSTERS = {
     1: ['lancer', 'orc', 'sentinel', 'assassin'],       // 블레이드 로드: 전사·돌격 계열
     2: ['mage', 'wraith', 'shaman', 'harpy'],           // 환영 마도사: 마법·환영 계열
     3: ['bomber', 'golem', 'slime', 'leech'],            // 카오스 디스트로이어: 변이·파괴 계열
-    4: ['volt', 'frost', 'harpy', 'wraith']              // 폭풍 군주: 번개·냉기·비행 계열
+    4: ['volt', 'frost', 'stormHarpy', 'thunderWraith']  // STAGE 4 고유 몬스터 4종
 };
 
 // 스테이지마다 체력·공격력·이동속도·스폰 간격·동시 출현 수를 따로 조절한다.
 const STAGE_DIFFICULTY = {
-    1: { hp: 1.25, damage: 1.22, speed: 1.10, spawnMs: 2050, maxMobs: 4, eliteChance: 0.060, levelHp: 0.018, levelDamage: 0.012 },
-    2: { hp: 1.55, damage: 1.48, speed: 1.18, spawnMs: 1700, maxMobs: 5, eliteChance: 0.090, levelHp: 0.022, levelDamage: 0.016 },
-    3: { hp: 1.95, damage: 1.82, speed: 1.26, spawnMs: 1400, maxMobs: 6, eliteChance: 0.130, levelHp: 0.028, levelDamage: 0.020 },
-    4: { hp: 2.35, damage: 2.15, speed: 1.34, spawnMs: 1120, maxMobs: 7, eliteChance: 0.170, levelHp: 0.034, levelDamage: 0.024 }
+    // 이전보다 적의 체력·공격력·속도와 출현 밀도를 크게 높였다.
+    1: { hp: 1.70, damage: 1.58, speed: 1.24, spawnMs: 1420, minSpawnMs: 900, maxMobs: 6, eliteChance: 0.115, levelHp: 0.026, levelDamage: 0.019 },
+    2: { hp: 2.30, damage: 2.08, speed: 1.38, spawnMs: 980, minSpawnMs: 700, maxMobs: 8, eliteChance: 0.165, levelHp: 0.032, levelDamage: 0.024 },
+    3: { hp: 3.00, damage: 2.72, speed: 1.52, spawnMs: 740, minSpawnMs: 520, maxMobs: 11, bossMaxMobs: 14, bossSpawnMs: 620, eliteChance: 0.225, levelHp: 0.039, levelDamage: 0.030 },
+    // NG+ 전용 STAGE 4: 폭풍 군단이 고밀도로 등장하고 4번째 보스전에도 지원 몬스터가 합류한다.
+    4: { hp: 3.85, damage: 3.35, speed: 1.66, spawnMs: 520, minSpawnMs: 340, maxMobs: 16, bossMaxMobs: 18, bossSpawnMs: 420, eliteChance: 0.285, levelHp: 0.047, levelDamage: 0.036 }
 };
 
 const BOSS_DIFFICULTY = {
-    1: { hp: 1.22, damage: 1.22, actionInterval: 1.08, ultInterval: 9.8 },
-    2: { hp: 1.45, damage: 1.42, actionInterval: 0.94, ultInterval: 9.2 },
-    3: { hp: 1.72, damage: 1.68, actionInterval: 0.82, ultInterval: 8.8 },
-    4: { hp: 2.05, damage: 1.92, actionInterval: 0.72, ultInterval: 8.2 }
+    1: { hp: 1.62, damage: 1.48, actionInterval: 0.88, ultInterval: 8.4 },
+    2: { hp: 2.02, damage: 1.82, actionInterval: 0.77, ultInterval: 7.8 },
+    3: { hp: 2.42, damage: 2.18, actionInterval: 0.68, ultInterval: 7.2 },
+    4: { hp: 2.88, damage: 2.58, actionInterval: 0.60, ultInterval: 6.6 }
 };
 
 function getStageDifficulty(stage = currentStage) {
@@ -2044,7 +2090,37 @@ function triggerScreenShake(intensity, duration) {
     screenShakeTime = duration;
 }
 
+// 브라우저 전용 단축키는 게임 조작 중 실수로 실행되지 않게 막는다.
+// F11은 예외로 두어 브라우저 전체 화면 전환을 항상 사용할 수 있게 한다.
+// Ctrl+A/C/V/X/Z/Y 등 일반 텍스트 편집 단축키와 OS 창 닫기는 가로막지 않는다.
 window.addEventListener('keydown', (e) => {
+    if (e.code === 'F11' || e.key === 'F11') return;
+    if (currentlyBindingAction) return; // 키 재설정 중에는 사용자가 선택한 키를 그대로 받는다.
+
+    const key = String(e.key || '').toLowerCase();
+    const hasCtrlOrMeta = e.ctrlKey || e.metaKey;
+    const blockedBrowserCombos = new Set([
+        'd', 'b', 'h', 'j', 't', 'n', 'r', 'l', 'k', 'p', 's', 'u', 'f'
+    ]);
+    const blockedWithShift = new Set(['b', 'n', 't', 'r', 'i', 'j', 'c', 'delete']);
+    const isBrowserShortcut = hasCtrlOrMeta && (
+        blockedBrowserCombos.has(key) || (e.shiftKey && blockedWithShift.has(key))
+    );
+    const isBrowserNavigationShortcut = e.altKey && !hasCtrlOrMeta &&
+        ['ArrowLeft', 'ArrowRight', 'Home'].includes(e.code);
+    const isBrowserFunctionShortcut = ['F5', 'F6', 'F12'].includes(e.code);
+
+    if (isBrowserShortcut || isBrowserNavigationShortcut || isBrowserFunctionShortcut) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        return;
+    }
+}, true);
+
+window.addEventListener('keydown', (e) => {
+    // 브라우저가 처리해야 하는 F11은 게임 키 처리에서도 건드리지 않는다.
+    if (e.code === 'F11' || e.key === 'F11') return;
     if (e.target && e.target.classList && (e.target.classList.contains('timer-admin-input') || e.target.classList.contains('timer-value-input'))) return;
     if (currentlyBindingAction) { handleRebind(e); return; }
     // 시작 화면에서 Enter를 누른 채 유지해도 자동 반복 입력이 공격/활 차징으로 이어지지 않게 한다.
@@ -2088,8 +2164,15 @@ window.addEventListener('keydown', (e) => {
 
     if (e.code === keyBindings.attack && gameState === 'PLAYING') {
         if (!player.isAttackKeyDown) {
+            if (player.weapon === 'bow' && Date.now() < player.bowNextAllowedAt) {
+                // 쿨다운 중 입력은 차징을 시작하지 않는다. 흰색 기준선을 넘긴 뒤 뒤늦게 발사되는 현상을 방지한다.
+                keysPressed[e.code] = false;
+                e.preventDefault();
+                return;
+            }
             player.isAttackKeyDown = true;
             player.attackKeyPressedTime = Date.now();
+            player.bowShotTriggered = false;
             player.tryPerformMeleeAttack();
         }
     }
@@ -2252,6 +2335,41 @@ const BOSS_PIXEL_MAP_3 = [
     [1,1,9,0,0,0,0,0,0,0,9,1,1]
 ];
 
+
+// STAGE 4 중간 보스 '폭풍 감시자': 원형 번개 방패와 좁은 투구를 가진 수호자 실루엣.
+const BOSS_PIXEL_MAP_4_MID = [
+ [0,0,0,0,1,1,1,1,1,1,0,0,0],
+ [0,0,0,1,2,2,2,2,2,2,1,0,0],
+ [0,0,1,2,3,3,2,2,3,3,2,1,0],
+ [0,1,2,2,2,4,4,4,2,2,2,2,1],
+ [1,2,2,4,4,5,5,5,4,4,2,2,1],
+ [1,2,4,4,5,6,6,6,5,4,4,2,1],
+ [0,1,2,4,4,5,5,4,4,2,1,0,0],
+ [0,1,1,2,2,4,4,2,2,1,1,0,0],
+ [1,1,7,1,2,2,2,2,1,7,1,1,0],
+ [1,7,7,7,1,2,2,1,7,7,7,1,0],
+ [0,1,7,0,1,1,1,1,0,7,1,0,0],
+ [0,0,1,0,0,1,1,0,0,1,0,0,0]
+];
+
+// STAGE 4 최종 보스 '심연의 폭풍 군주': 넓은 어깨·톱니 날개·삼갈래 왕관·중앙 폭풍핵.
+const BOSS_PIXEL_MAP_4 = [
+ [0,0,0,1,1,0,0,0,0,0,1,1,0,0,0],
+ [0,0,1,2,2,1,0,0,0,1,2,2,1,0,0],
+ [0,1,2,2,3,2,1,0,1,2,3,2,2,1,0],
+ [1,2,2,3,3,2,2,1,2,2,3,3,2,2,1],
+ [1,2,2,2,2,2,4,4,4,2,2,2,2,2,1],
+ [0,1,2,5,5,4,6,6,6,4,5,5,2,1,0],
+ [0,1,5,5,4,6,7,7,7,6,4,5,5,1,0],
+ [1,5,5,4,6,7,8,8,8,7,6,4,5,5,1],
+ [1,5,4,4,6,7,8,9,8,7,6,4,4,5,1],
+ [0,1,4,4,6,6,7,7,7,6,6,4,4,1,0],
+ [0,1,1,4,4,6,6,6,6,6,4,4,1,1,0],
+ [0,1,0,1,4,4,4,4,4,4,4,1,0,1,0],
+ [1,1,0,0,1,10,10,0,10,10,1,0,0,1,1],
+ [1,0,0,0,1,10,10,0,10,10,1,0,0,0,1]
+];
+
 const EXTRA_MOB_PIXEL_MAPS = {
     lancer: [
         [0,0,1,1,1,1,1,0,0], [0,1,2,2,2,2,2,1,0], [1,2,3,2,2,3,2,2,1],
@@ -2333,6 +2451,40 @@ Object.assign(EXTRA_MOB_COLORS, {
  volt:{1:'#263238',2:'#ffca28',3:'#ffffff',4:'#f9a825',5:'#fff176',6:'#0277bd'}
 });
 
+// STAGE 4 전용 신규 몬스터 도안: 기존 하피/망령과 실루엣·장식·중심부가 다른 독립 스프라이트.
+EXTRA_MOB_PIXEL_MAPS.stormHarpy = [
+ [1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+ [1,1,0,0,0,0,0,0,0,0,0,0,1,1],
+ [0,1,1,0,2,2,2,2,2,2,0,1,1,0],
+ [0,0,1,2,3,2,2,2,2,3,2,1,0,0],
+ [0,0,1,2,2,2,4,4,2,2,2,1,0,0],
+ [0,1,2,2,4,5,4,4,5,4,2,2,1,0],
+ [1,2,2,4,4,4,6,6,4,4,4,2,2,1],
+ [1,2,4,4,4,6,7,7,6,4,4,4,2,1],
+ [0,1,2,4,4,4,6,6,4,4,4,2,1,0],
+ [0,0,1,2,2,4,4,4,4,2,2,1,0,0],
+ [0,0,0,1,1,2,2,2,2,1,1,0,0,0],
+ [0,0,1,1,0,1,1,0,1,1,0,0,0,0]
+];
+EXTRA_MOB_PIXEL_MAPS.thunderWraith = [
+ [0,0,0,0,1,1,1,1,1,0,0,0,0],
+ [0,0,0,1,2,2,2,2,2,1,0,0,0],
+ [0,0,1,2,3,2,2,3,2,2,1,0,0],
+ [0,1,2,2,2,4,4,2,2,2,2,1,0],
+ [1,2,2,4,5,6,6,5,4,2,2,2,1],
+ [1,2,4,5,6,7,7,6,5,4,2,2,1],
+ [0,1,2,4,5,6,6,5,4,2,2,1,0],
+ [0,0,1,2,4,4,4,4,2,2,1,0,0],
+ [0,1,1,2,2,4,4,2,2,1,1,0,0],
+ [1,1,2,2,0,1,1,0,2,2,1,1,0],
+ [1,2,2,0,0,1,1,0,0,2,2,1,0],
+ [0,1,0,0,1,1,0,1,1,0,0,1,0]
+];
+Object.assign(EXTRA_MOB_COLORS, {
+    stormHarpy:{1:'#102a35',2:'#006978',3:'#e0f7fa',4:'#164e63',5:'#4dd0e1',6:'#b2ebf2',7:'#fff59d'},
+    thunderWraith:{1:'#101b35',2:'#243b63',3:'#e8f7ff',4:'#075985',5:'#0e7490',6:'#22d3ee',7:'#fef08a'}
+});
+
 function svgIcon(name, size = 18) {
     const allowed = new Set(['heart','shield','sword','bow','lightning','dagger','boot','jump','heal','warning','trophy','book','controller','settings','pause','party']);
     const key = allowed.has(name) ? name : 'heart';
@@ -2340,15 +2492,15 @@ function svgIcon(name, size = 18) {
 }
 
 const UPGRADES_DEF = [
-    { id: 'hp', name: '추가 체력', icon: 'heart', max: 5, desc: '최대 체력 +150 증가 및 완전 회복' },
+    { id: 'hp', name: '추가 체력', icon: 'heart', max: 5, desc: '최대 체력 +150 증가 및 현재 체력 50 회복' },
     { id: 'shield', name: '보호막 장갑', icon: 'shield', max: 3, desc: '적에게 받는 데미지 12% 감소' },
     { id: 'meleeDmg', name: '칼 대미지', icon: 'sword', max: 5, desc: '칼 기본 데미지 대폭 강화' },
-    { id: 'rangedDmg', name: '활 대미지', icon: 'bow', max: 4, desc: '활 완전 차징 데미지 대폭 강화' },
-    { id: 'chargeSpeed', name: '차징 속도', icon: 'lightning', max: 3, desc: '활 차징 속도 향상' },
+    { id: 'rangedDmg', name: '활 대미지', icon: 'bow', max: 4, desc: '활 화살 피해 +8' },
+    { id: 'chargeSpeed', name: '차징 속도', icon: 'lightning', max: 3, desc: '게이지 후반은 천천히 차며, 단계마다 차징이 소폭 빨라집니다.' },
     { id: 'attackSpeed', name: '공격 쿨타임', icon: 'dagger', max: 5, desc: '칼 베기 쿨다운 감소' },
     { id: 'moveSpeed', name: '이동 속도', icon: 'boot', max: 3, desc: '이동 속도 +10% 증가' },
     { id: 'doubleJump', name: '2단 점프', icon: 'jump', max: 1, desc: '공중 2단 점프 가능' },
-    { id: 'bowAutoAim', name: '활 자동 조준', icon: 'bow', max: 1, desc: '활을 발사할 때 가까운 적을 추적하는 유도 화살을 발사합니다. 칼 공격에는 적용되지 않습니다.' }
+    { id: 'bowAutoAim', name: '활 자동 조준', icon: 'bow', max: 1, desc: '레벨업에서 약 1% 확률로 등장하는 희귀 업그레이드입니다. 활 화살만 적을 추적합니다.' }
 ];
 
 function getXpRequirementForLevel(level) {
@@ -2357,9 +2509,11 @@ function getXpRequirementForLevel(level) {
     return Math.round(30 + (progress * 20) + (3 * Math.pow(progress, 1.65)));
 }
 
-// 활은 누르고 당긴 뒤 놓아 발사한다. 짧은 탭/키 자동 반복만 막고 실제 차징은 빠르게 끝나도록 조정.
-const MIN_BOW_CHARGE_SECONDS = 0.20; // 키 자동 반복을 막으면서 짧은 의도적 차징은 허용
-const MIN_BOW_SHOT_INTERVAL_MS = 1200; // 발사 연타 방지용 최소 간격
+// 활 게이지는 초반에 빠르게 차고 후반으로 갈수록 천천히 차는 감속 곡선을 사용한다.
+// 흰색 기준선(72%)에 닿으면 즉시 발사하며, 샷 간 최소 간격으로 업그레이드 후 연사를 제한한다.
+const MIN_BOW_CHARGE_SECONDS = 0.22; // 짧은 탭/키 반복 입력 방지용 최소 차징 시간
+const BOW_AUTO_FIRE_PROGRESS = 0.72; // 게이지가 흰색 기준선 72%에 도달하면 자동 발사
+const MIN_BOW_SHOT_INTERVAL_MS = 1500; // 활 발사 사이 최소 1.5초, 차징 업그레이드 후에도 연사 방지
 
 const player = {
     x: 480, y: GROUND_Y - 42,
@@ -2370,7 +2524,7 @@ const player = {
     hp: 500, maxHp: 500, whiteHp: 500,
     level: 1, xp: 0, nextXp: getXpRequirementForLevel(1),
     facing: 1, weapon: 'sword',
-    isAttackKeyDown: false, attackKeyPressedTime: 0, lastBowShotAt: 0, bowNextAllowedAt: 0,
+    isAttackKeyDown: false, attackKeyPressedTime: 0, bowShotTriggered: false, lastBowShotAt: 0, bowNextAllowedAt: 0,
     swordSwingTimer: 0, swordCooldownTimer: 0,
     stunTimer: 0, freezeTimer: 0, moveAnimTimer: 0, slashTrails: [],
     knockbackTimer: 0, stunGuardTimer: 0, hurtInvulnTimer: 0,
@@ -2378,10 +2532,20 @@ const player = {
     upgrades: { hp: 0, shield: 0, meleeDmg: 0, rangedDmg: 0, chargeSpeed: 0, attackSpeed: 0, moveSpeed: 0, doubleJump: 0, bowAutoAim: 0 },
 
     getMeleeDamage() { return 28 + (this.upgrades.meleeDmg * 8); },
-    // 완전 차징 활은 칼보다 사거리·관통 이점을 살려 큰 한 방을 준다.
-    getRangedDamage() { return 96 + (this.upgrades.rangedDmg * 30); },
-    getChargeTime() { return Math.max(0.46, 0.82 - (this.upgrades.chargeSpeed * 0.13)); },
-    getMinimumBowChargeTime() { return Math.max(MIN_BOW_CHARGE_SECONDS, this.getChargeTime() / 3); },
+    // 활 피해는 사거리 이점을 고려해 하향하고, 피해 업그레이드도 단계당 +8로 제한한다.
+    getRangedDamage() { return 60 + (this.upgrades.rangedDmg * 8); },
+    // 기본 완전 차징 시간은 1.40초. 차징 업그레이드마다 0.07초만 줄어 최종 단계도 약 15%만 빨라진다.
+    getChargeTime() { return Math.max(1.19, 1.40 - (this.upgrades.chargeSpeed * 0.07)); },
+    // 경과 시간에 따른 게이지 진행률: 초반은 빠르고, 게이지가 찰수록 증가 속도가 점점 느려진다.
+    getChargeProgress(elapsedSeconds) {
+        const normalized = Math.max(0, Math.min(1, elapsedSeconds / this.getChargeTime()));
+        return 1 - Math.pow(1 - normalized, 2);
+    },
+    // 감속 곡선에서 흰색 기준선에 도달하는 데 필요한 실제 시간.
+    getMinimumBowChargeTime() {
+        const normalizedElapsed = 1 - Math.sqrt(1 - BOW_AUTO_FIRE_PROGRESS);
+        return Math.max(MIN_BOW_CHARGE_SECONDS, this.getChargeTime() * normalizedElapsed);
+    },
     getAttackCooldown() { return Math.max(0.30, 0.48 - (this.upgrades.attackSpeed * 0.055)); },
     getSpeed() { return this.baseSpeed * (1 + this.upgrades.moveSpeed * 0.10); },
 
@@ -2391,7 +2555,7 @@ const player = {
         this.maxHp = 500; this.hp = 500; this.whiteHp = 500;
         this.level = 1; this.xp = 0; this.nextXp = getXpRequirementForLevel(1);
         this.weapon = 'sword'; this.facing = 1;
-        this.isAttackKeyDown = false; this.attackKeyPressedTime = 0; this.lastBowShotAt = 0; this.bowNextAllowedAt = 0;
+        this.isAttackKeyDown = false; this.attackKeyPressedTime = 0; this.bowShotTriggered = false; this.lastBowShotAt = 0; this.bowNextAllowedAt = 0;
         for (const key in keysPressed) keysPressed[key] = false;
         this.swordCooldownTimer = 0; this.swordSwingTimer = 0;
         this.stunTimer = 0; this.freezeTimer = 0; this.moveAnimTimer = 0; this.maxJumps = 1; this.jumpsLeft = 1;
@@ -2424,6 +2588,15 @@ const player = {
         if (this.stunTimer > 0) this.stunTimer = Math.max(0, this.stunTimer - dt);
         if (this.stunGuardTimer > 0) this.stunGuardTimer = Math.max(0, this.stunGuardTimer - dt);
         if (this.hurtInvulnTimer > 0) this.hurtInvulnTimer = Math.max(0, this.hurtInvulnTimer - dt);
+
+        // 활은 흰색 기준선(차징 약 28%)에 도달한 첫 프레임에 자동 발사한다.
+        // 쿨다운 중 새 입력은 keydown에서 받지 않으므로 차징을 마친 뒤 수 초 기다리는 일이 없다.
+        if (this.weapon === 'bow' && this.isAttackKeyDown && !this.bowShotTriggered && this.stunTimer <= 0 && this.freezeTimer <= 0) {
+            const chargeElapsed = (Date.now() - this.attackKeyPressedTime) / 1000;
+            if (chargeElapsed >= this.getMinimumBowChargeTime() && Date.now() >= this.bowNextAllowedAt) {
+                this.releaseBowAttack();
+            }
+        }
 
         // 넉백은 스턴 중에도 유지된다. 약 0.4초 동안 밀려나 연속 스턴 공격에서 벗어날 공간을 만든다.
         if (this.knockbackTimer > 0) {
@@ -2498,11 +2671,10 @@ const player = {
     },
 
     releaseBowAttack() {
-        if (this.weapon !== 'bow' || this.stunTimer > 0 || this.freezeTimer > 0) return false;
+        if (this.weapon !== 'bow' || this.bowShotTriggered || this.stunTimer > 0 || this.freezeTimer > 0) return false;
         const now = Date.now();
         const chargeDuration = Math.max(0, (now - this.attackKeyPressedTime) / 1000);
-        const requiredTime = this.getChargeTime();
-        // 0.30초 미만의 짧은 탭/오입력은 발사로 인정하지 않는다.
+        // 흰색 기준선에 도달하면 update()에서 자동 발사하며, 키를 그 전에 놓으면 발사하지 않는다.
         const minChargeSeconds = this.getMinimumBowChargeTime();
         if (chargeDuration < minChargeSeconds) return false;
         // 다음 발사 가능 시각을 별도 잠금값으로 관리해 입력 반복/키 이벤트 중복에도 연사를 방지한다.
@@ -2514,15 +2686,19 @@ const player = {
             this.facing = (aimTarget.x + aimTarget.width / 2) >= (this.x + this.width / 2) ? 1 : -1;
         }
 
-        const chargeRatio = Math.min(1.0, chargeDuration / requiredTime);
+        const chargeRatio = this.getChargeProgress(chargeDuration);
         const isFullCharge = chargeRatio >= 1.0;
-        const unchargedDamage = 22 + (this.upgrades.rangedDmg * 7);
+        const unchargedDamage = 14 + (this.upgrades.rangedDmg * 4);
+        // 자동 발사 기준에서는 완전 차징 피해의 일부만 반영해 활의 순간 화력을 억제한다.
         const finalDamage = isFullCharge
             ? this.getRangedDamage()
-            : unchargedDamage + (this.getRangedDamage() - unchargedDamage) * chargeRatio * 0.72;
+            : unchargedDamage + (this.getRangedDamage() - unchargedDamage) * chargeRatio * 0.55;
 
         this.lastBowShotAt = now;
         this.bowNextAllowedAt = now + MIN_BOW_SHOT_INTERVAL_MS;
+        this.bowShotTriggered = true;
+        this.isAttackKeyDown = false;
+        this.attackKeyPressedTime = 0;
         if (typeof GameAudio !== 'undefined') GameAudio.sfx('bow');
         projectiles.push(new PixelArrow(
             this.x + (this.facing === 1 ? this.width + 8 : -8),
@@ -2565,6 +2741,9 @@ const player = {
             this.level++;
             this.nextXp = getXpRequirementForLevel(this.level);
             gainedLevels++;
+            // 한 번에 여러 레벨을 획득해도 5/10/15...레벨 보스전을 건너뛰지 않도록 예약한다.
+            const bossLevelCap = ngPlusClearCount > 0 ? 40 : 30;
+            if (this.level <= bossLevelCap && this.level % 5 === 0) pendingBossMilestones.push(this.level);
         }
         if (gainedLevels > 0) {
             pendingLevelUps += gainedLevels;
@@ -2579,7 +2758,8 @@ const player = {
         if (this.hp <= 0 || this.hurtInvulnTimer > 0) return false;
         const reduction = 1.0 - (this.upgrades.shield * 0.12);
         const bossDamageScale = bossActive ? (BOSS_DIFFICULTY[currentStage]?.damage || 1) : 1;
-        const finalDmg = Math.max(1, Math.round(dmg * reduction * bossDamageScale));
+        const midBossDamageScale = bossActive && currentBoss?.isMidBoss ? 0.84 : 1;
+        const finalDmg = Math.max(1, Math.round(dmg * reduction * bossDamageScale * midBossDamageScale));
 
         this.hp = Math.max(0, this.hp - finalDmg);
         this.hurtInvulnTimer = 0.38;
@@ -2692,7 +2872,7 @@ const player = {
         } else if (this.weapon === 'bow') {
             let chargeRatio = 0;
             if (this.isAttackKeyDown) {
-                chargeRatio = Math.min(1.0, (Date.now() - this.attackKeyPressedTime) / (this.getChargeTime() * 1000));
+                chargeRatio = this.getChargeProgress((Date.now() - this.attackKeyPressedTime) / 1000);
             }
 
             const handX = isRight ? px + 24 : px + 8;
@@ -2755,9 +2935,9 @@ const player = {
                 ctx.restore();
                 const barW = 30, barH = 4;
                 const barX = Math.round(this.x + (this.width - barW) / 2);
-                const barY = Math.round(this.y - 12);
+                const barY = Math.round(this.y - 6); // 게이지를 기존 위치보다 6px 아래로 이동
                 const minChargeSeconds = this.getMinimumBowChargeTime();
-                const minChargeRatio = Math.min(1, minChargeSeconds / this.getChargeTime());
+                const minChargeRatio = BOW_AUTO_FIRE_PROGRESS;
                 const chargeElapsed = (Date.now() - this.attackKeyPressedTime) / 1000;
                 const cooldownReady = Date.now() >= this.bowNextAllowedAt;
                 const canFire = chargeElapsed >= minChargeSeconds && cooldownReady;
@@ -3098,7 +3278,8 @@ class Monster {
                 bomber: [92, 1.15, 28, 26], sentinel: [130, 0.9, 23, 30],
                 frost: [62, 1.35, 15, 23], leech: [76, 2.25, 20, 24],
                 shaman: [72, 1.0, 17, 28], harpy:[78,2.25,20,30], slime:[115,1.0,17,24],
-                assassin:[64,3.0,24,32], golem:[190,0.72,30,42], volt:[70,2.4,18,30]
+                assassin:[64,3.0,24,32], golem:[190,0.72,30,42], volt:[70,2.4,18,30],
+                stormHarpy:[104,2.35,22,36], thunderWraith:[92,1.95,25,34]
             };
             const cfg = configs[type];
             if (cfg) {
@@ -3468,12 +3649,52 @@ class Monster {
             if(this.specialTimer<=0){this.triggerAttackPose('cast');
                 projectiles.push(new MonsterBullet(this.x+this.width/2,this.y+18,player.x+player.width/2,player.y+player.height/2,3.0,'#a1887f',19));this.specialTimer=4.8;}
         } else if (this.type === 'volt') {
-            // 전격수: 공중 대시와 지면을 가로지르는 전기 사슬
+            // 전격수: 갑옷을 두른 지상 돌격병. 빠른 돌진 후 전장 전체에 전기 사슬을 흘린다.
             const dist=Math.abs(player.x-this.x);this.attackTimer-=dt;this.specialTimer-=dt;
             if(dist>190)this.x+=dir*this.speed*.5;
             if(this.attackTimer<=0){this.triggerAttackPose('slash');this.vx=dir*8;this.attackTimer=2.4;}
             if(this.specialTimer<=0){const lane={x:0,y:GROUND_Y-14,width:canvas.width,height:14};this.triggerAttackPose('slash');
                 telegraphs.push(new Telegraph(lane.x,lane.y,lane.width,lane.height,.92,()=>{if(checkRectOverlap(lane,player)&&playerInsideGroundAttackBand(22)){applyStunControlHit(this.damage, canvas.width/2, .35, 17);}}));this.specialTimer=4.8;}
+        } else if (this.type === 'stormHarpy') {
+            // 폭풍 하피: V자 날개와 세 갈래 전기 깃털. 지면에서 측면을 바꾸며 강풍 장판을 만든다.
+            const dist=Math.abs(player.x-this.x);this.attackTimer-=dt;this.specialTimer-=dt;
+            if(dist>225)this.x+=dir*this.speed*.55; else if(dist<145)this.x-=dir*this.speed*.42;
+            if(this.attackTimer<=0){
+                this.triggerAttackPose('cast');
+                const sx=this.x+this.width/2, sy=this.y+9, tx=player.x+player.width/2, ty=player.y+player.height/2;
+                [-62,0,62].forEach(offset=>projectiles.push(new MonsterBullet(sx,sy,tx+offset,ty,4.0,'#4dd0e1',16)));
+                this.attackTimer=2.65;
+            }
+            if(this.specialTimer<=0){
+                this.triggerAttackPose('slam');
+                const gust={x:Math.max(8,Math.min(canvas.width-138,player.x-55)),y:GROUND_Y-26,width:130,height:25};
+                telegraphs.push(new Telegraph(gust.x,gust.y,gust.width,gust.height,.78,()=>{
+                    if(this.active && checkRectOverlap(gust,player) && playerInsideGroundAttackBand(28)) applyStunControlHit(this.damage+5,this.x+this.width/2,.28,16);
+                    createHitParticles(gust.x+gust.width/2,GROUND_Y-10,'#80deea',12);
+                }));
+                this.specialTimer=5.0;
+            }
+        } else if (this.type === 'thunderWraith') {
+            // 뇌전 망령: 납작한 전류 망토와 원형 파편, 반대편 이동 후 세로 표적 낙뢰.
+            const dist=Math.abs(player.x-this.x);this.attackTimer-=dt;this.specialTimer-=dt;
+            if(dist>175)this.x+=dir*this.speed*.46; else if(dist<95)this.x-=dir*this.speed*.32;
+            if(this.attackTimer<=0){
+                this.triggerAttackPose('cast');
+                const sx=this.x+this.width/2, sy=this.y+this.height/2;
+                for(let i=0;i<6;i++){const a=(Math.PI*2*i/6)+Math.PI/12;projectiles.push(new MonsterBullet(sx,sy,sx+Math.cos(a)*150,sy+Math.sin(a)*110,3.25,'#22d3ee',15));}
+                this.attackTimer=3.0;
+            }
+            if(this.specialTimer<=0){
+                this.triggerAttackPose('slash');
+                const markX=Math.max(24,Math.min(canvas.width-24,player.x+player.width/2));
+                this.x=player.x<canvas.width/2?canvas.width-this.width-34:34;
+                const strike={x:markX-18,y:32,width:36,height:GROUND_Y-32};
+                telegraphs.push(new Telegraph(strike.x,strike.y,strike.width,strike.height,.72,()=>{
+                    if(this.active && checkRectOverlap(strike,player)) player.takeDamage(this.damage+7);
+                    createHitParticles(markX,GROUND_Y-18,'#67e8f9',13);
+                }));
+                this.specialTimer=5.2;
+            }
         }
 
         this.x = Math.max(15, Math.min(canvas.width - this.width - 15, this.x));
@@ -3575,9 +3796,38 @@ class Monster {
     }
 }
 
+class StormVortexProjectile {
+    constructor(x,y,direction,speed=3.8,damage=24){
+        this.x=x; this.y=y; this.direction=direction; this.speed=speed; this.damage=damage;
+        this.width=28; this.height=30; this.active=true; this.life=4.2; this.phase=Math.random()*Math.PI*2;
+    }
+    update(dt=1/60){
+        if(!this.active)return;
+        this.life-=dt; this.phase+=dt*9; this.x+=this.direction*this.speed*dt*60;
+        this.y=GROUND_Y-36+Math.sin(this.phase)*8;
+        if(this.life<=0||this.x<-40||this.x>canvas.width+40){this.active=false;return;}
+        const hit={x:this.x-this.width/2,y:this.y-this.height/2,width:this.width,height:this.height};
+        if(checkRectOverlap(hit,player)){
+            applyStunControlHit(this.damage,this.x,.20,12);
+            createHitParticles(this.x,this.y,'#67e8f9',14); this.active=false;
+        }
+    }
+    draw(){
+        if(!this.active)return;
+        ctx.save();ctx.translate(this.x,this.y);ctx.rotate(this.phase);
+        ctx.strokeStyle='rgba(103,232,249,.95)';ctx.lineWidth=3;
+        ctx.beginPath();ctx.ellipse(0,0,13,7,0,0,Math.PI*2);ctx.stroke();
+        ctx.strokeStyle='rgba(224,247,250,.9)';ctx.lineWidth=2;
+        for(let i=0;i<4;i++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(0,-3);ctx.lineTo(0,-17);ctx.stroke();}
+        ctx.fillStyle='#b2ebf2';ctx.fillRect(-3,-3,6,6);ctx.restore();
+    }
+}
+
 class Boss {
-    constructor(stage) {
+    constructor(stage, milestoneLevel = player.level) {
         this.stage = stage;
+        this.milestoneLevel = milestoneLevel;
+        this.isMidBoss = milestoneLevel % 10 === 5;
         this.width = 50; this.height = 65;
         this.pSize = 3.8;
         this.x = canvas.width / 2 - this.width / 2;
@@ -3615,12 +3865,31 @@ class Boss {
             this.name = "STAGE 3 BOSS : 종말의 카오스 디스트로이어";
             this.maxHp = 3600; this.damage = 35;
         } else {
-            this.name = "FINAL BOSS : 심연의 폭풍 군주";
-            this.maxHp = 4800; this.damage = 40;
+            if (this.isMidBoss) {
+                this.name = "STAGE 4 BOSS : 폭풍 감시자";
+                this.maxHp = 3650; this.damage = 34;
+                this.width = 48; this.height = 60; this.pSize = 3.7;
+            } else {
+                this.name = "STAGE 4 BOSS : 심연의 폭풍 군주";
+                this.maxHp = 5600; this.damage = 44;
+                this.width = 62; this.height = 76; this.pSize = 4.0;
+            }
+            this.x = canvas.width / 2 - this.width / 2;
+            this.y = GROUND_Y - this.height;
+            this.midDiveTimer = 0; this.midDiveElapsed = 0;
+            this.midDiveStartX = this.x; this.midDiveTargetX = this.x; this.midDiveStartY = this.y;
         }
 
         const bossBalance = BOSS_DIFFICULTY[stage];
-        this.maxHp = Math.round(this.maxHp * bossBalance.hp);
+        const ngMultiplier = getNgPlusDifficultyMultiplier();
+        // 5레벨 중간 보스는 같은 스테이지 수호자의 약 88% 체력이며, NG+마다 난이도 배율이 적용된다.
+        this.maxHp = Math.round(this.maxHp * bossBalance.hp * (this.isMidBoss ? (stage === 4 ? 0.82 : 0.88) : 1) * ngMultiplier);
+        this.damage = Math.max(1, Math.round(this.damage * ngMultiplier));
+        this.actionInterval = Math.max(0.22, this.actionInterval / Math.pow(ngMultiplier, 0.65));
+        this.ultInterval = Math.max(2.0, this.ultInterval / Math.pow(ngMultiplier, 0.65));
+        this.ultCooldown = Math.min(this.ultCooldown, this.ultInterval * 0.72);
+        if (this.isMidBoss && this.stage !== 4) this.name = this.name.replace('BOSS :', 'MID-BOSS :');
+        if (this.isMidBoss && this.stage === 4) this.name = this.name.replace('BOSS :', 'MID-BOSS :');
         // 보스의 this.damage와 고정 피해 패턴 모두 player.takeDamage에서 스테이지 배율을 적용한다.
 
         this.hp = this.maxHp; this.whiteHp = this.maxHp;
@@ -3698,6 +3967,10 @@ class Boss {
             this.hoverPhase += dt * 2.4;
             this.vy = Math.sin(this.hoverPhase) * 1.5;
             this.y = GROUND_Y - this.height - 50 + this.vy * 10;
+        } else if (this.stage === 4 && this.isMidBoss && this.midDiveTimer <= 0) {
+            this.hoverPhase += dt * 3.1;
+            this.vy = 0;
+            this.y = GROUND_Y - this.height - 32 + Math.sin(this.hoverPhase) * 5;
         } else {
             if (this.y + this.height >= GROUND_Y) {
                 this.y = GROUND_Y - this.height;
@@ -3718,7 +3991,41 @@ class Boss {
 
         const dir = player.x > this.x ? 1 : -1;
 
-        if (this.stage === 1) {
+        if (this.stage === 4 && this.isMidBoss) {
+            // 폭풍 감시자: 일반 공격 3종(풍절 파편·삼중 낙뢰 사슬·폭풍 급강하) + 특수 공격 1종(폭풍 감옥).
+            if (this.ultCooldown <= 0) {
+                this.executeBoss4MidUltimate();
+                this.ultCooldown = this.ultInterval;
+            } else if (this.actionTimer >= this.actionInterval) {
+                const rand = Math.random();
+                if (rand < 0.34) {
+                    floatingTexts.push(new FloatingText('풍절 파편!', this.x + this.width/2, this.y - 16, '#b2ebf2'));
+                    this.triggerAttackPose('cast');
+                    const sx=this.x+this.width/2, sy=this.y+this.height/2;
+                    [-48,0,48].forEach(offset => projectiles.push(new MonsterBullet(sx,sy,player.x+player.width/2+offset,player.y+player.height/2,4.1,'#67e8f9',this.damage*.72)));
+                } else if (rand < 0.68) {
+                    floatingTexts.push(new FloatingText('삼중 낙뢰 사슬!', canvas.width/2, 112, '#80deea'));
+                    const centerX=Math.max(70,Math.min(canvas.width-70,player.x+player.width/2));
+                    [-88,0,88].forEach((offset,index)=>scheduleCombatTask(()=>{
+                        if(currentBoss!==this || this.isDying) return;
+                        const x=Math.max(18,Math.min(canvas.width-42,centerX+offset));
+                        const strike={x:x-17,y:35,width:34,height:GROUND_Y-35};
+                        telegraphs.push(new Telegraph(strike.x,strike.y,strike.width,strike.height,.64,()=>{
+                            if(currentBoss===this && checkRectOverlap(strike,player)) player.takeDamage(this.damage*.78);
+                            createHitParticles(x,GROUND_Y-18,'#67e8f9',10);
+                        }));
+                    },index*210));
+                } else {
+                    floatingTexts.push(new FloatingText('폭풍 급강하!', this.x+this.width/2, this.y-16, '#e0f7fa'));
+                    this.midDiveTimer=0.66; this.midDiveElapsed=0; this.midDiveStartX=this.x; this.midDiveStartY=this.y;
+                    this.midDiveTargetX=Math.max(26,Math.min(canvas.width-this.width-26,player.x+player.width/2-this.width/2));
+                    this.attackAnim=0.52; this.attackPose='slam';
+                }
+                this.actionTimer=0;
+            } else {
+                this.maintainRangedSpacing(235,1.75,dt);
+            }
+        } else if (this.stage === 1) {
             if (this.ultCooldown <= 0) {
                 this.executeBoss1Ultimate();
                 this.ultCooldown = this.ultInterval;
@@ -3802,28 +4109,39 @@ class Boss {
                 this.maintainRangedSpacing(245, 2.0, dt);
             }
         } else if (this.stage === 4) {
-            // 최종 보스: 플레이어 위치를 추적하는 번개 기둥 + 교차 충격파
+            // 심연의 폭풍 군주: 일반 공격 3종(심연 돌진·표적 낙뢰 연쇄·폭풍 회오리) + 천공 낙뢰 필살기.
             if (this.ultCooldown <= 0) {
                 this.executeBoss4Ultimate(); this.ultCooldown = this.ultInterval;
             } else if (this.actionTimer >= this.actionInterval) {
-                if (Math.random() < 0.42) {
-                    // 근접 돌진을 선택한 동안에는 플레이어의 현재 위치를 계속 추적한다.
+                const rand = Math.random();
+                if (rand < 0.34) {
                     this.approachTimer = 0.88;
-                    this.approachSpeed = 5.9;
-                    this.approachStopDistance = 82;
+                    this.approachSpeed = 6.4;
+                    this.approachStopDistance = 78;
                     this.approachDamagePending = true;
-                    this.attackAnim = 0.42;
+                    this.attackAnim = 0.48;
                     floatingTexts.push(new FloatingText('심연의 돌진!', this.x + this.width/2, this.y - 16, '#80deea'));
+                } else if (rand < 0.68) {
+                    floatingTexts.push(new FloatingText('표적 낙뢰 연쇄!', canvas.width/2, 112, '#b2ebf2'));
+                    const centerX=Math.max(55,Math.min(canvas.width-55,player.x+player.width/2));
+                    [-92,0,92].forEach((offset,index)=>scheduleCombatTask(()=>{
+                        if(currentBoss!==this || this.isDying) return;
+                        const laneX=Math.max(24,Math.min(canvas.width-24,centerX+offset));
+                        const column={x:laneX-18,y:22,width:36,height:GROUND_Y-22};
+                        telegraphs.push(new Telegraph(column.x,column.y,column.width,column.height,.58,()=>{
+                            if(currentBoss===this && checkRectOverlap(column,player)) player.takeDamage(this.damage*.82);
+                            createHitParticles(laneX,GROUND_Y-18,'#b2ebf2',14);
+                        }));
+                    },index*190));
                 } else {
-                    const laneX = Math.max(35, Math.min(canvas.width-35, player.x+player.width/2));
-                    const column={x:laneX-22,y:28,width:44,height:GROUND_Y-28};
-                    telegraphs.push(new Telegraph(column.x,column.y,column.width,column.height,.62,()=>{
-                        if(currentBoss===this && checkRectOverlap(column,player)) player.takeDamage(32);
-                        createHitParticles(laneX,GROUND_Y-20,'#80deea',16);
-                    }));
+                    floatingTexts.push(new FloatingText('폭풍 회오리!', canvas.width/2, 112, '#80deea'));
+                    const originX=this.x+this.width/2;
+                    projectiles.push(new StormVortexProjectile(originX,GROUND_Y-36,-1,3.9,this.damage*.72));
+                    projectiles.push(new StormVortexProjectile(originX,GROUND_Y-36,1,3.9,this.damage*.72));
+                    createHitParticles(originX,GROUND_Y-36,'#67e8f9',18);
                 }
                 this.actionTimer=0;
-            } else { this.maintainRangedSpacing(300, 2.15, dt); }
+            } else { this.maintainRangedSpacing(285, 2.25, dt); }
         }
 
         if (this.approachTimer > 0) {
@@ -3846,6 +4164,23 @@ class Boss {
                     createHitParticles(this.x + this.width/2, GROUND_Y - 10, '#80deea', 12);
                 }
                 this.approachDamagePending = false;
+            }
+        }
+        if (this.stage === 4 && this.isMidBoss && this.midDiveTimer > 0) {
+            this.midDiveElapsed += dt;
+            const progress=Math.min(1,this.midDiveElapsed/0.66);
+            const ease=progress*progress*(3-2*progress);
+            this.x=this.midDiveStartX+(this.midDiveTargetX-this.midDiveStartX)*ease;
+            this.y=this.midDiveStartY+(GROUND_Y-this.height-this.midDiveStartY)*ease;
+            if (progress >= 1) {
+                this.midDiveTimer=0;
+                const lane={x:this.x-24,y:GROUND_Y-20,width:this.width+48,height:20};
+                telegraphs.push(new Telegraph(lane.x,lane.y,lane.width,lane.height,.34,()=>{
+                    if(currentBoss===this && checkRectOverlap(lane,player) && playerInsideGroundAttackBand(24)) player.takeDamage(this.damage*.92);
+                    createHitParticles(this.x+this.width/2,GROUND_Y-12,'#80deea',14);
+                }));
+                projectiles.push(new Shockwave(this.x,GROUND_Y,1,this.damage*.48,7.6));
+                projectiles.push(new Shockwave(this.x+this.width,GROUND_Y,-1,this.damage*.48,7.6));
             }
         }
         this.x = Math.max(20, Math.min(canvas.width - this.width - 20, this.x));
@@ -3901,6 +4236,25 @@ class Boss {
             projectiles.push(new Shockwave(0,GROUND_Y,1,28));
             projectiles.push(new Shockwave(canvas.width,GROUND_Y,-1,28));
         }, 1250);
+    }
+
+    executeBoss4MidUltimate() {
+        floatingTexts.push(new FloatingText('[특수 공격] 폭풍 감시자 · 폭풍 감옥!', canvas.width/2, 100, '#b2ebf2'));
+        triggerScreenShake(12,.85);
+        const lanes=[canvas.width*.16,canvas.width*.39,canvas.width*.61,canvas.width*.84];
+        lanes.forEach((cx,index)=>scheduleCombatTask(()=>{
+            if(currentBoss!==this || this.isDying) return;
+            const strike={x:cx-19,y:42,width:38,height:GROUND_Y-42};
+            telegraphs.push(new Telegraph(strike.x,strike.y,strike.width,strike.height,.72,()=>{
+                if(currentBoss===this && checkRectOverlap(strike,player)) player.takeDamage(this.damage*.95);
+                createHitParticles(cx,GROUND_Y-14,'#67e8f9',12);
+            }));
+        },index*230));
+        scheduleCombatTask(()=>{
+            if(currentBoss!==this || this.isDying) return;
+            projectiles.push(new Shockwave(0,GROUND_Y,1,this.damage*.52,7.2));
+            projectiles.push(new Shockwave(canvas.width,GROUND_Y,-1,this.damage*.52,7.2));
+        },1180);
     }
 
     executeBoss4Ultimate() {
@@ -3965,9 +4319,12 @@ class Boss {
         } else if (this.stage === 3) {
             bossMap = BOSS_PIXEL_MAP_3;
             colors = { 1: '#b71c1c', 2: '#ff1744', 3: '#ffffff', 4: '#000000', 5: '#ffd700', 6: '#212121', 7: '#ff5722', 8: '#ffeb3b', 9: '#4e342e' };
+        } else if (this.stage === 4 && this.isMidBoss) {
+            bossMap = BOSS_PIXEL_MAP_4_MID;
+            colors = { 1:'#132638',2:'#35566b',3:'#f0fbff',4:'#6c8797',5:'#0e7490',6:'#a5f3fc',7:'#dbeafe' };
         } else if (this.stage === 4) {
-            bossMap = BOSS_PIXEL_MAP_3;
-            colors = { 1:'#071522',2:'#1565c0',3:'#e0f7fa',4:'#001018',5:'#80deea',6:'#102a43',7:'#0277bd',8:'#fff59d',9:'#263238' };
+            bossMap = BOSS_PIXEL_MAP_4;
+            colors = { 1:'#071522',2:'#123044',3:'#effcff',4:'#0b5265',5:'#082f49',6:'#087e8b',7:'#155e75',8:'#67e8f9',9:'#fef08a',10:'#020617' };
         }
 
         drawPixelGrid(ctx, this.x, renderY, this.pSize, bossMap, colors, !isFacingRight, overrideColor);
@@ -4083,16 +4440,22 @@ class FloatingText {
 }
 
 function updateSpawns(dt) {
-    if (bossActive || isTransitioning) return;
+    // 보스 등장 연출 중에는 스폰하지 않는다. 마지막 스테이지에서는 보스전에도 지원 몬스터가 계속 합류한다.
+    if (isTransitioning || (bossActive && currentStage < 3)) return;
 
     const balance = getStageDifficulty();
+    const ngMultiplier = getNgPlusDifficultyMultiplier();
     const roster = MOB_STAGE_ROSTERS[currentStage] || MOB_STAGE_ROSTERS[1];
+    const finalStageBossAdds = bossActive && (currentStage === 3 || (currentStage === 4 && ngPlusClearCount > 0));
+    const baseMobLimit = finalStageBossAdds ? (balance.bossMaxMobs || balance.maxMobs) : balance.maxMobs;
+    const mobLimit = Math.min(MAX_CONCURRENT_MOBS, baseMobLimit + Math.min(4, Math.max(0, ngMultiplier - 1) * 2));
     const livingCount = monsters.filter(m => m.active && !m.isDying).length;
 
-    if (livingCount < balance.maxMobs) {
+    if (livingCount < mobLimit) {
         spawnTimer += dt * 1000;
         const levelInStage = Math.max(0, Math.min(9, player.level - ((currentStage - 1) * 10) - 1));
-        const interval = Math.max(850, balance.spawnMs - levelInStage * 50);
+        const baseInterval = finalStageBossAdds ? (balance.bossSpawnMs || balance.spawnMs) : balance.spawnMs;
+        const interval = Math.max(240, (baseInterval - levelInStage * 45) / ngMultiplier);
         if (spawnTimer >= interval) {
             spawnTimer = 0;
             let side = Math.random() < 0.5 ? 'left' : 'right';
@@ -4102,42 +4465,57 @@ function updateSpawns(dt) {
             else if (side === 'right' && rightGap < 170) side = 'left';
             const type = roster[Math.floor(Math.random() * roster.length)];
             const mob = new Monster(type, side);
-            const hpScale = balance.hp * (1 + levelInStage * balance.levelHp);
-            const damageScale = balance.damage * (1 + levelInStage * balance.levelDamage);
+            const hpScale = balance.hp * (1 + levelInStage * balance.levelHp) * ngMultiplier;
+            const damageScale = balance.damage * (1 + levelInStage * balance.levelDamage) * ngMultiplier;
             mob.maxHp = Math.max(1, Math.round(mob.maxHp * hpScale));
             mob.hp = mob.maxHp; mob.whiteHp = mob.maxHp;
             mob.damage = Math.max(1, Math.round(mob.damage * damageScale));
-            mob.speed *= balance.speed;
+            mob.speed *= balance.speed * (1 + 0.12 * (ngMultiplier - 1));
             monsters.push(mob);
         }
     }
 }
 
 function checkStageProgress() {
-    // 10레벨마다 총 4회 보스전: 10 / 20 / 30 / 40레벨
-    const bossStage = Math.floor(player.level / 10);
-    if (bossStage >= currentStage && bossStage >= 1 && bossStage <= 4 && !bossActive && !isTransitioning && gameState !== 'LEVEL_UP') {
-        triggerBossCinematicTransition(currentStage);
+    // 첫 회차는 STAGE 1~3, NG+부터는 STAGE 1~4까지 5레벨마다 보스전을 연다.
+    const maxStage = ngPlusClearCount > 0 ? 4 : 3;
+    const maxBossLevel = ngPlusClearCount > 0 ? 40 : 30;
+    if (bossActive || isTransitioning || gameState === 'LEVEL_UP' || currentStage > maxStage) return;
+    if (!pendingBossMilestones.length) return;
+
+    const milestoneLevel = pendingBossMilestones[0];
+    if (milestoneLevel > maxBossLevel) return;
+    const milestoneStage = Math.min(maxStage, Math.ceil(milestoneLevel / 10));
+    if (milestoneStage !== currentStage) return;
+
+    if (triggerBossCinematicTransition(currentStage, milestoneLevel)) {
+        pendingBossMilestones.shift();
     }
 }
 
-function triggerBossCinematicTransition(stageNum) {
-    if (bossTransition) return;
+function triggerBossCinematicTransition(stageNum, milestoneLevel = player.level) {
+    if (bossTransition) return false;
     isTransitioning = true;
-    monsters = []; // 기존 잡몹 초기화
+    monsters = []; // 보스 등장 전 기존 잡몹을 정리한다.
     projectiles = projectiles.filter(p => p instanceof PixelArrow && p.stuck && !p.stuckTarget);
     telegraphs = []; fallingMeteors = [];
 
+    const isMidBoss = milestoneLevel % 10 === 5;
     const overlay = document.getElementById('boss-transition-overlay');
-    document.getElementById('transition-title').innerText = `STAGE ${stageNum} BOSS APPROACHING`;
-    document.getElementById('transition-sub').innerText = `강력한 보스가 전장에 강림합니다!`;
+    document.getElementById('transition-title').innerText = isMidBoss
+        ? `STAGE ${stageNum} MID-BOSS APPROACHING`
+        : `STAGE ${stageNum} BOSS APPROACHING`;
+    document.getElementById('transition-sub').innerText = isMidBoss
+        ? `다음 수호자와의 중간 관문입니다. 준비하세요!`
+        : `강력한 스테이지 수호자가 전장에 강림합니다!`;
     overlay.style.display = 'flex';
     overlay.classList.remove('active');
     void overlay.offsetWidth;
     overlay.classList.add('active');
 
-    bossTransition = { stageNum, phase: 'intro', elapsed: 0 };
+    bossTransition = { stageNum, milestoneLevel, phase: 'intro', elapsed: 0 };
     triggerScreenShake(10, 1.0);
+    return true;
 }
 
 function updateBossTransition(dt) {
@@ -4150,50 +4528,170 @@ function updateBossTransition(dt) {
         overlay.classList.remove('active');
     } else if (bossTransition.phase === 'fade' && bossTransition.elapsed >= 0.5) {
         const stageNum = bossTransition.stageNum;
+        const milestoneLevel = bossTransition.milestoneLevel;
         overlay.style.display = 'none';
         bossTransition = null;
-        spawnBoss(stageNum);
+        spawnBoss(stageNum, milestoneLevel);
         isTransitioning = false;
     }
 }
 
-function spawnBoss(stageNum) {
+function spawnBoss(stageNum, milestoneLevel = player.level) {
     bossActive = true;
     GameAudio.startTheme(stageNum); GameAudio.sfx('boss');
-    currentBoss = new Boss(stageNum);
+    currentBoss = new Boss(stageNum, milestoneLevel);
     document.getElementById('boss-hud').style.display = 'block';
-    floatingTexts.push(new FloatingText("BOSS BATTLE START!", canvas.width/2, 140, '#ff1744'));
+    updateStageHUD();
+    floatingTexts.push(new FloatingText(currentBoss.isMidBoss ? "MID-BOSS BATTLE START!" : "BOSS BATTLE START!", canvas.width/2, 140, '#ff1744'));
 }
 
 function onBossDefeated() {
     GameAudio.stop();
     clearCombatTasks();
+    const defeatedMilestoneLevel = currentBoss?.milestoneLevel || player.level;
+    const clearsStage = defeatedMilestoneLevel % 10 === 0;
+    const isInitialCampaignClear = ngPlusClearCount === 0 && clearsStage && currentStage === 3 && defeatedMilestoneLevel === 30;
+    const isExtendedCampaignClear = ngPlusClearCount > 0 && clearsStage && currentStage === 4 && defeatedMilestoneLevel === 40;
+    const isCampaignClear = isInitialCampaignClear || isExtendedCampaignClear;
     bossActive = false;
     currentBoss = null;
     document.getElementById('boss-hud').style.display = 'none';
 
-    if (currentStage >= 4) {
+    if (isCampaignClear) {
+        // 세 번째 정식 보스를 쓰러뜨리면 클리어 선택을 보여 준다. 연장 선택 전에는 기록을 확정하지 않는다.
+        ngPlusClearCount += 1;
         finalRunElapsedMs = Math.floor(runElapsedMs);
-        activeResultRequestId = finalizeActiveRunRecord('victory').requestId;
+        finalRunRemainingMs = Math.max(0, Math.floor(countdownRemainingMs));
+        persistCountdownRemaining();
         gameState = 'VICTORY';
         document.getElementById('victory-run-time').innerText = `완주 시간: ${formatRunTime(finalRunElapsedMs)}`;
+        const victoryRemainingEl = document.getElementById('victory-countdown-remaining');
+        if (victoryRemainingEl) victoryRemainingEl.textContent = `남은 제한 시간: ${formatCountdownTime(finalRunRemainingMs)}`;
+        const title = document.querySelector('#victory-screen h1');
+        const clearedBoss = isInitialCampaignClear ? 3 : 4;
+        if (title) title.innerText = `BOSS ${clearedBoss} CLEARED · ${ngPlusClearCount}회차`;
+        const message = document.getElementById('victory-clear-message');
+        if (message) message.textContent = isInitialCampaignClear
+            ? `세 번째 보스 격파! 오호라 ${ngPlusClearCount}회 클리어. 연장 플레이에서는 STAGE 1~4가 모두 열리며 난이도 ×${getNgPlusDifficultyMultiplier()}, 모든 스탯 업그레이드 2단계 하향으로 다시 시작합니다.`
+            : `네 번째 보스 격파! 오호라 ${ngPlusClearCount}회 클리어를 달성했습니다. 연장 플레이를 선택하면 STAGE 1~4를 다시 순환합니다.`;
+        const choice = document.getElementById('ngplus-choice');
+        const form = document.getElementById('victory-record-form');
+        if (choice) choice.style.display = 'flex';
+        if (form) form.style.display = 'none';
         document.getElementById('victory-screen').style.display = 'flex';
-        focusResultNameInput('victory-record-name');
-    } else {
-        currentStage++;
-        spawnTimer = 0; // 다음 스테이지 몬스터가 새 난이도 간격을 지켜 등장하도록 초기화
-        monsters = [];
+        updateStageHUD();
+        const clearSnapshot = addPendingRunRecord(makeRunRecordSnapshot('victory'));
+        activeResultRequestId = clearSnapshot ? clearSnapshot.requestId : '';
+        checkpointActiveRun();
+        return;
+    }
+
+    spawnTimer = 0;
+    monsters = [];
+    if (clearsStage) {
+        currentStage = Math.min(ngPlusClearCount > 0 ? 4 : 3, currentStage + 1);
         floatingTexts.push(new FloatingText('스테이지 클리어! 다음 수호자가 깨어납니다.', canvas.width/2, 140, '#00e676'));
+    } else {
+        floatingTexts.push(new FloatingText('중간 보스 격파! 다음 관문을 향해!', canvas.width/2, 140, '#ffca28'));
     }
     updateStageHUD();
+    checkStageProgress();
+}
+
+function showVictoryRecordForm() {
+    const choice = document.getElementById('ngplus-choice');
+    const form = document.getElementById('victory-record-form');
+    if (choice) choice.style.display = 'none';
+    if (form) form.style.display = 'block';
+    const note = document.getElementById('victory-record-note');
+    if (note) note.textContent = `클리어 ${ngPlusClearCount}회 기록을 저장합니다. 이름을 입력해 주세요.`;
+    focusResultNameInput('victory-record-name');
+}
+
+function continueNewGamePlus() {
+    if (gameState !== 'VICTORY' || ngPlusClearCount < 1) return false;
+    const previousHp = Math.max(1, Number(player.hp) || 1);
+    if (activeResultRequestId) removePendingRunRecord(activeResultRequestId);
+    activeResultRequestId = '';
+
+    // 모든 업그레이드를 강제로 2단계 하향. 1단계짜리 능력(2단 점프/유도)은 0으로 돌아간다.
+    Object.keys(player.upgrades).forEach(key => {
+        player.upgrades[key] = Math.max(0, Math.floor(Number(player.upgrades[key]) || 0) - 2);
+    });
+    player.maxHp = 500 + player.upgrades.hp * 150;
+    player.hp = Math.max(1, Math.min(previousHp, player.maxHp));
+    player.whiteHp = player.hp;
+    player.maxJumps = player.upgrades.doubleJump > 0 ? 2 : 1;
+    player.jumpsLeft = player.maxJumps;
+
+    // 라운드 진행만 처음으로 돌리고, 총 생존 시간과 처치 점수 및 클리어 누적은 보존한다.
+    player.level = 1;
+    player.xp = 0;
+    player.nextXp = getXpRequirementForLevel(1);
+    player.x = Math.max(20, canvas.width / 2 - player.width / 2);
+    player.y = GROUND_Y - player.height;
+    player.vx = 0; player.vy = 0;
+    player.isGrounded = true;
+    player.isAttackKeyDown = false;
+    player.attackKeyPressedTime = 0;
+    player.bowShotTriggered = false;
+    player.lastBowShotAt = 0;
+    player.bowNextAllowedAt = 0;
+    player.swordSwingTimer = 0;
+    player.swordCooldownTimer = 0;
+    player.stunTimer = 0; player.freezeTimer = 0;
+    player.knockbackTimer = 0; player.stunGuardTimer = 0;
+    player.hurtInvulnTimer = 1.2;
+    player.slashTrails = [];
+    player.moveAnimTimer = 0;
+
+    currentStage = 1;
+    pendingBossMilestones = [];
+    killCombo = 0; comboTimer = 0; comboBest = 0;
+    bossActive = false;
+    currentBoss = null;
+    isTransitioning = false;
+    bossTransition = null;
+    clearCombatTasks();
+    monsters = []; projectiles = []; particles = []; floatingTexts = []; telegraphs = []; fallingMeteors = [];
+    spawnTimer = 1200;
+    pendingLevelUps = 0;
+    finalRunElapsedMs = 0;
+    finalRunRemainingMs = 0;
+    persistCountdownRemaining(); // 이전 회차 종료 시점의 남은 제한 시간을 이어받는다.
+    activeResultRequestId = '';
+    if (!currentRunRequestId) currentRunRequestId = makeRecordRequestId();
+
+    const transitionOverlay = document.getElementById('boss-transition-overlay');
+    if (transitionOverlay) { transitionOverlay.classList.remove('active'); transitionOverlay.style.display = 'none'; }
+    document.getElementById('boss-hud').style.display = 'none';
+    document.getElementById('victory-screen').style.display = 'none';
+    document.getElementById('victory-record-form').style.display = 'none';
+    document.getElementById('ngplus-choice').style.display = 'none';
+    modalLevelUp.style.display = 'none';
+    modalLevelUp.classList.remove('active');
+    modalPause.style.display = 'none';
+    startScreen.style.display = 'none';
+    gameOverScreen.style.display = 'none';
+    inGameUI.style.display = 'block';
+    gameState = 'PLAYING';
+    fixedStepAccumulator = 0; lastTime = 0;
+    updatePlayerHpUI(); updatePlayerXpUI(); updateWeaponUI(); renderStatusPanelUI(); updateStageHUD(); updateCountdownHud();
+    const runTimerValue = document.getElementById('run-timer-value');
+    if (runTimerValue) runTimerValue.textContent = formatRunTime(runElapsedMs);
+    checkpointActiveRun();
+    try { GameAudio.startTheme(1); } catch (_) {}
+    return true;
 }
 
 function updateStageHUD() {
     let progressInStage = ((player.level - 1) % 10) + 1;
+    const loopLabel = ngPlusClearCount > 0 ? ` · NG+${ngPlusClearCount} ×${getNgPlusDifficultyMultiplier()}` : '';
     if (bossActive) {
-        document.getElementById('stage-hud-info').innerText = `STAGE ${currentStage} [BOSS BATTLE]`;
+        const encounterLabel = currentBoss?.isMidBoss ? 'MID-BOSS BATTLE' : 'BOSS BATTLE';
+        document.getElementById('stage-hud-info').innerText = `STAGE ${currentStage} [${encounterLabel}]${loopLabel}`;
     } else {
-        document.getElementById('stage-hud-info').innerText = `STAGE ${currentStage} (LV. ${progressInStage}/10)`;
+        document.getElementById('stage-hud-info').innerText = `STAGE ${currentStage} (LV. ${progressInStage}/10)${loopLabel}`;
     }
 }
 
@@ -4232,7 +4730,7 @@ function drawBackground() {
         'rgba(90, 16, 20, 0.24)',
         'rgba(46, 25, 94, 0.34)',
         'rgba(130, 8, 36, 0.34)',
-        'rgba(8, 46, 76, 0.38)'
+        'rgba(4, 22, 46, 0.58)'
     ];
     if (stageBackgroundImage.complete && stageBackgroundImage.naturalWidth) {
         const scale = Math.max(canvas.width / stageBackgroundImage.naturalWidth, canvas.height / stageBackgroundImage.naturalHeight);
@@ -4251,8 +4749,17 @@ function drawBackground() {
     ctx.fillStyle=shade; ctx.fillRect(0,0,canvas.width,canvas.height);
     // 전투 캐릭터가 잘 보이도록 발밑 전장에만 은은한 대비를 더한다.
     ctx.fillStyle='rgba(10,5,10,.18)'; ctx.fillRect(0,GROUND_Y+5,canvas.width,canvas.height-GROUND_Y-5);
-    ctx.strokeStyle=['rgba(255,112,67,.62)','rgba(206,147,216,.62)','rgba(255,23,68,.62)','rgba(128,222,234,.62)'][idx];
+    ctx.strokeStyle=['rgba(255,112,67,.62)','rgba(206,147,216,.62)','rgba(255,23,68,.62)','rgba(128,222,234,.82)'][idx];
     ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,GROUND_Y+1); ctx.lineTo(canvas.width,GROUND_Y+1); ctx.stroke();
+    if (currentStage === 4) {
+        const pulse=(Math.sin(runElapsedMs/1000*2.1)+1)/2;
+        if (pulse > .82) {
+            ctx.save(); ctx.globalAlpha=(pulse-.82)*1.4; ctx.fillStyle='#dffbff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+            ctx.globalAlpha=.78; ctx.strokeStyle='#67e8f9'; ctx.lineWidth=2;
+            const boltX=canvas.width*(.18+((Math.sin(runElapsedMs/1700)+1)*.5)*.64);
+            ctx.beginPath(); ctx.moveTo(boltX,0); ctx.lineTo(boltX-22,68); ctx.lineTo(boltX+12,115); ctx.lineTo(boltX-17,166); ctx.lineTo(boltX+6,220); ctx.stroke(); ctx.restore();
+        }
+    }
     ctx.restore();
 }
 
@@ -4279,6 +4786,9 @@ function updateGameWorld(dt) {
     countdownRemainingMs = Math.max(0, countdownRemainingMs - dt * 1000);
     if (countdownRemainingMs <= 0) {
         countdownExpired = true;
+        finalRunRemainingMs = 0;
+        persistCountdownRemaining();
+        checkpointActiveRun();
         updateCountdownHud();
         pauseGame(true);
         return;
@@ -4289,6 +4799,7 @@ function updateGameWorld(dt) {
     runCheckpointAccumulator += dt;
     if (runCheckpointAccumulator >= 0.75) {
         runCheckpointAccumulator = 0;
+        persistCountdownRemaining();
         checkpointActiveRun();
     }
     if (runTimerUiAccumulator >= 0.05) {
@@ -4446,8 +4957,8 @@ function authenticateTimerAdmin(event) {
     document.getElementById('timer-minutes').value = Math.floor(totalSeconds / 60);
     document.getElementById('timer-seconds').value = totalSeconds % 60;
     document.getElementById('timer-editor-context').textContent = timerAdminMode === 'pause'
-        ? '현재 게임의 남은 제한 시간이 새 입력값으로 재설정됩니다.'
-        : '로비에서 설정하면 다음 게임 시작부터 적용됩니다.';
+        ? '현재 제한 시간 값이 새 입력값으로 즉시 바뀝니다.'
+        : '로비에서 설정한 값은 현재 제한 시간으로 즉시 적용됩니다.';
     return true;
 }
 
@@ -4520,6 +5031,7 @@ document.getElementById('btn-apply-timer').addEventListener('click', () => {
     const newDurationMs = (minutes * 60 + seconds) * 1000;
     // 00:00도 설정값으로 저장할 수 있지만, 이 경우 게임 시작과 재개는 차단한다.
     configuredCountdownMs = newDurationMs;
+    if (timerAdminMode === 'lobby') countdownHasRun = false;
     try { localStorage.setItem(COUNTDOWN_STORAGE_KEY, String(configuredCountdownMs)); } catch (_) {}
     if (timerAdminMode === 'pause') {
         countdownRemainingMs = newDurationMs;
@@ -4537,6 +5049,7 @@ document.getElementById('btn-apply-timer').addEventListener('click', () => {
         countdownRemainingMs = newDurationMs;
         countdownExpired = newDurationMs <= 0;
     }
+    persistCountdownRemaining();
     updateCountdownHud();
     document.getElementById('timer-admin-feedback').textContent = newDurationMs === 0
         ? '00:00으로 적용되었습니다. 제한 시간을 설정해야 게임을 시작하거나 재개할 수 있습니다.'
@@ -4579,35 +5092,61 @@ function formatCountdownTime(milliseconds) {
     return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
+function persistCountdownRemaining() {
+    // 현재 남은 카운트다운을 별도 기록에서 다시 불러오는 대신,
+    // 이 순간의 남은 값을 게임의 실제 제한시간 설정값으로 즉시 적용한다.
+    // 따라서 사망·일시정지·클리어·로비 복귀 시 관리자 시간 입력값도 남은 시간으로 바뀐다.
+    const appliedRemainingMs = Math.max(0, Math.floor(Number(countdownRemainingMs) || 0));
+    countdownRemainingMs = appliedRemainingMs;
+    configuredCountdownMs = appliedRemainingMs;
+    try {
+        localStorage.setItem(COUNTDOWN_STORAGE_KEY, String(configuredCountdownMs));
+        localStorage.setItem(COUNTDOWN_REMAINING_STORAGE_KEY, String(countdownRemainingMs));
+        localStorage.setItem(COUNTDOWN_HAS_RUN_KEY, countdownHasRun ? '1' : '0');
+    } catch (_) {}
+}
+
 function updateCountdownHud() {
     const value = document.getElementById('countdown-timer-value');
     const hud = document.getElementById('countdown-timer-hud');
     const hasValidLimit = Number.isFinite(configuredCountdownMs) && configuredCountdownMs > 0;
-    const text = hasValidLimit ? formatCountdownTime(countdownRemainingMs) : '00:00';
+    const hasTimeLeft = hasValidLimit && Number.isFinite(countdownRemainingMs) && countdownRemainingMs > 0;
+    const canStart = hasValidLimit && (!countdownHasRun || hasTimeLeft);
+    const text = hasValidLimit ? formatCountdownTime(Math.max(0, countdownRemainingMs)) : '00:00';
     if (value) value.textContent = text;
-    if (hud) hud.classList.toggle('timer-warning', !hasValidLimit || countdownRemainingMs <= 30000);
+    if (hud) hud.classList.toggle('timer-warning', !canStart || countdownRemainingMs <= 30000);
     const lobbySummary = document.getElementById('lobby-timer-summary');
     const timerWarning = document.getElementById('lobby-timer-warning');
     const startButton = document.getElementById('btn-start-game');
-    if (lobbySummary) lobbySummary.textContent = hasValidLimit
-        ? `현재 제한 시간: ${formatCountdownTime(configuredCountdownMs)}`
-        : '현재 제한 시간: 00:00 · 시간 설정 전에는 게임을 시작할 수 없습니다.';
+    if (lobbySummary) {
+        if (!hasValidLimit) {
+            lobbySummary.textContent = '현재 제한 시간: 00:00 · 시간 설정 전에는 게임을 시작할 수 없습니다.';
+        } else if (countdownHasRun) {
+            lobbySummary.textContent = hasTimeLeft
+                ? `남은 제한 시간: ${formatCountdownTime(countdownRemainingMs)} · 현재 제한 시간은 이전 종료 시 남은 시간으로 즉시 변경되었습니다.`
+                : '남은 제한 시간: 00:00 · 관리자 메뉴에서 시간을 다시 설정해야 합니다.';
+        } else {
+            lobbySummary.textContent = `설정 제한 시간: ${formatCountdownTime(configuredCountdownMs)}`;
+        }
+    }
     if (timerWarning) {
-        timerWarning.hidden = hasValidLimit;
-        timerWarning.textContent = hasValidLimit
-            ? '' : '제한 시간이 00:00입니다. 관리자 메뉴에서 제한 시간을 설정해야 게임을 시작할 수 있습니다.';
+        timerWarning.hidden = canStart;
+        timerWarning.textContent = canStart
+            ? ''
+            : (!hasValidLimit
+                ? '제한 시간이 00:00입니다. 관리자 메뉴에서 제한 시간을 설정해야 게임을 시작할 수 있습니다.'
+                : '남은 제한 시간이 00:00입니다. 관리자 메뉴에서 시간을 다시 설정해야 게임을 시작할 수 있습니다.');
     }
     if (startButton) {
-        startButton.disabled = !hasValidLimit;
-        startButton.setAttribute('aria-disabled', hasValidLimit ? 'false' : 'true');
-        startButton.title = hasValidLimit ? '전투 시작' : '제한 시간을 먼저 설정해 주세요.';
+        startButton.disabled = !canStart;
+        startButton.setAttribute('aria-disabled', canStart ? 'false' : 'true');
+        startButton.title = canStart ? '전투 시작' : '남은 제한 시간을 관리자 메뉴에서 설정해 주세요.';
     }
     const pauseStatus = document.getElementById('pause-timer-status');
     if (pauseStatus) pauseStatus.textContent = hasValidLimit
-        ? `남은 시간 ${text}${countdownExpired ? ' · 시간 종료' : ''}`
+        ? `남은 시간 ${text}${countdownExpired || countdownRemainingMs <= 0 ? ' · 시간 종료' : ''}`
         : '제한 시간 00:00 · 게임 시작 및 재개 불가';
 }
-
 function parseRunTimeMs(value) {
     const text = String(value ?? '').trim();
     if (!text) return Number.MAX_SAFE_INTEGER;
@@ -4664,13 +5203,24 @@ function createLobbyRecordRow(record, index) {
     rank.textContent = `${index + 1}`;
     const person = document.createElement('span');
     person.className = 'record-person';
+    const nameLine = document.createElement('div');
+    nameLine.className = 'record-name-line';
     const name = document.createElement('span');
     name.className = 'record-name';
     name.textContent = record.name;
+    nameLine.append(name);
+    const clearCount = Math.max(0, Math.floor(Number(record.clearCount) || 0));
+    if (clearCount > 0) {
+        const badge = document.createElement('span');
+        badge.className = `record-ohora-badge ohora-tier-${Math.min(3, clearCount)}`;
+        badge.textContent = `오호라 ${clearCount}회`;
+        badge.title = `세 번째 보스 클리어 ${clearCount}회`;
+        nameLine.append(badge);
+    }
     const time = document.createElement('span');
     time.className = 'record-time';
     time.textContent = record.time;
-    person.append(name);
+    person.append(nameLine);
     row.append(rank, person, time);
     return row;
 }
@@ -4789,7 +5339,15 @@ function renderPendingRunReminder() {
     if (count) count.textContent = String(records.length);
     if (summary) summary.textContent = `${formatRunTime(Number(next.timeMs) || 0)} · STAGE ${Number(next.stage) || 1} · 아직 서버에 저장되지 않은 기록${records.length > 1 ? ` 외 ${records.length - 1}건` : ''}`;
     const nameInput = document.getElementById('pending-record-name');
-    if (nameInput && !nameInput.value && lastSubmittedRecord && lastSubmittedRecord.name) nameInput.value = lastSubmittedRecord.name;
+    if (nameInput) {
+        // 대기 중인 기록이 바뀌면 이름 입력칸을 새 입력 상태로 비운다. 과거 제출 이름은 자동 재사용하지 않는다.
+        const requestId = String(next.requestId || '');
+        if (nameInput.dataset.pendingRequestId !== requestId) {
+            nameInput.value = '';
+            nameInput.dataset.pendingRequestId = requestId;
+        }
+        nameInput.setAttribute('autocomplete', 'new-password');
+    }
 }
 
 function addPendingRunRecord(snapshot) {
@@ -4826,12 +5384,15 @@ function makeRunRecordSnapshot(reason = 'finished') {
         score: Math.max(0, Math.floor(Number(score) || 0)),
         level: Math.max(1, Math.floor(Number(player.level) || 1)),
         stage: Math.max(1, Math.floor(Number(currentStage) || 1)),
+        clearCount: Math.max(0, Math.floor(Number(ngPlusClearCount) || 0)),
+        remainingMs: Math.max(0, Math.floor(countdownRemainingMs)),
+        limitMs: Math.max(0, Math.floor(configuredCountdownMs)),
         reason: String(reason || 'finished').slice(0, 24)
     };
 }
 
 function checkpointActiveRun() {
-    if (!currentRunRequestId || !['PLAYING', 'PAUSED', 'LEVEL_UP'].includes(gameState)) return false;
+    if (!currentRunRequestId || !['PLAYING', 'PAUSED', 'LEVEL_UP', 'VICTORY'].includes(gameState)) return false;
     const snapshot = makeRunRecordSnapshot('interrupted');
     try { localStorage.setItem(ACTIVE_RUN_CHECKPOINT_KEY, JSON.stringify(snapshot)); return true; }
     catch (_) { return false; }
@@ -4860,6 +5421,7 @@ function restoreInterruptedRunCheckpoint() {
     } catch (_) {}
 }
 
+
 function buildNamedRecord(name, snapshot) {
     return {
         name,
@@ -4869,13 +5431,17 @@ function buildNamedRecord(name, snapshot) {
         score: Math.max(0, Math.floor(Number(snapshot.score) || 0)),
         level: Math.max(1, Math.floor(Number(snapshot.level) || 1)),
         stage: Math.max(1, Math.floor(Number(snapshot.stage) || 1)),
+        clearCount: Math.max(0, Math.min(999, Math.floor(Number(snapshot.clearCount ?? ngPlusClearCount) || 0))),
+        remainingMs: Math.max(0, Math.floor(Number(snapshot.remainingMs) || 0)),
+        limitMs: Math.max(0, Math.floor(Number(snapshot.limitMs) || 0)),
         requestId: String(snapshot.requestId || makeRecordRequestId())
     };
 }
 
 function loadSheetLeaderboard() {
     const url = isGoogleSheetsConfigured() ? GOOGLE_SHEETS_WEB_APP_URL.trim() : '';
-    const reloadButton = document.getElementById('btn-refresh-leaderboard');
+    // 자동 조회와 수동 새로고침은 같은 데이터 요청을 공유하되,
+    // 자동 조회가 수동 버튼의 disabled/pressed 모양을 바꾸지 않도록 분리합니다.
     if (!url) {
         leaderboardLoadError = '새 랭킹 API 주소가 설정되지 않았습니다. index.html의 GOOGLE_SHEETS_WEB_APP_URL을 확인하세요.';
         renderLobbyRecords();
@@ -4883,7 +5449,6 @@ function loadSheetLeaderboard() {
     }
     if (leaderboardFetchPromise) return leaderboardFetchPromise;
 
-    if (reloadButton) reloadButton.disabled = true;
     leaderboardLoadError = '';
     renderLobbyRecords();
 
@@ -4904,7 +5469,6 @@ function loadSheetLeaderboard() {
             script.remove();
             try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
             if (!success && message) leaderboardLoadError = message;
-            if (reloadButton) reloadButton.disabled = false;
             renderLobbyRecords();
             resolve(Boolean(success));
         };
@@ -4942,7 +5506,10 @@ function loadSheetLeaderboard() {
                         name,
                         time: formatRunTime(parsedMs),
                         timeMs: Math.floor(parsedMs),
-                        date: String(row.date || row.createdAt || '')
+                        date: String(row.date || row.createdAt || ''),
+                        clearCount: Math.max(0, Math.min(999, Math.floor(Number(row.clearCount ?? row.ohoraCount ?? row.ngPlusClears) || 0))),
+                        remainingMs: Math.max(0, Math.floor(Number(row.remainingMs) || 0)),
+                        limitMs: Math.max(0, Math.floor(Number(row.limitMs) || 0))
                     };
                 }).filter(Boolean);
 
@@ -4979,7 +5546,6 @@ function loadSheetLeaderboard() {
         document.head.appendChild(script);
     }).finally(() => {
         leaderboardFetchPromise = null;
-        if (reloadButton) reloadButton.disabled = false;
     });
     return leaderboardFetchPromise;
 }
@@ -5041,6 +5607,9 @@ function requestSheetRecordUpload(record) {
             `score=${encodeURIComponent(String(record.score || 0))}`,
             `level=${encodeURIComponent(String(record.level || 1))}`,
             `stage=${encodeURIComponent(String(record.stage || 1))}`,
+            `clearCount=${encodeURIComponent(String(record.clearCount || 0))}`,
+            `remainingMs=${encodeURIComponent(String(record.remainingMs || 0))}`,
+            `limitMs=${encodeURIComponent(String(record.limitMs || 0))}`,
             `requestId=${encodeURIComponent(record.requestId)}`,
             `callback=${encodeURIComponent(callbackName)}`,
             `_=${Date.now()}`
@@ -5070,7 +5639,8 @@ async function postRunRecordToSheetNow(record) {
                     name: String(record.name || ''),
                     time: formatRunTime(Math.max(0, Number(record.timeMs) || 0)),
                     timeMs: Math.max(0, Number(record.timeMs) || 0),
-                    date: String(record.date || '')
+                    date: String(record.date || ''),
+                    clearCount: Math.max(0, Math.floor(Number(record.clearCount) || 0))
                 };
                 leaderboardRecords = [...leaderboardRecords, savedRecord]
                     .sort((a, b) => (b.timeMs - a.timeMs) || String(b.date || '').localeCompare(String(a.date || '')))
@@ -5155,6 +5725,9 @@ async function submitRunRecord(formEvent, inputId, noteId) {
                     score: Math.max(0, Math.floor(Number(score) || 0)),
                     level: Math.max(1, Math.floor(Number(player.level) || 1)),
                     stage: Math.max(1, Math.floor(Number(currentStage) || 1)),
+                    clearCount: Math.max(0, Math.floor(Number(ngPlusClearCount) || 0)),
+                    remainingMs: Math.max(0, Math.floor(finalRunRemainingMs || countdownRemainingMs)),
+                    limitMs: Math.max(0, Math.floor(configuredCountdownMs)),
                     reason: 'result'
                 });
             }
@@ -5188,6 +5761,7 @@ async function submitRunRecord(formEvent, inputId, noteId) {
     saveConfirmedSheetRecord(record);
     removePendingRunRecord(record.requestId);
     pendingRecordSubmissions.delete(inputId);
+    if (input) input.value = '';
     goHome();
 }
 
@@ -5221,6 +5795,8 @@ async function submitPendingRunRecordFromLobby(formEvent) {
 function submitPauseRunRecord(formEvent) {
     if (gameState !== 'PAUSED') return;
     finalRunElapsedMs = Math.max(0, Math.floor(runElapsedMs));
+    finalRunRemainingMs = Math.max(0, Math.floor(countdownRemainingMs));
+    persistCountdownRemaining();
     const snapshot = addPendingRunRecord(makeRunRecordSnapshot('pause-save'));
     activeResultRequestId = snapshot ? snapshot.requestId : '';
     submitRunRecord(formEvent, 'pause-record-name', 'pause-record-note');
@@ -5229,19 +5805,30 @@ function submitPauseRunRecord(formEvent) {
 function focusResultNameInput(inputId) {
     requestAnimationFrame(() => {
         const input = document.getElementById(inputId);
-        if (input) { input.value = ''; input.focus(); }
+        if (input) {
+        input.value = '';
+        input.setAttribute('autocomplete', 'new-password');
+        input.setAttribute('autocapitalize', 'off');
+        input.setAttribute('spellcheck', 'false');
+        input.focus();
+        }
     });
 }
 
 function startGame() {
-    if (!Number.isFinite(configuredCountdownMs) || configuredCountdownMs <= 0) {
-        countdownRemainingMs = 0;
+    const firstRunDuration = !countdownHasRun ? configuredCountdownMs : countdownRemainingMs;
+    if (!Number.isFinite(configuredCountdownMs) || configuredCountdownMs <= 0 ||
+        !Number.isFinite(firstRunDuration) || firstRunDuration <= 0) {
+        countdownRemainingMs = Math.max(0, Number.isFinite(firstRunDuration) ? firstRunDuration : 0);
         countdownExpired = true;
+        persistCountdownRemaining();
         updateCountdownHud();
         const warning = document.getElementById('lobby-timer-warning');
         if (warning) {
             warning.hidden = false;
-            warning.textContent = '제한 시간이 00:00입니다. 관리자 메뉴에서 시간을 설정한 뒤 시작해 주세요.';
+            warning.textContent = configuredCountdownMs <= 0
+                ? '제한 시간이 00:00입니다. 관리자 메뉴에서 시간을 설정한 뒤 시작해 주세요.'
+                : '이전 플레이에서 남은 시간이 00:00입니다. 관리자 메뉴에서 시간을 다시 설정한 뒤 시작해 주세요.';
         }
         return false;
     }
@@ -5259,16 +5846,21 @@ function startGame() {
     const transitionOverlay = document.getElementById('boss-transition-overlay');
     transitionOverlay.classList.remove('active'); transitionOverlay.style.display = 'none';
     score = 0;
+    ngPlusClearCount = 0;
     runElapsedMs = 0; finalRunElapsedMs = 0; runTimerUiAccumulator = 0; runCheckpointAccumulator = 0;
     currentRunRequestId = makeRecordRequestId();
     activeResultRequestId = '';
     try { localStorage.removeItem(ACTIVE_RUN_CHECKPOINT_KEY); } catch (_) {}
-    countdownRemainingMs = configuredCountdownMs;
-    countdownExpired = false;
+    // 첫 플레이는 관리자가 설정한 시간을 사용하고, 사망/클리어 후 재도전은 남은 시간을 그대로 이어간다.
+    if (!countdownHasRun) countdownRemainingMs = configuredCountdownMs;
+    countdownExpired = countdownRemainingMs <= 0;
+    countdownHasRun = true;
+    finalRunRemainingMs = countdownRemainingMs;
+    persistCountdownRemaining();
     updateCountdownHud();
     const runTimerValue = document.getElementById('run-timer-value');
     if (runTimerValue) runTimerValue.textContent = '00:00.000';
-    currentStage = 1; killCombo = 0; comboTimer = 0; comboBest = 0;
+    currentStage = 1; pendingBossMilestones = []; killCombo = 0; comboTimer = 0; comboBest = 0;
     bossActive = false;
     isTransitioning = false;
     currentBoss = null;
@@ -5283,6 +5875,8 @@ function startGame() {
     startScreen.style.display = 'none';
     gameOverScreen.style.display = 'none';
     victoryScreen.style.display = 'none';
+    document.getElementById('ngplus-choice').style.display = 'flex';
+    document.getElementById('victory-record-form').style.display = 'none';
     modalPause.style.display = 'none';
     modalLevelUp.style.display = 'none';
     modalLevelUp.classList.remove('active');
@@ -5300,6 +5894,9 @@ function updatePauseScoreSummary() {
 function pauseGame(autoTimer = false) {
     if (gameState !== 'PLAYING') return;
     gameState = 'PAUSED';
+    finalRunRemainingMs = Math.max(0, Math.floor(countdownRemainingMs));
+    persistCountdownRemaining();
+    checkpointActiveRun();
     fixedStepAccumulator = 0;
     // 공격 키를 누른 채 일시정지해도 재개 후 과거 차징이 발사되지 않게 정리한다.
     player.isAttackKeyDown = false;
@@ -5315,7 +5912,7 @@ function pauseGame(autoTimer = false) {
     const header = modalPause.querySelector('.modal-header');
     if (header) header.innerHTML = autoTimer ? '제한 시간 종료 · 자동 일시 정지' : '<svg class="ui-icon"><use href="#i-pause"/></svg> 게임 일시 정지';
     modalPause.style.display = 'flex';
-    requestAnimationFrame(() => document.getElementById('pause-record-name')?.focus());
+    focusResultNameInput('pause-record-name');
 }
 
 function resumeGame() {
@@ -5336,6 +5933,10 @@ function endGame() {
     if (gameState === 'GAMEOVER' || gameState === 'VICTORY') return;
     GameAudio.stop();
     finalRunElapsedMs = Math.floor(runElapsedMs);
+    finalRunRemainingMs = Math.max(0, Math.floor(countdownRemainingMs));
+    persistCountdownRemaining();
+    const remainingEl = document.getElementById('final-countdown-remaining');
+    if (remainingEl) remainingEl.textContent = `남은 제한 시간: ${formatCountdownTime(finalRunRemainingMs)}`;
     activeResultRequestId = finalizeActiveRunRecord('death').requestId;
     gameState = 'GAMEOVER';
     const resultTitle = document.getElementById('game-over-title');
@@ -5357,6 +5958,10 @@ function exitPausedRunToResults() {
     if (gameState !== 'PAUSED') { goHome(); return; }
     GameAudio.stop();
     finalRunElapsedMs = Math.max(0, Math.floor(runElapsedMs));
+    finalRunRemainingMs = Math.max(0, Math.floor(countdownRemainingMs));
+    persistCountdownRemaining();
+    const remainingEl = document.getElementById('final-countdown-remaining');
+    if (remainingEl) remainingEl.textContent = `남은 제한 시간: ${formatCountdownTime(finalRunRemainingMs)}`;
     activeResultRequestId = finalizeActiveRunRecord('exit').requestId;
     gameState = 'GAMEOVER';
     clearCombatTasks();
@@ -5402,6 +6007,8 @@ function goHome() {
     renderLobbyRecords();
     renderPendingRunReminder();
     loadSheetLeaderboard();
+    updateCountdownHud();
+    persistCountdownRemaining();
     if (pendingGameUpdate) applyPendingGameUpdate();
 }
 
@@ -5447,7 +6054,7 @@ function renderStatusPanelUI() {
         if (def.id === 'hp') valText = `+${curLv * 150}`;
         else if (def.id === 'shield') valText = `-${curLv * 12}%`;
         else if (def.id === 'meleeDmg') valText = `+${curLv * 8}`;
-        else if (def.id === 'rangedDmg') valText = `+${curLv * 12}`;
+        else if (def.id === 'rangedDmg') valText = `+${curLv * 8}`;
         else if (def.id === 'chargeSpeed') valText = `${player.getChargeTime().toFixed(1)}s`;
         else if (def.id === 'attackSpeed') valText = `${player.getAttackCooldown().toFixed(2)}s`;
         else if (def.id === 'moveSpeed') valText = `+${curLv * 10}%`;
@@ -5469,7 +6076,14 @@ function triggerLevelUpModal() {
     gameState = 'LEVEL_UP';
     
     const available = UPGRADES_DEF.filter(u => player.upgrades[u.id] < u.max);
-    let choices = [...available].sort(() => 0.5 - Math.random()).slice(0, 2);
+    // 자동 조준은 일반 업그레이드 추첨에서 제외한다. 레벨업 1회당 1% 확률로만 희귀 등장한다.
+    const regularAvailable = available.filter(u => u.id !== 'bowAutoAim');
+    let choices = [...regularAvailable].sort(() => 0.5 - Math.random()).slice(0, 2);
+    const rareHomingUpgrade = available.find(u => u.id === 'bowAutoAim');
+    if (rareHomingUpgrade && Math.random() < 0.01) {
+        if (choices.length >= 2) choices[Math.floor(Math.random() * choices.length)] = rareHomingUpgrade;
+        else choices.push(rareHomingUpgrade);
+    }
 
     const healOption = { id: 'healOnly', name: '체력 회복', icon: 'heal', desc: '최대 체력의 35%를 회복합니다.' };
     choices.push(healOption);
@@ -5533,8 +6147,8 @@ function applyUpgrade(id) {
     player.upgrades[id]++;
     if (id === 'hp') {
         player.maxHp += 150;
-        player.hp = player.maxHp;
-        player.whiteHp = player.maxHp;
+        player.hp = Math.min(player.maxHp, player.hp + 50);
+        player.whiteHp = player.hp;
         updatePlayerHpUI();
     } else if (id === 'doubleJump') {
         player.maxJumps = 2;
@@ -5565,9 +6179,9 @@ document.getElementById('btn-start-game').addEventListener('click', (event) => {
     }
 });
 document.getElementById('btn-restart').addEventListener('click', startGame);
-document.getElementById('btn-victory-restart').addEventListener('click', startGame);
+document.getElementById('btn-victory-restart').addEventListener('click', continueNewGamePlus);
 document.getElementById('btn-home').addEventListener('click', goHome);
-document.getElementById('btn-victory-home').addEventListener('click', goHome);
+document.getElementById('btn-victory-home').addEventListener('click', showVictoryRecordForm);
 document.getElementById('gameover-record-form').addEventListener('submit', event => submitRunRecord(event, 'gameover-record-name', 'gameover-record-note'));
 document.getElementById('victory-record-form').addEventListener('submit', event => submitRunRecord(event, 'victory-record-name', 'victory-record-note'));
 document.getElementById('pause-record-form').addEventListener('submit', submitPauseRunRecord);
@@ -5783,14 +6397,14 @@ window.addEventListener('focus', () => {
     }
 });
 document.addEventListener('visibilitychange', () => {
-    if (document.hidden) checkpointActiveRun();
+    if (document.hidden) { persistCountdownRemaining(); checkpointActiveRun(); }
     if (!document.hidden && gameState === 'TITLE') {
         checkGameUpdateSignal();
         loadSheetLeaderboard();
     }
 });
-window.addEventListener('pagehide', () => checkpointActiveRun());
-window.addEventListener('beforeunload', () => checkpointActiveRun());
+window.addEventListener('pagehide', () => { persistCountdownRemaining(); checkpointActiveRun(); });
+window.addEventListener('beforeunload', () => { persistCountdownRemaining(); checkpointActiveRun(); });
 
 restoreInterruptedRunCheckpoint();
 updateCountdownHud();
@@ -5798,6 +6412,8 @@ renderLobbyRecords();
 renderPendingRunReminder();
 document.getElementById('pending-record-form')?.addEventListener('submit', submitPendingRunRecordFromLobby);
 document.getElementById('btn-refresh-leaderboard')?.addEventListener('click', () => {
+    // 이 이벤트는 실제 버튼 클릭에만 반응합니다. 자동 갱신은 버튼을 클릭하거나
+    // 버튼의 disabled 상태를 변경하지 않고 데이터만 조용히 갱신합니다.
     leaderboardLoadError = '';
     loadSheetLeaderboard();
 });
