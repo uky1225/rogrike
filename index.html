@@ -1702,11 +1702,11 @@
             text-overflow: ellipsis;
             white-space: nowrap;
             padding: 4px 9px;
-            border: 1px solid rgba(208, 169, 255, .78);
+            border: 1px solid rgba(255, 105, 105, .9);
             border-radius: 4px 8px 4px 8px;
-            background: linear-gradient(110deg, rgba(37, 22, 53, .98), rgba(24, 16, 35, .98));
-            color: #f2dcff;
-            box-shadow: 0 0 8px rgba(169, 105, 255, .28), inset 0 0 7px rgba(166, 105, 255, .13);
+            background: linear-gradient(110deg, rgba(65, 15, 19, .98), rgba(35, 8, 12, .98));
+            color: #ffe0e0;
+            box-shadow: 0 0 9px rgba(255, 44, 44, .38), inset 0 0 7px rgba(255, 82, 82, .18);
             font: 800 10px/1.1 system-ui, sans-serif;
             letter-spacing: .02em;
             pointer-events: none;
@@ -1717,14 +1717,14 @@
             border: 1px solid transparent !important;
             border-radius: 8px !important;
             background:
-                linear-gradient(100deg, rgba(38, 24, 50, .96), rgba(22, 16, 29, .96)) padding-box,
-                linear-gradient(112deg, #8e5be6 0%, #e5c1ff 24%, #a879ed 50%, #f0d5ff 76%, #7c4bc5 100%) border-box !important;
-            box-shadow: 0 0 11px rgba(163, 99, 255, .34), inset 0 0 10px rgba(171, 110, 255, .11) !important;
+                linear-gradient(100deg, rgba(54, 13, 17, .97), rgba(25, 8, 11, .97)) padding-box,
+                linear-gradient(112deg, #a5101b 0%, #ffb0b0 24%, #ed3434 50%, #ffd0d0 76%, #8f0710 100%) border-box !important;
+            box-shadow: 0 0 12px rgba(255, 42, 42, .42), inset 0 0 10px rgba(255, 71, 71, .15) !important;
         }
         .lobby-record-list li.has-record-title:nth-child(even) {
             background:
-                linear-gradient(100deg, rgba(43, 27, 58, .98), rgba(27, 19, 36, .98)) padding-box,
-                linear-gradient(112deg, #8e5be6 0%, #e5c1ff 24%, #a879ed 50%, #f0d5ff 76%, #7c4bc5 100%) border-box !important;
+                linear-gradient(100deg, rgba(60, 12, 18, .98), rgba(31, 8, 12, .98)) padding-box,
+                linear-gradient(112deg, #a5101b 0%, #ffb0b0 24%, #ed3434 50%, #ffd0d0 76%, #8f0710 100%) border-box !important;
         }
         .lobby-record-list .record-titles,
         .lobby-record-list .record-title-badge { user-select: none; }
@@ -2237,7 +2237,7 @@ function isGoogleSheetsConfigured() {
     return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(value) && !value.includes('PASTE_NEW_');
 }
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.55';
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.57';
 const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 3000; // GitHub version.json을 3초마다 확인
 const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 1200; // 동시 접속자의 버전 확인 요청이 한 시점에 몰리지 않도록 분산
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
@@ -2248,6 +2248,11 @@ const MAX_CONCURRENT_MOBS = 18; // 전장 전체 몬스터 안전 상한. 후반
 const GROUND_Y = 440;
 
 let currentStage = 1;
+// NG+에서 내부 레벨/스테이지가 1로 순환해도 기록용 누적 번호는 이어집니다.
+let stageRotationOffset = 0;
+let levelRotationOffset = 0;
+function getCumulativeStageNumber() { return Math.max(1, stageRotationOffset + Math.floor(Number(currentStage) || 1)); }
+function getCumulativeLevelNumber() { return Math.max(1, levelRotationOffset + Math.floor(Number(player?.level) || 1)); }
 // 5레벨 단위로 보스전을 예약한다. 10레벨 단위의 보스 격파 때만 다음 스테이지로 넘어간다.
 let pendingBossMilestones = [];
 let killCombo = 0, comboTimer = 0, comboBest = 0;
@@ -4856,6 +4861,12 @@ function showVictoryRecordForm() {
 
 function continueNewGamePlus() {
     if (gameState !== 'VICTORY' || ngPlusClearCount < 1) return false;
+    // 첫 회차는 STAGE 1~3 / LV 1~30, 이후 NG+ 회차는 STAGE 1~4 / LV 1~40을 완료한 것으로 누적합니다.
+    // 내부 currentStage/player.level은 1로 돌아가지만 기록용 숫자는 다음 번호부터 계속됩니다.
+    const completedStageCount = ngPlusClearCount === 1 ? 3 : 4;
+    const completedLevelCount = ngPlusClearCount === 1 ? 30 : 40;
+    stageRotationOffset += completedStageCount;
+    levelRotationOffset += completedLevelCount;
     const previousHp = Math.max(1, Number(player.hp) || 1);
     if (activeResultRequestId) removePendingRunRecord(activeResultRequestId);
     activeResultRequestId = '';
@@ -5642,7 +5653,7 @@ function renderPendingRunReminder() {
         const details = document.createElement('p');
         details.className = 'pending-record-item-info';
         const dateText = String(record.date || '날짜 정보 없음').replace('T', ' ').slice(0, 19);
-        details.textContent = `${dateText} · LV ${Math.max(1, Number(record.level) || 1)} · SCORE ${Math.max(0, Number(record.score) || 0)} · 오호라 ${Math.max(0, Number(record.clearCount) || 0)}회`;
+        details.textContent = `${dateText} · LV ${Math.max(1, Number(record.level) || 1)} · 몹 처치 ${Math.max(0, Number(record.mobKills ?? record.score) || 0)}회 · 오호라 ${Math.max(0, Number(record.clearCount) || 0)}회`;
 
         const controls = document.createElement('div');
         controls.className = 'pending-record-controls';
@@ -5807,13 +5818,19 @@ function removePendingRunRecord(requestId) {
 }
 
 function makeRunRecordSnapshot(reason = 'finished') {
+    const mobKills = Math.max(0, Math.floor(Number(score) || 0));
+    const cumulativeLevel = getCumulativeLevelNumber();
+    const cumulativeStage = getCumulativeStageNumber();
     return {
         requestId: currentRunRequestId || makeRecordRequestId(),
         timeMs: Math.max(0, Math.floor(runElapsedMs)),
         date: localDateTimeText(new Date()),
-        score: Math.max(0, Math.floor(Number(score) || 0)),
-        level: Math.max(1, Math.floor(Number(player.level) || 1)),
-        stage: Math.max(1, Math.floor(Number(currentStage) || 1)),
+        score: mobKills,
+        mobKills,
+        level: cumulativeLevel,
+        maxLevel: cumulativeLevel,
+        stage: cumulativeStage,
+        maxStage: cumulativeStage,
         clearCount: Math.max(0, Math.floor(Number(ngPlusClearCount) || 0)),
         reason: String(reason || 'finished').slice(0, 24)
     };
@@ -5851,14 +5868,20 @@ function restoreInterruptedRunCheckpoint() {
 
 
 function buildNamedRecord(name, snapshot) {
+    const mobKills = Math.max(0, Math.floor(Number(snapshot.mobKills ?? snapshot.score) || 0));
+    const maxLevel = Math.max(1, Math.floor(Number(snapshot.maxLevel ?? snapshot.level) || 1));
+    const maxStage = Math.max(1, Math.floor(Number(snapshot.maxStage ?? snapshot.stage) || 1));
     return {
         name,
         time: formatRunTime(Math.max(0, Number(snapshot.timeMs) || 0)),
         timeMs: Math.max(0, Math.floor(Number(snapshot.timeMs) || 0)),
         date: String(snapshot.date || localDateTimeText(new Date())),
-        score: Math.max(0, Math.floor(Number(snapshot.score) || 0)),
-        level: Math.max(1, Math.floor(Number(snapshot.level) || 1)),
-        stage: Math.max(1, Math.floor(Number(snapshot.stage) || 1)),
+        score: mobKills,
+        mobKills,
+        level: maxLevel,
+        maxLevel,
+        stage: maxStage,
+        maxStage,
         clearCount: Math.max(0, Math.min(999, Math.floor(Number(snapshot.clearCount ?? ngPlusClearCount) || 0))),
         requestId: String(snapshot.requestId || makeRecordRequestId())
     };
@@ -6034,8 +6057,11 @@ function requestSheetRecordUpload(record) {
             `timeMs=${encodeURIComponent(String(record.timeMs))}`,
             `date=${encodeURIComponent(record.date || '')}`,
             `score=${encodeURIComponent(String(record.score || 0))}`,
+            `mobKills=${encodeURIComponent(String(record.mobKills || 0))}`,
             `level=${encodeURIComponent(String(record.level || 1))}`,
+            `maxLevel=${encodeURIComponent(String(record.maxLevel || record.level || 1))}`,
             `stage=${encodeURIComponent(String(record.stage || 1))}`,
+            `maxStage=${encodeURIComponent(String(record.maxStage || record.stage || 1))}`,
             `clearCount=${encodeURIComponent(String(record.clearCount || 0))}`,
             `requestId=${encodeURIComponent(record.requestId)}`,
             `callback=${encodeURIComponent(callbackName)}`,
@@ -6189,9 +6215,17 @@ async function submitRunRecord(formEvent, inputId, noteId) {
         return;
     }
 
-    const saved = await postRunRecordToSheet(record);
+    let saved = false;
+    try {
+        saved = await postRunRecordToSheet(record);
+    } catch (uploadError) {
+        // 예상하지 못한 네트워크/스크립트 예외가 발생해도 입력 폼을 멈춘 채로 두지 않습니다.
+        console.error('기록 저장 요청 중 예외 발생:', uploadError);
+        updateRecordUploadStatus(`기록 저장 중 오류: ${String(uploadError && uploadError.message || uploadError).slice(0, 90)}`);
+        saved = false;
+    }
     if (!saved) {
-        if (note) note.textContent = `시트 저장을 확인하지 못했습니다. 기록은 이 기기에 보존했습니다. 연결을 확인한 뒤 다시 제출해 주세요. (${recordUploadStatus || '응답 없음'})`;
+        if (note) note.textContent = `시트 저장을 확인하지 못했습니다. 기록은 이 기기에 보존했습니다. 잠시 후 다시 저장해 주세요. (${recordUploadStatus || '응답 없음'})`;
         if (submitButton) submitButton.disabled = false;
         input?.focus();
         return;
@@ -6205,13 +6239,26 @@ async function submitRunRecord(formEvent, inputId, noteId) {
 }
 
 function submitPauseRunRecord(formEvent) {
-    if (gameState !== 'PAUSED') return;
+    // 이 핸들러는 폼 submit 이벤트이므로 상태 검사보다 먼저 기본 제출(페이지 이동/새로고침)을 차단합니다.
+    if (formEvent) formEvent.preventDefault();
+    if (gameState !== 'PAUSED') {
+        const note = document.getElementById('pause-record-note');
+        if (note) note.textContent = '현재 일시정지 상태가 아닙니다. 게임을 일시정지한 뒤 다시 저장해 주세요.';
+        const button = document.querySelector('#pause-record-form button[type="submit"]');
+        if (button) button.disabled = false;
+        return false;
+    }
     finalRunElapsedMs = Math.max(0, Math.floor(runElapsedMs));
     finalRunRemainingMs = Math.max(0, Math.floor(countdownRemainingMs));
     persistCountdownRemaining('pause-record-save');
     const snapshot = addPendingRunRecord(makeRunRecordSnapshot('pause-save'));
-    activeResultRequestId = snapshot ? snapshot.requestId : '';
-    submitRunRecord(formEvent, 'pause-record-name', 'pause-record-note');
+    if (!snapshot || !snapshot.requestId) {
+        const note = document.getElementById('pause-record-note');
+        if (note) note.textContent = '현재 기록을 로컬 저장 대기 목록에 만들지 못했습니다. 브라우저 저장 공간을 확인해 주세요.';
+        return false;
+    }
+    activeResultRequestId = snapshot.requestId;
+    return submitRunRecord(formEvent, 'pause-record-name', 'pause-record-note');
 }
 
 function focusResultNameInput(inputId) {
@@ -6259,6 +6306,8 @@ function startGame() {
     transitionOverlay.classList.remove('active'); transitionOverlay.style.display = 'none';
     score = 0;
     ngPlusClearCount = 0;
+    stageRotationOffset = 0;
+    levelRotationOffset = 0;
     runElapsedMs = 0; finalRunElapsedMs = 0; runTimerUiAccumulator = 0; runCheckpointAccumulator = 0;
     currentRunRequestId = makeRecordRequestId();
     activeResultRequestId = '';
