@@ -1784,7 +1784,7 @@ function getTimerAdminPassword() {
 const RECORD_STORAGE_KEY = 'pixelArenaRecords_v1'; // 구버전 로컬 기록 호환용(전체 랭킹에는 사용하지 않음)
 const LAST_RECORD_STORAGE_KEY = 'pixelArenaLastSheetConfirmedRecord_v1';
 // Apps Script 웹 앱 배포 후 생성되는 /exec 주소를 여기에 붙여 넣으면 시트와 연결된다.
-const GOOGLE_SHEETS_WEB_APP_URL = https://script.google.com/macros/s/AKfycbyCZjCwEWfV0Xy7FFWmC400_65IX5UJGMgNQbVa_j9VtB75TiEJbcWNl0SwL8u4e81yRQ/exec;
+const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyCZjCwEWfV0Xy7FFWmC400_65IX5UJGMgNQbVa_j9VtB75TiEJbcWNl0SwL8u4e81yRQ/exec';
 function isGoogleSheetsConfigured() {
     const value = String(GOOGLE_SHEETS_WEB_APP_URL || '').trim();
     return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(value) && !value.includes('PASTE_NEW_');
