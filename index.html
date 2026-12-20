@@ -768,6 +768,26 @@
         #timer-admin-feedback.error { color:#ff8176; font-weight:900; }
         #lobby-timer-warning { display:block; width:100%; margin-top:3px; color:#ffb18a; font:800 10px/1.45 ui-monospace,monospace; text-align:center; text-shadow:0 1px 3px #09070b; }
         #lobby-timer-warning[hidden] { display:none !important; }
+        #start-screen .pending-record-form {
+            width: min(340px, 100%);
+            box-sizing: border-box;
+            margin-top: 10px;
+            padding: 10px 11px;
+            border: 1px solid rgba(255,193,125,.38);
+            border-radius: 6px;
+            background: rgba(20,13,18,.94);
+            color: #ead8c6;
+            text-align: left;
+        }
+        #start-screen .pending-record-form[hidden] { display:none !important; }
+        .pending-record-heading { display:flex; justify-content:space-between; gap:8px; color:#ffd08e; font:800 11px ui-monospace,monospace; }
+        #pending-record-summary { margin:5px 0 7px; color:#c3a993; font:10px/1.45 ui-monospace,monospace; }
+        #pending-record-form label { display:block; margin-bottom:4px; color:#dfc5ae; font-size:10px; }
+        .pending-record-controls { display:flex; gap:6px; }
+        #pending-record-name { min-width:0; width:100%; flex:1; box-sizing:border-box; padding:7px 8px; border:1px solid #76533e; border-radius:4px; background:#110d12; color:#fff0df; font:12px ui-monospace,monospace; }
+        #pending-record-form .btn { min-height:32px; padding:5px 10px; font-size:10px; white-space:nowrap; }
+        #pending-record-note { min-height:0; margin:5px 0 0; color:#d1a77c; font-size:9px; line-height:1.4; }
+        #pending-record-note:empty { display:none; }
         #btn-start-game:disabled { opacity:.42; filter:grayscale(.7); cursor:not-allowed; box-shadow:none; border-color:#755b51; }
         @media (max-width:620px) {
             #countdown-timer-hud { left:7px; bottom:94px; min-width:142px; padding:7px 9px; gap:3px; }
@@ -1661,6 +1681,16 @@
                 <span id="lobby-timer-summary">현재 제한 시간: 00:00</span>
                 <span id="lobby-timer-warning" role="status" hidden>제한 시간 설정값을 확인해 주세요.</span>
             </div>
+            <form autocomplete="off" id="pending-record-form" class="pending-record-form" hidden>
+                <div class="pending-record-heading">저장 대기 기록 <span id="pending-record-count">1</span></div>
+                <p id="pending-record-summary">이전에 플레이한 시간이 아직 랭킹에 저장되지 않았습니다.</p>
+                <label for="pending-record-name">기록 이름</label>
+                <div class="pending-record-controls">
+                    <input id="pending-record-name" type="text" maxlength="16" autocomplete="off" placeholder="이름 입력" required readonly>
+                    <button class="btn btn-start" type="submit">기록 저장</button>
+                </div>
+                <p id="pending-record-note" role="status"></p>
+            </form>
         </div>
         <aside class="lobby-record-panel" id="lobby-record-panel" aria-label="전체 생존 랭킹 TOP 10">
             <div class="lobby-record-heading">
@@ -1685,15 +1715,15 @@
     </div>
 
     <div id="game-over-screen">
-        <h1 style="font-size: 36px; color: #ff3333; margin-bottom: 6px;">GAME OVER</h1>
+        <h1 id="game-over-title" style="font-size: 36px; color: #ff3333; margin-bottom: 6px;">GAME OVER</h1>
         <p id="final-stage" style="font-size: 14px; color: #ffd700; margin-bottom: 4px;">도달 스테이지: STAGE 1</p>
         <p id="final-score" style="font-size: 13px; color: #ccc; margin-bottom: 4px;">처치한 몬스터: 0</p>
         <p id="final-level" style="font-size: 12px; color: #00e676; margin-bottom: 5px;">최종 레벨: LV.1</p>
         <p id="final-run-time" class="final-run-time">생존 시간: 00:00.000</p>
-        <form class="result-entry-form" id="gameover-record-form">
+        <form autocomplete="off" class="result-entry-form" id="gameover-record-form">
             <label for="gameover-record-name">기록을 남길 이름</label>
             <div class="result-entry-controls">
-                <input class="record-name-input" id="gameover-record-name" type="text" maxlength="16" autocomplete="nickname" placeholder="이름 입력 후 Enter" required>
+                <input class="record-name-input" id="gameover-record-name" type="text" maxlength="16" autocomplete="off" placeholder="이름 입력 후 Enter" required readonly>
                 <button class="btn btn-start" type="submit">기록 저장</button>
             </div>
             <p class="result-entry-note" id="gameover-record-note">Enter를 누르면 기록을 저장하고 로비로 돌아갑니다.</p>
@@ -1708,10 +1738,10 @@
         <h1 style="font-size: 40px; color: #ffd700; margin-bottom: 6px; text-shadow: 0 0 20px #ffb74d;"><svg class="ui-icon"><use href="#i-trophy"/></svg> ALL STAGES CLEARED!</h1>
         <p style="font-size: 14px; color: #fff; margin-bottom: 5px;">지옥 같은 아레나를 정복하고 진정한 레전드가 되셨습니다!</p>
         <p id="victory-run-time" class="final-run-time">완주 시간: 00:00.000</p>
-        <form class="result-entry-form" id="victory-record-form">
+        <form autocomplete="off" class="result-entry-form" id="victory-record-form">
             <label for="victory-record-name">완주 기록을 남길 이름</label>
             <div class="result-entry-controls">
-                <input class="record-name-input" id="victory-record-name" type="text" maxlength="16" autocomplete="nickname" placeholder="이름 입력 후 Enter" required>
+                <input class="record-name-input" id="victory-record-name" type="text" maxlength="16" autocomplete="off" placeholder="이름 입력 후 Enter" required readonly>
                 <button class="btn btn-start" type="submit">기록 저장</button>
             </div>
             <p class="result-entry-note" id="victory-record-note">Enter를 누르면 기록을 저장하고 로비로 돌아갑니다.</p>
@@ -1732,10 +1762,10 @@
                     </div>
                     <div id="pause-score-meta" style="margin-top:5px;color:#a9978b;font-size:10px;">생존 시간 00:00.000 · LV.1 · STAGE 1</div>
                 </div>
-                <form class="result-entry-form" id="pause-record-form">
+                <form autocomplete="off" class="result-entry-form" id="pause-record-form">
                     <label for="pause-record-name">현재 기록을 저장하고 로비로 나가기</label>
                     <div class="result-entry-controls">
-                        <input class="record-name-input" id="pause-record-name" type="text" maxlength="16" autocomplete="nickname" placeholder="이름 입력 후 Enter" required>
+                        <input class="record-name-input" id="pause-record-name" type="text" maxlength="16" autocomplete="off" placeholder="이름 입력 후 Enter" required readonly>
                         <button class="btn btn-start" type="submit">기록 저장 후 나가기</button>
                     </div>
                     <p class="result-entry-note" id="pause-record-note">게임 오버 화면과 동일하게 이름을 입력하면 현재 생존 시간이 랭킹에 저장됩니다.</p>
@@ -1743,7 +1773,7 @@
                 <button class="btn" id="btn-pause-timer-settings" style="width: 100%;">제한 시간 변경 · 관리자</button>
                 <p id="pause-timer-status" style="width:100%;text-align:center;color:#d8a47d;font-size:10px;">남은 시간 00:00</p>
                 <button class="btn btn-start" id="btn-resume" style="width: 100%;">이어서 하기 (ESC)</button>
-                <button class="btn" id="btn-pause-exit" style="width: 100%;">기록 없이 로비로 나가기</button>
+                <button class="btn" id="btn-pause-exit" style="width: 100%;">시간 보존 후 종료하기</button>
             </div>
         </div>
     </div>
@@ -1752,24 +1782,24 @@
         <div class="modal-content">
             <div class="modal-header">제한 시간 관리자 설정</div>
             <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
-                <form id="timer-password-form" style="display:flex;flex-direction:column;gap:9px;">
+                <form autocomplete="off" id="timer-password-form" style="display:flex;flex-direction:column;gap:9px;">
                     <label for="timer-admin-password" style="color:#e4c5a6;font-weight:800;">관리자 코드를 키보드로 입력하세요.</label>
-                    <input id="timer-admin-password" class="timer-admin-input timer-code-field" type="text" inputmode="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" placeholder="관리자 코드 입력" aria-label="관리자 코드" aria-autocomplete="none">
+                    <input id="timer-admin-password" class="timer-admin-input timer-code-field" type="text" inputmode="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" placeholder="관리자 코드 입력" aria-label="관리자 코드" aria-autocomplete="none" readonly>
                     <button class="btn btn-start" id="btn-submit-timer-password" type="submit">확인</button>
                 </form>
                 <p id="timer-admin-feedback" role="status" aria-live="assertive">비밀번호 확인 후 제한 시간을 변경할 수 있습니다.</p>
                 <div id="timer-admin-editor" style="display:none;flex-direction:column;gap:12px;">
                     <div style="color:#e4c5a6;font-weight:800;">제한 시간 지정</div>
                     <div class="timer-editor-row">
-                        <div class="timer-editor-field"><label for="timer-minutes">분</label><input id="timer-minutes" class="timer-value-input" type="number" min="0" max="1440" step="1" value="10"></div>
-                        <div class="timer-editor-field"><label for="timer-seconds">초</label><input id="timer-seconds" class="timer-value-input" type="number" min="0" max="59" step="1" value="0"></div>
+                        <div class="timer-editor-field"><label for="timer-minutes">분</label><input id="timer-minutes" class="timer-value-input" type="number" min="0" max="1440" step="1" value="10" autocomplete="off" readonly></div>
+                        <div class="timer-editor-field"><label for="timer-seconds">초</label><input id="timer-seconds" class="timer-value-input" type="number" min="0" max="59" step="1" value="0" autocomplete="off" readonly></div>
                     </div>
                     <p id="timer-editor-context" style="color:#bca697;font-size:10px;">로비에서 설정하면 다음 게임부터 적용됩니다.</p>
                     <button class="btn btn-start" id="btn-apply-timer" type="button">시간 적용</button>
                     <div style="height:1px;background:rgba(215,165,110,.22);margin:3px 0;"></div>
                     <div style="color:#e4c5a6;font-weight:800;">관리자 비밀번호 변경</div>
-                    <input id="timer-new-password" class="timer-admin-input timer-code-field" type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" placeholder="새 관리자 코드 (1~64자)" aria-label="새 관리자 코드">
-                    <input id="timer-new-password-confirm" class="timer-admin-input timer-code-field" type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" placeholder="새 관리자 코드 다시 입력" aria-label="새 관리자 코드 확인">
+                    <input id="timer-new-password" class="timer-admin-input timer-code-field" type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" placeholder="새 관리자 코드 (1~64자)" aria-label="새 관리자 코드" readonly>
+                    <input id="timer-new-password-confirm" class="timer-admin-input timer-code-field" type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" placeholder="새 관리자 코드 다시 입력" aria-label="새 관리자 코드 확인" readonly>
                     <button class="btn" id="btn-change-timer-password" type="button">비밀번호 변경</button>
                     <p style="color:#a99587;font-size:10px;line-height:1.45;">변경한 비밀번호는 이 브라우저에 저장됩니다. 초기 관리자 코드는 1225이며, 비밀번호를 변경한 뒤에도 1225로 복구 인증할 수 있습니다.</p>
                 </div>
@@ -1876,10 +1906,51 @@ let lastTime = 0;
 let spawnTimer = 0;
 let runElapsedMs = 0;
 let finalRunElapsedMs = 0;
+let runCheckpointAccumulator = 0;
+let currentRunRequestId = '';
+let activeResultRequestId = '';
 let runTimerUiAccumulator = 0;
-const COUNTDOWN_STORAGE_KEY = 'pixelArenaCountdownDurationMs_v2';
-// 설정창의 기본값과 일치하도록 기본 제한 시간은 10분이다.
-const DEFAULT_COUNTDOWN_MS = 10 * 60 * 1000;
+const COUNTDOWN_STORAGE_KEY = 'pixelArenaCountdownDurationMs_v4';
+// 최초 실행 기본값은 00:00이며, 관리자가 시간을 설정하기 전에는 게임 시작을 허용하지 않는다.
+const DEFAULT_COUNTDOWN_MS = 0;
+
+// 브라우저에 저장된 이전 이름/정보가 입력 제안으로 다시 뜨지 않도록 모든 입력창을 차단합니다.
+// readonly는 포커스되는 순간 해제하므로 마우스/키보드/모바일 입력은 정상 작동합니다.
+function suppressBrowserInputHistory() {
+    document.querySelectorAll('form').forEach(form => {
+        form.setAttribute('autocomplete', 'off');
+        form.setAttribute('data-lpignore', 'true');
+        form.setAttribute('data-1p-ignore', 'true');
+        form.setAttribute('data-bwignore', 'true');
+    });
+    document.querySelectorAll('input, textarea, select').forEach((field, index) => {
+        field.setAttribute('autocomplete', 'off');
+        field.setAttribute('autocorrect', 'off');
+        field.setAttribute('autocapitalize', 'off');
+        field.setAttribute('spellcheck', 'false');
+        field.setAttribute('aria-autocomplete', 'none');
+        field.setAttribute('data-lpignore', 'true');
+        field.setAttribute('data-1p-ignore', 'true');
+        field.setAttribute('data-bwignore', 'true');
+        field.setAttribute('data-pa-no-autofill', 'true');
+        if (!field.hasAttribute('name')) {
+            field.setAttribute('name', `pa-private-field-${index}-${Math.random().toString(36).slice(2, 8)}`);
+        }
+        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+            field.setAttribute('readonly', 'readonly');
+            if (field instanceof HTMLInputElement && field.type === 'text') field.value = '';
+            if (field instanceof HTMLTextAreaElement) field.value = '';
+        }
+    });
+}
+suppressBrowserInputHistory();
+document.addEventListener('focusin', event => {
+    const field = event.target;
+    if (field && field.matches && field.matches('[data-pa-no-autofill]')) {
+        field.removeAttribute('readonly');
+    }
+}, true);
+
 function loadConfiguredCountdownMs() {
     try {
         const raw = localStorage.getItem(COUNTDOWN_STORAGE_KEY);
@@ -1910,6 +1981,9 @@ function getTimerAdminPassword() {
 }
 const RECORD_STORAGE_KEY = 'pixelArenaRecords_v1'; // 구버전 로컬 기록 호환용(전체 랭킹에는 사용하지 않음)
 const LAST_RECORD_STORAGE_KEY = 'pixelArenaLastSheetConfirmedRecord_v1';
+const PENDING_RUN_RECORDS_KEY = 'pixelArenaPendingRunRecords_v1';
+const ACTIVE_RUN_CHECKPOINT_KEY = 'pixelArenaActiveRunCheckpoint_v1';
+const MAX_PENDING_RUN_RECORDS = 100;
 // Apps Script 웹 앱 배포 후 생성되는 /exec 주소를 여기에 붙여 넣으면 시트와 연결된다.
 const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyCZjCwEWfV0Xy7FFWmC400_65IX5UJGMgNQbVa_j9VtB75TiEJbcWNl0SwL8u4e81yRQ/exec';
 function isGoogleSheetsConfigured() {
@@ -1917,9 +1991,9 @@ function isGoogleSheetsConfigured() {
     return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(value) && !value.includes('PASTE_NEW_');
 }
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.23';
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.29';
 const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 3000; // GitHub version.json을 3초마다 확인
-const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 0;
+const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 1200; // 동시 접속자의 버전 확인 요청이 한 시점에 몰리지 않도록 분산
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
 let pendingGameUpdate = null;
 let updateCheckRunning = false;
@@ -1973,6 +2047,9 @@ function triggerScreenShake(intensity, duration) {
 window.addEventListener('keydown', (e) => {
     if (e.target && e.target.classList && (e.target.classList.contains('timer-admin-input') || e.target.classList.contains('timer-value-input'))) return;
     if (currentlyBindingAction) { handleRebind(e); return; }
+    // 시작 화면에서 Enter를 누른 채 유지해도 자동 반복 입력이 공격/활 차징으로 이어지지 않게 한다.
+    // 이동은 keysPressed의 상태값으로 처리하므로 반복 keydown을 무시해도 이동에는 영향이 없다.
+    if (e.repeat) { e.preventDefault(); return; }
     // 결과 화면에서 이름을 입력하며 누른 Enter는 재시작이 아니라 폼 제출에 사용한다.
     if (e.code === 'Enter' && e.target && e.target.classList && e.target.classList.contains('record-name-input')) return;
 
@@ -2053,6 +2130,13 @@ function drawPixelGrid(ctx, x, y, pSize, map, colorTable, flipX = false, overrid
             ctx.fillRect(Math.round(px + drawC * pSize), Math.round(py + r * pSize), Math.ceil(pSize + 0.75), Math.ceil(pSize + 0.75));
         }
     }
+}
+
+// 몬스터 스프라이트의 실제 픽셀 폭을 충돌 박스 중앙에 맞춰 발/몸통이 한쪽으로 치우치지 않게 한다.
+function drawCenteredMobPixelGrid(ctx, entityX, entityY, entityWidth, pSize, map, colors, flipX = false, overrideColor = null) {
+    const spriteWidth = map[0].length * pSize;
+    const centeredX = entityX + (entityWidth - spriteWidth) / 2;
+    drawPixelGrid(ctx, centeredX, entityY, pSize, map, colors, flipX, overrideColor);
 }
 
 const PLAYER_PIXEL_MAP = [
@@ -2273,10 +2357,9 @@ function getXpRequirementForLevel(level) {
     return Math.round(30 + (progress * 20) + (3 * Math.pow(progress, 1.65)));
 }
 
-// 활은 기존처럼 누르고 당긴 뒤 놓아 발사한다. 짧은 탭과 빠른 연속 발사를 막는다.
-// 최소 1초 이상 당겨야 발사할 수 있고, 발사 후 다음 화살까지 최소 2초가 필요하다.
-const MIN_BOW_CHARGE_SECONDS = 1.0;
-const MIN_BOW_SHOT_INTERVAL_MS = 2000; // 화살 발사 간 최소 간격: 2초
+// 활은 누르고 당긴 뒤 놓아 발사한다. 짧은 탭/키 자동 반복만 막고 실제 차징은 빠르게 끝나도록 조정.
+const MIN_BOW_CHARGE_SECONDS = 0.20; // 키 자동 반복을 막으면서 짧은 의도적 차징은 허용
+const MIN_BOW_SHOT_INTERVAL_MS = 1200; // 발사 연타 방지용 최소 간격
 
 const player = {
     x: 480, y: GROUND_Y - 42,
@@ -2297,8 +2380,8 @@ const player = {
     getMeleeDamage() { return 28 + (this.upgrades.meleeDmg * 8); },
     // 완전 차징 활은 칼보다 사거리·관통 이점을 살려 큰 한 방을 준다.
     getRangedDamage() { return 96 + (this.upgrades.rangedDmg * 30); },
-    getChargeTime() { return Math.max(0.58, 1.15 - (this.upgrades.chargeSpeed * 0.19)); },
-    getMinimumBowChargeTime() { return Math.max(MIN_BOW_CHARGE_SECONDS, this.getChargeTime() * 0.88); },
+    getChargeTime() { return Math.max(0.46, 0.82 - (this.upgrades.chargeSpeed * 0.13)); },
+    getMinimumBowChargeTime() { return Math.max(MIN_BOW_CHARGE_SECONDS, this.getChargeTime() / 3); },
     getAttackCooldown() { return Math.max(0.30, 0.48 - (this.upgrades.attackSpeed * 0.055)); },
     getSpeed() { return this.baseSpeed * (1 + this.upgrades.moveSpeed * 0.10); },
 
@@ -2419,7 +2502,7 @@ const player = {
         const now = Date.now();
         const chargeDuration = Math.max(0, (now - this.attackKeyPressedTime) / 1000);
         const requiredTime = this.getChargeTime();
-        // 최소 1초 이상 당기지 않은 짧은 연타 입력은 발사로 인정하지 않는다.
+        // 0.30초 미만의 짧은 탭/오입력은 발사로 인정하지 않는다.
         const minChargeSeconds = this.getMinimumBowChargeTime();
         if (chargeDuration < minChargeSeconds) return false;
         // 다음 발사 가능 시각을 별도 잠금값으로 관리해 입력 반복/키 이벤트 중복에도 연사를 방지한다.
@@ -2987,7 +3070,7 @@ class Monster {
         this.walkAnimTimer = Math.random() * 10;
         this.pSize = 2.25;
         this.patternTimer = 0;
-        this.isFlying = ['mage','wraith','harpy','shaman','volt'].includes(type);
+        this.isFlying = false; // 모든 일반 몬스터는 지면에서 이동하도록 통일
         this.hoverOffset = Math.random() * Math.PI * 2;
         this.baseY = this.y;
         this.attackAnim = 0;
@@ -3037,7 +3120,7 @@ class Monster {
                 this.phase = Math.random() * Math.PI * 2;
                 this.isBlocking = false;
                 this.baseY = this.y;
-                if (this.isFlying) this.y = GROUND_Y - this.height - 58;
+                // 모든 일반 몬스터는 지면 높이에서 시작한다.
                 if (this.isElite) { this.maxHp = Math.round(this.maxHp * 1.65); this.damage = Math.round(this.damage * 1.25); this.xpValue = Math.round(this.xpValue * 1.8); }
 
             }
@@ -3122,15 +3205,10 @@ class Monster {
         if (this.attackAnim > 0) this.attackAnim = Math.max(0, this.attackAnim - dt);
 
         this.x += this.vx; this.vx *= 0.8;
-        if (this.isFlying) {
-            this.hoverOffset += dt * 2.6;
-            this.y = GROUND_Y - this.height - 48 + Math.sin(this.hoverOffset) * 13;
-            this.vy = 0;
-        } else {
-            this.y += this.vy;
-            if (this.y + this.height >= GROUND_Y) { this.y = GROUND_Y - this.height; this.vy = 0; }
-            else this.vy += 0.5;
-        }
+        // 몬스터는 종류와 관계없이 지면 중력/착지 처리를 공유한다.
+        this.y += this.vy;
+        if (this.y + this.height >= GROUND_Y) { this.y = GROUND_Y - this.height; this.vy = 0; }
+        else this.vy += 0.5;
 
         if (this.hitStunTimer > 0) {
             this.hitStunTimer -= dt;
@@ -3428,10 +3506,10 @@ class Monster {
             ctx.fillRect(this.x + this.width / 2 - 2, this.y - 5, 4, this.height + 7);
         }
         const isFacingRight = player.x > this.x;
-        const moving = Math.abs(this.vx) > .35 || (!this.isFlying && !['mage','wraith','shaman','harpy','volt'].includes(this.type) && Math.abs(player.x-this.x)>50);
-        const bob = this.isFlying ? Math.sin(this.hoverOffset) * 2 : (moving ? Math.abs(Math.sin(this.walkAnimTimer)) * 2.6 : Math.sin(this.walkAnimTimer)*.35);
+        const moving = Math.abs(this.vx) > .35 || Math.abs(player.x-this.x)>50;
+        const bob = moving ? Math.abs(Math.sin(this.walkAnimTimer)) * 2.2 : Math.sin(this.walkAnimTimer)*.25;
         let renderY = this.y - bob;
-        if (!this.isFlying) { ctx.fillStyle='rgba(0,0,0,.24)'; ctx.beginPath(); ctx.ellipse(this.x+this.width/2,GROUND_Y+2,this.width*.42,3,0,0,Math.PI*2); ctx.fill(); }
+        ctx.fillStyle='rgba(0,0,0,.24)'; ctx.beginPath(); ctx.ellipse(this.x+this.width/2,GROUND_Y+2,this.width*.42,3,0,0,Math.PI*2); ctx.fill();
 
         if (this.isDying) {
             ctx.globalAlpha = Math.max(0, this.deathTimer / 0.4);
@@ -3451,18 +3529,18 @@ class Monster {
 
         if (this.type === 'imp') {
             const colors = { 1: '#d32f2f', 2: '#ff5252', 3: '#ffd700', 4: '#000000', 5: '#ff8a80', 6: '#78909c', 7: '#cfd8dc' };
-            drawPixelGrid(ctx, this.x, renderY, this.pSize, IMP_PIXEL_MAP, colors, !isFacingRight, overrideColor);
+            drawCenteredMobPixelGrid(ctx, this.x, renderY, this.width, this.pSize, IMP_PIXEL_MAP, colors, !isFacingRight, overrideColor);
         } else if (this.type === 'mage') {
             const colors = { 1: '#4a148c', 2: '#8e24aa', 3: '#ffffff', 4: '#e040fb', 5: '#ffd700', 6: '#6d4c41', 7: '#00e676', 8: '#69f0ae' };
-            drawPixelGrid(ctx, this.x, renderY, this.pSize, MAGE_PIXEL_MAP, colors, !isFacingRight, overrideColor);
+            drawCenteredMobPixelGrid(ctx, this.x, renderY, this.width, this.pSize, MAGE_PIXEL_MAP, colors, !isFacingRight, overrideColor);
         } else if (this.type === 'orc') {
             const colors = { 1: '#37474f', 2: '#e53935', 3: '#ffffff', 4: '#212121', 5: '#2e7d32', 6: '#424242', 7: '#78909c', 8: '#b0bec5', 9: '#ffd700' };
-            drawPixelGrid(ctx, this.x - 2, renderY, this.pSize, ORC_PIXEL_MAP, colors, !isFacingRight, overrideColor);
+            drawCenteredMobPixelGrid(ctx, this.x, renderY, this.width, this.pSize, ORC_PIXEL_MAP, colors, !isFacingRight, overrideColor);
             if (this.isBlocking) { ctx.fillStyle = 'rgba(144,164,174,.45)'; ctx.fillRect(this.x-4,this.y-2,this.width+8,this.height+4); }
         } else {
             const map = EXTRA_MOB_PIXEL_MAPS[this.type];
             if (map) {
-                drawPixelGrid(ctx, this.x, renderY, this.pSize, map, EXTRA_MOB_COLORS[this.type], !isFacingRight, overrideColor);
+                drawCenteredMobPixelGrid(ctx, this.x, renderY, this.width, this.pSize, map, EXTRA_MOB_COLORS[this.type], !isFacingRight, overrideColor);
                 if (this.isElite) { ctx.strokeStyle='rgba(255,215,0,.9)'; ctx.lineWidth=2; ctx.strokeRect(this.x-4,renderY-4,this.width+8,this.height+8); }
                 if (this.type === 'lancer') {
                     ctx.fillStyle='#cfd8dc'; ctx.fillRect(isFacingRight?this.x+20:this.x-22,this.y+18,isFacingRight?24:24,3);
@@ -3476,39 +3554,7 @@ class Monster {
                 }
             }
         }
-        if (!this.isFlying && !this.isDying) {
-            // 몸통과 발이 같은 bob 위치를 사용하도록 맞추고, 좌우 한 쌍의 짧은 관절 다리만 그린다.
-            // 기존의 넓은 4중 발판처럼 보이던 오버레이를 줄여 스프라이트의 원래 픽셀 발과 겹침을 완화한다.
-            const stride = moving ? Math.sin(this.walkAnimTimer * 1.45) * 1.7 : 0;
-            const legY = renderY + this.height - 9;
-            const legPairs = [
-                { x: this.x + this.width * 0.31 + stride, foot: this.x + this.width * 0.27 + stride },
-                { x: this.x + this.width * 0.65 - stride, foot: this.x + this.width * 0.61 - stride }
-            ];
-            const legPalette = {
-                orc: ['#536b42', '#27382c', '#17231d'],
-                lancer: ['#667783', '#35434e', '#202a32'],
-                sentinel: ['#90a4ae', '#455a64', '#263238'],
-                bomber: ['#8d6e63', '#4e342e', '#241b19'],
-                golem: ['#8d7569', '#59463f', '#302521'],
-                frost: ['#b3e5fc', '#39718b', '#18394b'],
-                leech: ['#a53b49', '#5b202a', '#2e1118'],
-                assassin: ['#596b75', '#263238', '#131b20'],
-                volt: ['#e3bd45', '#755d21', '#30270f'],
-                default: ['#75828a', '#39454d', '#1b2228']
-            }[this.type] || ['#75828a', '#39454d', '#1b2228'];
-            legPairs.forEach((leg, index) => {
-                const lift = moving ? Math.max(0, (index === 0 ? stride : -stride) * 0.55) : 0;
-                ctx.fillStyle = legPalette[0];
-                ctx.fillRect(Math.round(leg.x), Math.round(legY + lift), 4, 4);
-                ctx.fillStyle = legPalette[1];
-                ctx.fillRect(Math.round(leg.x + (index === 0 ? 0 : 1)), Math.round(legY + 3 + lift), 4, 4);
-                ctx.fillStyle = legPalette[2];
-                ctx.fillRect(Math.round(leg.foot), Math.round(legY + 6 + lift), 7, 3);
-                ctx.fillStyle = 'rgba(235,240,245,.22)';
-                ctx.fillRect(Math.round(leg.x + 1), Math.round(legY + 1 + lift), 1, 2);
-            });
-        }
+        // 발과 다리는 각 몬스터의 픽셀 스프라이트에 포함되어 있으므로 별도 오버레이를 그리지 않는다.
         ctx.restore();
 
         if (!this.isDying) {
@@ -3545,6 +3591,10 @@ class Boss {
         this.hurtCooldown = 0;
         this.cornerTimer = 0;
         this.actionTimer = 0;
+        this.approachTimer = 0;
+        this.approachSpeed = 5.8;
+        this.approachStopDistance = 76;
+        this.approachDamagePending = false;
         this.hoverPhase = 0;
         this.ultCooldown = 9.0;
         this.spawnDuration = 1.05;
@@ -3677,6 +3727,9 @@ class Boss {
                 if (rand < 0.45) {
                     this.vy = -12;
                     this.vx = dir * 6;
+                    this.approachTimer = 0.72;
+                    this.approachSpeed = 6.2;
+                    this.approachStopDistance = 74;
                     floatingTexts.push(new FloatingText("점프 강습!", this.x, this.y - 15, '#ff5252'));
                 } else if (rand < 0.8) {
                     for (let i = 0; i < 3; i++) {
@@ -3753,16 +3806,48 @@ class Boss {
             if (this.ultCooldown <= 0) {
                 this.executeBoss4Ultimate(); this.ultCooldown = this.ultInterval;
             } else if (this.actionTimer >= this.actionInterval) {
-                const laneX = Math.max(35, Math.min(canvas.width-35, player.x+player.width/2));
-                const column={x:laneX-22,y:28,width:44,height:GROUND_Y-28};
-                telegraphs.push(new Telegraph(column.x,column.y,column.width,column.height,.62,()=>{
-                    if(currentBoss===this && checkRectOverlap(column,player)) player.takeDamage(32);
-                    createHitParticles(laneX,GROUND_Y-20,'#80deea',16);
-                }));
+                if (Math.random() < 0.42) {
+                    // 근접 돌진을 선택한 동안에는 플레이어의 현재 위치를 계속 추적한다.
+                    this.approachTimer = 0.88;
+                    this.approachSpeed = 5.9;
+                    this.approachStopDistance = 82;
+                    this.approachDamagePending = true;
+                    this.attackAnim = 0.42;
+                    floatingTexts.push(new FloatingText('심연의 돌진!', this.x + this.width/2, this.y - 16, '#80deea'));
+                } else {
+                    const laneX = Math.max(35, Math.min(canvas.width-35, player.x+player.width/2));
+                    const column={x:laneX-22,y:28,width:44,height:GROUND_Y-28};
+                    telegraphs.push(new Telegraph(column.x,column.y,column.width,column.height,.62,()=>{
+                        if(currentBoss===this && checkRectOverlap(column,player)) player.takeDamage(32);
+                        createHitParticles(laneX,GROUND_Y-20,'#80deea',16);
+                    }));
+                }
                 this.actionTimer=0;
             } else { this.maintainRangedSpacing(300, 2.15, dt); }
         }
 
+        if (this.approachTimer > 0) {
+            this.approachTimer = Math.max(0, this.approachTimer - dt);
+            const playerCenter = player.x + player.width / 2;
+            const bossCenter = this.x + this.width / 2;
+            const dx = playerCenter - bossCenter;
+            const distance = Math.abs(dx);
+            if (distance > this.approachStopDistance) {
+                const step = Math.min(distance - this.approachStopDistance, this.approachSpeed * dt * 60);
+                this.x += Math.sign(dx || 1) * step;
+                this.vx = 0;
+            } else {
+                this.approachTimer = 0;
+            }
+            if (this.approachTimer <= 0 && this.approachDamagePending) {
+                const finalDistance = Math.abs((player.x + player.width/2) - (this.x + this.width/2));
+                if (finalDistance <= 118 && Math.abs((player.y + player.height) - (this.y + this.height)) < 42) {
+                    applyStunControlHit(this.damage, this.x + this.width/2, 0.32, 16);
+                    createHitParticles(this.x + this.width/2, GROUND_Y - 10, '#80deea', 12);
+                }
+                this.approachDamagePending = false;
+            }
+        }
         this.x = Math.max(20, Math.min(canvas.width - this.width - 20, this.x));
     }
 
@@ -3848,7 +3933,9 @@ class Boss {
         bossAura.addColorStop(0, 'rgba(0, 0, 0, 0.42)');
         bossAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = bossAura;
-        ctx.fillRect(this.x - 40, this.y - 30, this.width + 80, this.height + 60);
+        ctx.beginPath();
+        ctx.ellipse(this.x + this.width / 2, this.y + this.height / 2, this.width * 1.55, this.height * 1.15, 0, 0, Math.PI * 2);
+        ctx.fill();
         if (this.spawnTimer > 0) {
             const progress = 1 - this.spawnTimer / this.spawnDuration;
             const pulse = 0.35 + Math.sin(progress * Math.PI * 6) * 0.12;
@@ -4087,6 +4174,7 @@ function onBossDefeated() {
 
     if (currentStage >= 4) {
         finalRunElapsedMs = Math.floor(runElapsedMs);
+        activeResultRequestId = finalizeActiveRunRecord('victory').requestId;
         gameState = 'VICTORY';
         document.getElementById('victory-run-time').innerText = `완주 시간: ${formatRunTime(finalRunElapsedMs)}`;
         document.getElementById('victory-screen').style.display = 'flex';
@@ -4179,7 +4267,8 @@ function drawWorldActors() {
 
 function updateGameWorld(dt) {
     if (gameState !== 'PLAYING') return;
-    // 제한 시간이 00:00이거나 잘못된 값이면 게임 진행을 허용하지 않는다.
+    // 00:00은 무제한이 아니라 시작 금지 상태다. 정상 진입은 startGame()에서 막지만,
+    // 설정이 실행 도중 00:00으로 바뀌는 경우에도 전투를 즉시 정지한다.
     if (!Number.isFinite(configuredCountdownMs) || configuredCountdownMs <= 0) {
         countdownRemainingMs = 0;
         countdownExpired = true;
@@ -4197,6 +4286,11 @@ function updateGameWorld(dt) {
     updateCountdownHud();
     runElapsedMs += dt * 1000;
     runTimerUiAccumulator += dt;
+    runCheckpointAccumulator += dt;
+    if (runCheckpointAccumulator >= 0.75) {
+        runCheckpointAccumulator = 0;
+        checkpointActiveRun();
+    }
     if (runTimerUiAccumulator >= 0.05) {
         const timerValue = document.getElementById('run-timer-value');
         if (timerValue) timerValue.textContent = formatRunTime(runElapsedMs);
@@ -4414,8 +4508,11 @@ document.getElementById('btn-apply-timer').addEventListener('click', () => {
     }
     const minutesInput = document.getElementById('timer-minutes');
     const secondsInput = document.getElementById('timer-seconds');
-    const minutes = minutesInput.value.trim() === '' ? NaN : Number(minutesInput.value);
-    const seconds = secondsInput.value.trim() === '' ? NaN : Number(secondsInput.value);
+    // 관리자 입력칸을 비우면 빈 값은 자동으로 0으로 취급합니다.
+    const minutesRaw = String(minutesInput.value ?? '').trim();
+    const secondsRaw = String(secondsInput.value ?? '').trim();
+    const minutes = minutesRaw === '' ? 0 : Number(minutesRaw);
+    const seconds = secondsRaw === '' ? 0 : Number(secondsRaw);
     if (!Number.isInteger(minutes) || !Number.isInteger(seconds) || minutes < 0 || minutes > 1440 || seconds < 0 || seconds > 59 || (minutes === 1440 && seconds > 0)) {
         document.getElementById('timer-admin-feedback').textContent = '시간은 0~24시간, 초는 0~59초로 입력해 주세요.';
         return;
@@ -4429,25 +4526,22 @@ document.getElementById('btn-apply-timer').addEventListener('click', () => {
         countdownExpired = newDurationMs <= 0;
         const resumeButton = document.getElementById('btn-resume');
         if (resumeButton) {
-            resumeButton.disabled = countdownExpired;
-            resumeButton.textContent = countdownExpired
-                ? '제한 시간 00:00 · 시간 설정 후 재개'
-                : '이어서 하기 (ESC)';
+            resumeButton.disabled = newDurationMs <= 0;
+            resumeButton.textContent = newDurationMs <= 0
+                ? '00:00 · 시간 설정 후 재개' : '이어서 하기 (ESC)';
         }
         const header = modalPause.querySelector('.modal-header');
-        if (header) header.innerHTML = countdownExpired
-            ? '제한 시간 00:00 · 재개 불가'
-            : '<svg class="ui-icon"><use href="#i-pause"/></svg> 게임 일시 정지';
+        if (header) header.innerHTML = '<svg class="ui-icon"><use href="#i-pause"/></svg> 게임 일시 정지';
     } else {
         // 로비 설정값을 즉시 저장하고 다음 전투 시작 시 반드시 이 값을 불러온다.
         countdownRemainingMs = newDurationMs;
-        countdownExpired = false;
+        countdownExpired = newDurationMs <= 0;
     }
     updateCountdownHud();
     document.getElementById('timer-admin-feedback').textContent = newDurationMs === 0
-        ? '제한 시간 00:00으로 적용되었습니다. 1초 이상 설정해야 게임을 시작하거나 재개할 수 있습니다.'
+        ? '00:00으로 적용되었습니다. 제한 시간을 설정해야 게임을 시작하거나 재개할 수 있습니다.'
         : `제한 시간이 ${formatCountdownTime(newDurationMs)}로 적용되었습니다.`;
-    window.setTimeout(closeTimerAdmin, newDurationMs === 0 ? 1800 : 650);
+    window.setTimeout(closeTimerAdmin, 650);
 });
 
 document.getElementById('btn-close-timer-settings').addEventListener('click', closeTimerAdmin);
@@ -4488,37 +4582,35 @@ function formatCountdownTime(milliseconds) {
 function updateCountdownHud() {
     const value = document.getElementById('countdown-timer-value');
     const hud = document.getElementById('countdown-timer-hud');
-    const canStart = Number.isFinite(configuredCountdownMs) && configuredCountdownMs > 0;
-    const text = canStart ? formatCountdownTime(countdownRemainingMs) : '00:00';
+    const hasValidLimit = Number.isFinite(configuredCountdownMs) && configuredCountdownMs > 0;
+    const text = hasValidLimit ? formatCountdownTime(countdownRemainingMs) : '00:00';
     if (value) value.textContent = text;
-    if (hud) hud.classList.toggle('timer-warning', !canStart || countdownRemainingMs <= 30000);
+    if (hud) hud.classList.toggle('timer-warning', !hasValidLimit || countdownRemainingMs <= 30000);
     const lobbySummary = document.getElementById('lobby-timer-summary');
     const timerWarning = document.getElementById('lobby-timer-warning');
     const startButton = document.getElementById('btn-start-game');
-    if (lobbySummary) lobbySummary.textContent = canStart
+    if (lobbySummary) lobbySummary.textContent = hasValidLimit
         ? `현재 제한 시간: ${formatCountdownTime(configuredCountdownMs)}`
-        : '현재 제한 시간: 00:00 (게임 시작 불가)';
+        : '현재 제한 시간: 00:00 · 시간 설정 전에는 게임을 시작할 수 없습니다.';
     if (timerWarning) {
-        timerWarning.hidden = canStart;
-        timerWarning.textContent = Number.isFinite(configuredCountdownMs) && configuredCountdownMs <= 0
-            ? '제한 시간이 00:00입니다. 1초 이상 설정해야 게임을 시작할 수 있습니다.'
-            : '제한 시간 설정값을 확인해 주세요.';
+        timerWarning.hidden = hasValidLimit;
+        timerWarning.textContent = hasValidLimit
+            ? '' : '제한 시간이 00:00입니다. 관리자 메뉴에서 제한 시간을 설정해야 게임을 시작할 수 있습니다.';
     }
     if (startButton) {
-        // 제한 시간이 00:00이어도 버튼 자체를 비활성화하지 않습니다.
-        // 클릭하면 제한 시간 설정창을 열어 사용자가 바로 복구할 수 있습니다.
-        startButton.disabled = false;
-        startButton.setAttribute('aria-disabled', String(!canStart));
-        startButton.title = canStart ? '전투 시작' : '제한 시간이 00:00입니다. 클릭하여 시간을 설정하세요.';
+        startButton.disabled = !hasValidLimit;
+        startButton.setAttribute('aria-disabled', hasValidLimit ? 'false' : 'true');
+        startButton.title = hasValidLimit ? '전투 시작' : '제한 시간을 먼저 설정해 주세요.';
     }
     const pauseStatus = document.getElementById('pause-timer-status');
-    if (pauseStatus) pauseStatus.textContent = canStart
+    if (pauseStatus) pauseStatus.textContent = hasValidLimit
         ? `남은 시간 ${text}${countdownExpired ? ' · 시간 종료' : ''}`
-        : '제한 시간 00:00 · 시작/재개 불가';
+        : '제한 시간 00:00 · 게임 시작 및 재개 불가';
 }
 
 function parseRunTimeMs(value) {
     const text = String(value ?? '').trim();
+    if (!text) return Number.MAX_SAFE_INTEGER;
     const hoursMatch = text.match(/^(\d+):(\d{1,2}):(\d{1,2})(?:\.(\d{1,3}))?$/);
     if (hoursMatch) {
         const milliseconds = Number(String(hoursMatch[4] || '0').padEnd(3, '0'));
@@ -4563,59 +4655,63 @@ let leaderboardRecords = [];
 let lastSubmittedRecord = readLastLocalRecord();
 let leaderboardTotalRecords = 0;
 
+let leaderboardRenderToken = 0;
+
+function createLobbyRecordRow(record, index) {
+    const row = document.createElement('li');
+    const rank = document.createElement('span');
+    rank.className = 'record-rank';
+    rank.textContent = `${index + 1}`;
+    const person = document.createElement('span');
+    person.className = 'record-person';
+    const name = document.createElement('span');
+    name.className = 'record-name';
+    name.textContent = record.name;
+    const time = document.createElement('span');
+    time.className = 'record-time';
+    time.textContent = record.time;
+    person.append(name);
+    row.append(rank, person, time);
+    return row;
+}
+
 function renderLobbyRecords() {
     const list = document.getElementById('lobby-record-list');
     const viewport = document.getElementById('lobby-record-viewport');
     const source = document.getElementById('lobby-record-source');
     if (!list) return;
-    // 랭킹 갱신 시 스크롤 영역 자체는 유지하고 기존 위치를 복원한다.
+    const renderToken = ++leaderboardRenderToken;
     const preservedScrollTop = viewport ? viewport.scrollTop : 0;
 
-    list.replaceChildren();
-
-    // 생존 시간이 길수록 높은 순위이며, 동률이면 더 최근 기록을 먼저 표시한다.
     const sorted = [...leaderboardRecords].sort((a, b) => {
         const aMs = Number.isFinite(Number(a.timeMs)) ? Number(a.timeMs) : parseRunTimeMs(a.time);
         const bMs = Number.isFinite(Number(b.timeMs)) ? Number(b.timeMs) : parseRunTimeMs(b.time);
         return (bMs - aMs) || String(b.date || '').localeCompare(String(a.date || ''));
     }).slice(0, 10);
 
+    // 서버가 한 번에 반환한 TOP 10 전체를 즉시 표시합니다.
+    // 저장 요청만 무작위 지연하며, 조회 결과의 행을 순차 지연하거나 개별 요청하지 않습니다.
+    list.replaceChildren();
+    const restoreScroll = () => {
+        if (!viewport || renderToken !== leaderboardRenderToken) return;
+        const maxScroll = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+        viewport.scrollTop = Math.min(preservedScrollTop, maxScroll);
+    };
     if (!sorted.length) {
         const empty = document.createElement('li');
         empty.className = 'empty-record';
         empty.textContent = '아직 등록된 기록이 없습니다.';
         list.appendChild(empty);
     } else {
-        sorted.forEach((record, index) => {
-            const row = document.createElement('li');
-            const rank = document.createElement('span');
-            rank.className = 'record-rank';
-            rank.textContent = `${index + 1}`;
-            const person = document.createElement('span');
-            person.className = 'record-person';
-            const name = document.createElement('span');
-            name.className = 'record-name';
-            name.textContent = record.name;
-            const time = document.createElement('span');
-            time.className = 'record-time';
-            time.textContent = record.time;
-            person.append(name);
-            row.append(rank, person, time);
-            list.appendChild(row);
-        });
+        // TOP 10은 조회 응답 하나로 모두 그려집니다.
+        list.append(...sorted.map((record, index) => createLobbyRecordRow(record, index)));
     }
-    if (viewport) {
-        const restoreScroll = () => {
-            const maxScroll = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
-            viewport.scrollTop = Math.min(preservedScrollTop, maxScroll);
-        };
-        // 동기 복원 + 다음 프레임 복원으로 브라우저별 레이아웃 재계산 점프를 방지한다.
-        restoreScroll();
-        requestAnimationFrame(restoreScroll);
-    }
+    restoreScroll();
+    requestAnimationFrame(restoreScroll);
+
     if (source) {
         const baseStatus = (isGoogleSheetsConfigured() ? GOOGLE_SHEETS_WEB_APP_URL.trim() : '')
-            ? `GLOBAL TOP 10 · 전체 ${leaderboardTotalRecords.toLocaleString('ko-KR')}개 기록 · 15초마다 갱신`
+            ? `GLOBAL TOP 10 · 전체 ${leaderboardTotalRecords.toLocaleString('ko-KR')}개 기록 · 3초마다 TOP 10 전체 조회 · 저장 요청은 이용자별 0~5초 무작위 지연`
             : '로컬 미리보기 · 전체 공유 랭킹은 구글 시트 연결 후 이용 가능';
         const statusParts = [baseStatus];
         if (leaderboardLoadError) statusParts.push(`불러오기 오류: ${leaderboardLoadError}`);
@@ -4660,6 +4756,121 @@ function makeRecordRequestId() {
         }
     } catch (_) {}
     return `run-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
+function readPendingRunRecords() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(PENDING_RUN_RECORDS_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed.filter(item => item && /^[A-Za-z0-9_-]{8,100}$/.test(String(item.requestId || '')) && Number.isFinite(Number(item.timeMs)) && Number(item.timeMs) >= 0) : [];
+    } catch (_) { return []; }
+}
+
+let pendingRunRecords = readPendingRunRecords();
+
+function writePendingRunRecords(records) {
+    pendingRunRecords = Array.isArray(records) ? records.slice(-MAX_PENDING_RUN_RECORDS) : [];
+    try { localStorage.setItem(PENDING_RUN_RECORDS_KEY, JSON.stringify(pendingRunRecords)); } catch (_) {}
+    renderPendingRunReminder();
+}
+
+function renderPendingRunReminder() {
+    const form = document.getElementById('pending-record-form');
+    const count = document.getElementById('pending-record-count');
+    const summary = document.getElementById('pending-record-summary');
+    if (!form) return;
+    const records = pendingRunRecords.length ? pendingRunRecords : readPendingRunRecords();
+    pendingRunRecords = records;
+    if (!records.length) {
+        form.hidden = true;
+        return;
+    }
+    const next = records[0];
+    form.hidden = false;
+    if (count) count.textContent = String(records.length);
+    if (summary) summary.textContent = `${formatRunTime(Number(next.timeMs) || 0)} · STAGE ${Number(next.stage) || 1} · 아직 서버에 저장되지 않은 기록${records.length > 1 ? ` 외 ${records.length - 1}건` : ''}`;
+    const nameInput = document.getElementById('pending-record-name');
+    if (nameInput && !nameInput.value && lastSubmittedRecord && lastSubmittedRecord.name) nameInput.value = lastSubmittedRecord.name;
+}
+
+function addPendingRunRecord(snapshot) {
+    if (!snapshot || !snapshot.requestId) return null;
+    const records = readPendingRunRecords();
+    const existingIndex = records.findIndex(item => item.requestId === snapshot.requestId);
+    let saved = snapshot;
+    if (existingIndex >= 0) {
+        saved = { ...records[existingIndex], ...snapshot, timeMs: Math.max(Number(records[existingIndex].timeMs) || 0, Number(snapshot.timeMs) || 0) };
+        records[existingIndex] = saved;
+    } else {
+        records.push(snapshot);
+    }
+    writePendingRunRecords(records);
+    return saved;
+}
+
+function findPendingRunRecord(requestId = '') {
+    const records = readPendingRunRecords();
+    return requestId ? records.find(item => item.requestId === requestId) || null : (records[0] || null);
+}
+
+function removePendingRunRecord(requestId) {
+    if (!requestId) return;
+    writePendingRunRecords(readPendingRunRecords().filter(item => item.requestId !== requestId));
+    if (activeResultRequestId === requestId) activeResultRequestId = '';
+}
+
+function makeRunRecordSnapshot(reason = 'finished') {
+    return {
+        requestId: currentRunRequestId || makeRecordRequestId(),
+        timeMs: Math.max(0, Math.floor(runElapsedMs)),
+        date: localDateTimeText(new Date()),
+        score: Math.max(0, Math.floor(Number(score) || 0)),
+        level: Math.max(1, Math.floor(Number(player.level) || 1)),
+        stage: Math.max(1, Math.floor(Number(currentStage) || 1)),
+        reason: String(reason || 'finished').slice(0, 24)
+    };
+}
+
+function checkpointActiveRun() {
+    if (!currentRunRequestId || !['PLAYING', 'PAUSED', 'LEVEL_UP'].includes(gameState)) return false;
+    const snapshot = makeRunRecordSnapshot('interrupted');
+    try { localStorage.setItem(ACTIVE_RUN_CHECKPOINT_KEY, JSON.stringify(snapshot)); return true; }
+    catch (_) { return false; }
+}
+
+function finalizeActiveRunRecord(reason = 'finished') {
+    const snapshot = makeRunRecordSnapshot(reason);
+    const saved = addPendingRunRecord(snapshot) || snapshot;
+    activeResultRequestId = saved.requestId;
+    currentRunRequestId = '';
+    runCheckpointAccumulator = 0;
+    try { localStorage.removeItem(ACTIVE_RUN_CHECKPOINT_KEY); } catch (_) {}
+    return saved;
+}
+
+function restoreInterruptedRunCheckpoint() {
+    try {
+        const raw = localStorage.getItem(ACTIVE_RUN_CHECKPOINT_KEY);
+        if (!raw) return;
+        const checkpoint = JSON.parse(raw);
+        localStorage.removeItem(ACTIVE_RUN_CHECKPOINT_KEY);
+        if (checkpoint && checkpoint.requestId && Number(checkpoint.timeMs) > 0) {
+            checkpoint.reason = 'interrupted';
+            addPendingRunRecord(checkpoint);
+        }
+    } catch (_) {}
+}
+
+function buildNamedRecord(name, snapshot) {
+    return {
+        name,
+        time: formatRunTime(Math.max(0, Number(snapshot.timeMs) || 0)),
+        timeMs: Math.max(0, Math.floor(Number(snapshot.timeMs) || 0)),
+        date: String(snapshot.date || localDateTimeText(new Date())),
+        score: Math.max(0, Math.floor(Number(snapshot.score) || 0)),
+        level: Math.max(1, Math.floor(Number(snapshot.level) || 1)),
+        stage: Math.max(1, Math.floor(Number(snapshot.stage) || 1)),
+        requestId: String(snapshot.requestId || makeRecordRequestId())
+    };
 }
 
 function loadSheetLeaderboard() {
@@ -4720,7 +4931,12 @@ function loadSheetLeaderboard() {
                     const timeText = String(row.time ?? row.recordTime ?? row.survivalTime ?? '').trim();
                     const rawMs = row.timeMs ?? row.survivalMs ?? row.milliseconds;
                     const numericMs = rawMs === null || rawMs === undefined || rawMs === '' ? NaN : Number(rawMs);
-                    const parsedMs = Number.isFinite(numericMs) ? numericMs : parseRunTimeMs(timeText);
+                    // 서버의 숨김 ms 값보다 시트 B열에 표시된 기록시간을 우선합니다.
+                    // 사용자가 B열 기록을 직접 수정하면 다음 목록 조회에서 수정값이 반영됩니다.
+                    const visibleTimeMs = parseRunTimeMs(timeText);
+                    const parsedMs = Number.isFinite(visibleTimeMs) && visibleTimeMs !== Number.MAX_SAFE_INTEGER
+                        ? visibleTimeMs
+                        : numericMs;
                     if (!name || !timeText || !Number.isFinite(parsedMs) || parsedMs < 0 || parsedMs === Number.MAX_SAFE_INTEGER) return null;
                     return {
                         name,
@@ -4834,7 +5050,7 @@ function requestSheetRecordUpload(record) {
     });
 }
 
-async function postRunRecordToSheet(record) {
+async function postRunRecordToSheetNow(record) {
     if (!isGoogleSheetsConfigured()) return false;
 
     const maxAttempts = 4;
@@ -4847,7 +5063,22 @@ async function postRunRecordToSheet(record) {
             updateRecordUploadStatus(result.duplicate
                 ? `기존 기록 확인 완료${savedRowText}`
                 : `구글 시트 기록 완료${savedRowText}`);
-            await loadSheetLeaderboard();
+            // 저장 성공 응답을 받으면 먼저 화면에 반영한다. 랭킹 재조회 지연 때문에
+            // 기록 제출/로비 복귀가 최대 12초씩 늦어지지 않도록 서버 재조회는 뒤에서 처리한다.
+            if (!result.duplicate) {
+                const savedRecord = {
+                    name: String(record.name || ''),
+                    time: formatRunTime(Math.max(0, Number(record.timeMs) || 0)),
+                    timeMs: Math.max(0, Number(record.timeMs) || 0),
+                    date: String(record.date || '')
+                };
+                leaderboardRecords = [...leaderboardRecords, savedRecord]
+                    .sort((a, b) => (b.timeMs - a.timeMs) || String(b.date || '').localeCompare(String(a.date || '')))
+                    .slice(0, 10);
+                leaderboardTotalRecords = Math.max(leaderboardTotalRecords + 1, leaderboardRecords.length);
+                renderLobbyRecords();
+            }
+            // 실제 서버 저장이 끝나면 로비 복귀 시 TOP 10 전체를 다시 조회합니다.
             return true;
         }
 
@@ -4859,9 +5090,30 @@ async function postRunRecordToSheet(record) {
         }
 
         // 일시적인 네트워크/잠금 혼잡만 동일 요청 ID로 무작위 간격 재시도한다.
-        await waitMs(350 + Math.floor(Math.random() * 1650));
+        await waitMs(Math.min(5000, 500 * Math.pow(2, attempt)) + Math.floor(Math.random() * 800));
     }
     return false;
+}
+
+// 저장만 이용자별로 0~5초 무작위 분산하고, 이 브라우저 안에서도 한 건씩 순차 처리합니다.
+// 서버 측 ScriptLock도 유지되어 서로 다른 이용자의 동시 요청 역시 한 건씩 저장됩니다.
+const RECORD_UPLOAD_RANDOM_DELAY_MAX_MS = 5000;
+let recordUploadQueue = Promise.resolve();
+function postRunRecordToSheet(record) {
+    const queuedUpload = recordUploadQueue.then(async () => {
+        const randomDelayMs = Math.floor(Math.random() * (RECORD_UPLOAD_RANDOM_DELAY_MAX_MS + 1));
+        if (randomDelayMs > 0) {
+            updateRecordUploadStatus(`동시 저장 요청 분산 중 · ${(randomDelayMs / 1000).toFixed(1)}초 대기`);
+            await waitMs(randomDelayMs);
+        }
+        return postRunRecordToSheetNow(record);
+    });
+    // 이전 요청의 예외가 뒤에 대기한 기록의 저장을 막지 않도록 큐를 복구합니다.
+    recordUploadQueue = queuedUpload.catch(error => {
+        console.warn('기록 저장 큐 오류:', error);
+        return false;
+    });
+    return queuedUpload;
 }
 
 const pendingRecordSubmissions = new Map();
@@ -4879,34 +5131,45 @@ async function submitRunRecord(formEvent, inputId, noteId) {
         return;
     }
 
-    // 서버 응답이 늦거나 실패해 재시도해도 같은 요청 ID를 사용해 중복 행을 만들지 않는다.
     let record = pendingRecordSubmissions.get(inputId);
     if (record) {
-        // 이전 요청이 서버에 도착했으나 응답만 유실되었을 수 있으므로 재시도 중에는 이름과 요청 ID를 고정한다.
         if (record.name !== name) {
             if (input) input.value = record.name;
             if (note) note.textContent = '이전 저장 요청을 안전하게 재시도하기 위해 이름을 기존 제출값으로 복원했습니다.';
         }
     } else {
-        const totalMs = Math.max(0, Math.floor(gameState === 'PAUSED' ? runElapsedMs : finalRunElapsedMs));
-        record = {
-            name,
-            time: formatRunTime(totalMs),
-            timeMs: totalMs,
-            date: localDateTimeText(new Date()),
-            score: Math.max(0, Math.floor(Number(score) || 0)),
-            level: Math.max(1, Math.floor(Number(player.level) || 1)),
-            stage: Math.max(1, Math.floor(Number(currentStage) || 1)),
-            requestId: makeRecordRequestId()
-        };
+        let snapshot = null;
+        if (inputId === 'pause-record-name') {
+            snapshot = findPendingRunRecord(activeResultRequestId);
+            if (!snapshot) {
+                snapshot = addPendingRunRecord(makeRunRecordSnapshot('pause-save'));
+                activeResultRequestId = snapshot ? snapshot.requestId : '';
+            }
+        } else {
+            snapshot = findPendingRunRecord(activeResultRequestId) || findPendingRunRecord();
+            if (!snapshot && finalRunElapsedMs > 0) {
+                snapshot = addPendingRunRecord({
+                    requestId: currentRunRequestId || makeRecordRequestId(),
+                    timeMs: Math.max(0, Math.floor(finalRunElapsedMs)),
+                    date: localDateTimeText(new Date()),
+                    score: Math.max(0, Math.floor(Number(score) || 0)),
+                    level: Math.max(1, Math.floor(Number(player.level) || 1)),
+                    stage: Math.max(1, Math.floor(Number(currentStage) || 1)),
+                    reason: 'result'
+                });
+            }
+        }
+        if (!snapshot) {
+            if (note) note.textContent = '저장할 플레이 기록을 찾지 못했습니다. 현재 시간이 유지되도록 로비의 저장 대기 기록을 확인해 주세요.';
+            return;
+        }
+        record = buildNamedRecord(name, snapshot);
         pendingRecordSubmissions.set(inputId, record);
     }
 
     if (submitButton) submitButton.disabled = true;
     if (note) note.textContent = '구글 시트에 기록 저장 중입니다. 저장 확인 후 로비로 이동합니다.';
 
-    // URL이 없거나 서버가 성공 응답을 주지 않으면 개인 기록으로도 확정 저장하지 않는다.
-    // 그래야 브라우저에만 남은 기록이 전체 기록인 것처럼 보이지 않는다.
     if (!isGoogleSheetsConfigured()) {
         updateRecordUploadStatus('새 랭킹보드 웹 앱 주소가 설정되지 않아 기록을 저장할 수 없습니다.');
         if (note) note.textContent = '새 Google Apps Script 웹 앱 주소를 GOOGLE_SHEETS_WEB_APP_URL에 입력해 주세요.';
@@ -4916,21 +5179,50 @@ async function submitRunRecord(formEvent, inputId, noteId) {
 
     const saved = await postRunRecordToSheet(record);
     if (!saved) {
-        if (note) note.textContent = `시트 저장을 확인하지 못했습니다. 아직 저장 완료가 아닙니다. 웹 앱 배포·권한·기록 탭을 확인한 뒤 다시 제출해 주세요. (${recordUploadStatus || '응답 없음'})`;
+        if (note) note.textContent = `시트 저장을 확인하지 못했습니다. 기록은 이 기기에 보존했습니다. 연결을 확인한 뒤 다시 제출해 주세요. (${recordUploadStatus || '응답 없음'})`;
         if (submitButton) submitButton.disabled = false;
         input?.focus();
         return;
     }
 
-    // Apps Script에서 저장 성공 응답을 받은 뒤에만 개인 최근 기록을 확정한다.
     saveConfirmedSheetRecord(record);
+    removePendingRunRecord(record.requestId);
     pendingRecordSubmissions.delete(inputId);
     goHome();
+}
+
+async function submitPendingRunRecordFromLobby(formEvent) {
+    formEvent.preventDefault();
+    const input = document.getElementById('pending-record-name');
+    const note = document.getElementById('pending-record-note');
+    const button = formEvent.currentTarget?.querySelector('button[type="submit"]');
+    const name = String(input?.value || '').trim().replace(/[<>]/g, '').slice(0, 16);
+    const snapshot = findPendingRunRecord();
+    if (!name) { if (note) note.textContent = '이름을 입력해 주세요.'; input?.focus(); return; }
+    if (!snapshot) { renderPendingRunReminder(); return; }
+    if (!isGoogleSheetsConfigured()) { if (note) note.textContent = 'Google Sheets API 주소를 확인해 주세요.'; return; }
+    if (button) button.disabled = true;
+    if (note) note.textContent = '저장 중…';
+    const record = buildNamedRecord(name, snapshot);
+    const saved = await postRunRecordToSheet(record);
+    if (saved) {
+        saveConfirmedSheetRecord(record);
+        removePendingRunRecord(snapshot.requestId);
+        loadSheetLeaderboard(); // 저장 직후 서버의 TOP 10 전체를 다시 받아 순위를 동기화합니다.
+        if (note) note.textContent = '저장 완료';
+        if (input) input.value = '';
+    } else if (note) {
+        note.textContent = `저장에 실패했습니다. 기록은 보존되어 다시 시도할 수 있습니다. ${recordUploadStatus || ''}`;
+    }
+    if (button) button.disabled = false;
+    renderPendingRunReminder();
 }
 
 function submitPauseRunRecord(formEvent) {
     if (gameState !== 'PAUSED') return;
     finalRunElapsedMs = Math.max(0, Math.floor(runElapsedMs));
+    const snapshot = addPendingRunRecord(makeRunRecordSnapshot('pause-save'));
+    activeResultRequestId = snapshot ? snapshot.requestId : '';
     submitRunRecord(formEvent, 'pause-record-name', 'pause-record-note');
 }
 
@@ -4943,7 +5235,14 @@ function focusResultNameInput(inputId) {
 
 function startGame() {
     if (!Number.isFinite(configuredCountdownMs) || configuredCountdownMs <= 0) {
+        countdownRemainingMs = 0;
+        countdownExpired = true;
         updateCountdownHud();
+        const warning = document.getElementById('lobby-timer-warning');
+        if (warning) {
+            warning.hidden = false;
+            warning.textContent = '제한 시간이 00:00입니다. 관리자 메뉴에서 시간을 설정한 뒤 시작해 주세요.';
+        }
         return false;
     }
     try {
@@ -4960,7 +5259,10 @@ function startGame() {
     const transitionOverlay = document.getElementById('boss-transition-overlay');
     transitionOverlay.classList.remove('active'); transitionOverlay.style.display = 'none';
     score = 0;
-    runElapsedMs = 0; finalRunElapsedMs = 0; runTimerUiAccumulator = 0;
+    runElapsedMs = 0; finalRunElapsedMs = 0; runTimerUiAccumulator = 0; runCheckpointAccumulator = 0;
+    currentRunRequestId = makeRecordRequestId();
+    activeResultRequestId = '';
+    try { localStorage.removeItem(ACTIVE_RUN_CHECKPOINT_KEY); } catch (_) {}
     countdownRemainingMs = configuredCountdownMs;
     countdownExpired = false;
     updateCountdownHud();
@@ -5006,8 +5308,9 @@ function pauseGame(autoTimer = false) {
     updateCountdownHud();
     const resumeButton = document.getElementById('btn-resume');
     if (resumeButton) {
-        resumeButton.disabled = countdownExpired;
-        resumeButton.textContent = countdownExpired ? '제한 시간 종료 · 시간 설정 후 재개' : '이어서 하기 (ESC)';
+        const canResume = Number.isFinite(configuredCountdownMs) && configuredCountdownMs > 0 && !countdownExpired && countdownRemainingMs > 0;
+        resumeButton.disabled = !canResume;
+        resumeButton.textContent = canResume ? '이어서 하기 (ESC)' : '제한 시간 설정 후 재개';
     }
     const header = modalPause.querySelector('.modal-header');
     if (header) header.innerHTML = autoTimer ? '제한 시간 종료 · 자동 일시 정지' : '<svg class="ui-icon"><use href="#i-pause"/></svg> 게임 일시 정지';
@@ -5018,17 +5321,27 @@ function pauseGame(autoTimer = false) {
 function resumeGame() {
     if (!Number.isFinite(configuredCountdownMs) || configuredCountdownMs <= 0 || countdownExpired || countdownRemainingMs <= 0) {
         updateCountdownHud();
+        const status = document.getElementById('pause-timer-status');
+        if (status) status.textContent = '제한 시간이 00:00이거나 종료되었습니다. 관리자 메뉴에서 시간을 설정해 주세요.';
         return;
     }
+    if (activeResultRequestId && currentRunRequestId === activeResultRequestId) currentRunRequestId = makeRecordRequestId();
+    activeResultRequestId = '';
     gameState = 'PLAYING';
     fixedStepAccumulator = 0; lastTime = 0;
     modalPause.style.display = 'none';
 }
 
 function endGame() {
+    if (gameState === 'GAMEOVER' || gameState === 'VICTORY') return;
     GameAudio.stop();
     finalRunElapsedMs = Math.floor(runElapsedMs);
+    activeResultRequestId = finalizeActiveRunRecord('death').requestId;
     gameState = 'GAMEOVER';
+    const resultTitle = document.getElementById('game-over-title');
+    if (resultTitle) resultTitle.textContent = 'GAME OVER';
+    const resultNote = document.getElementById('gameover-record-note');
+    if (resultNote) resultNote.textContent = 'Enter를 누르면 기록을 저장하고 로비로 돌아갑니다.';
     clearCombatTasks();
     bossTransition = null;
     document.getElementById('boss-transition-overlay').style.display = 'none';
@@ -5036,6 +5349,29 @@ function endGame() {
     document.getElementById('final-score').innerText = `처치한 몬스터: ${score} 마리`;
     document.getElementById('final-level').innerText = `최종 레벨: LV.${player.level}`;
     document.getElementById('final-run-time').innerText = `생존 시간: ${formatRunTime(finalRunElapsedMs)}`;
+    gameOverScreen.style.display = 'flex';
+    focusResultNameInput('gameover-record-name');
+}
+
+function exitPausedRunToResults() {
+    if (gameState !== 'PAUSED') { goHome(); return; }
+    GameAudio.stop();
+    finalRunElapsedMs = Math.max(0, Math.floor(runElapsedMs));
+    activeResultRequestId = finalizeActiveRunRecord('exit').requestId;
+    gameState = 'GAMEOVER';
+    clearCombatTasks();
+    bossTransition = null;
+    document.getElementById('boss-transition-overlay').style.display = 'none';
+    document.getElementById('final-stage').innerText = `도달 스테이지: STAGE ${currentStage}`;
+    document.getElementById('final-score').innerText = `처치한 몬스터: ${score} 마리`;
+    document.getElementById('final-level').innerText = `최종 레벨: LV.${player.level}`;
+    document.getElementById('final-run-time').innerText = `중단한 생존 시간: ${formatRunTime(finalRunElapsedMs)}`;
+    const resultTitle = document.getElementById('game-over-title');
+    if (resultTitle) resultTitle.textContent = 'RUN ENDED';
+    const note = document.getElementById('gameover-record-note');
+    if (note) note.textContent = '나가기 전 생존 시간이 보존되었습니다. 이름을 입력하면 전체 랭킹에 저장됩니다.';
+    modalPause.style.display = 'none';
+    inGameUI.style.display = 'none';
     gameOverScreen.style.display = 'flex';
     focusResultNameInput('gameover-record-name');
 }
@@ -5048,6 +5384,13 @@ function goHome() {
     document.getElementById('boss-transition-overlay').classList.remove('active');
     document.getElementById('boss-transition-overlay').style.display = 'none';
     gameState = 'TITLE';
+    currentRunRequestId = '';
+    runCheckpointAccumulator = 0;
+    try { localStorage.removeItem(ACTIVE_RUN_CHECKPOINT_KEY); } catch (_) {}
+    const resultTitle = document.getElementById('game-over-title');
+    if (resultTitle) resultTitle.textContent = 'GAME OVER';
+    const resultNote = document.getElementById('gameover-record-note');
+    if (resultNote) resultNote.textContent = 'Enter를 누르면 기록을 저장하고 로비로 돌아갑니다.';
     gameOverScreen.style.display = 'none';
     victoryScreen.style.display = 'none';
     modalPause.style.display = 'none';
@@ -5057,6 +5400,7 @@ function goHome() {
     projectiles = []; particles = []; telegraphs = []; fallingMeteors = []; floatingTexts = [];
     startScreen.style.display = 'flex';
     renderLobbyRecords();
+    renderPendingRunReminder();
     loadSheetLeaderboard();
     if (pendingGameUpdate) applyPendingGameUpdate();
 }
@@ -5209,12 +5553,6 @@ window.addEventListener('keydown', (e) => {
 // 게임 시작은 페이지 크기를 변경하지 않는다. 브라우저 전체 화면 전환을 강제로 요청하지 않는다.
 document.getElementById('btn-start-game').addEventListener('click', (event) => {
     event.preventDefault();
-    if (!Number.isFinite(configuredCountdownMs) || configuredCountdownMs <= 0) {
-        openTimerAdmin('lobby');
-        const feedback = document.getElementById('timer-admin-feedback');
-        if (feedback) feedback.textContent = '게임 제한 시간이 00:00입니다. 분·초를 설정한 뒤 적용해 주세요.';
-        return;
-    }
     try {
         startGame();
     } catch (error) {
@@ -5234,7 +5572,7 @@ document.getElementById('gameover-record-form').addEventListener('submit', event
 document.getElementById('victory-record-form').addEventListener('submit', event => submitRunRecord(event, 'victory-record-name', 'victory-record-note'));
 document.getElementById('pause-record-form').addEventListener('submit', submitPauseRunRecord);
 document.getElementById('btn-resume').addEventListener('click', resumeGame);
-document.getElementById('btn-pause-exit').addEventListener('click', goHome);
+document.getElementById('btn-pause-exit').addEventListener('click', exitPausedRunToResults);
 updateCountdownHud();
 document.getElementById('btn-help').addEventListener('click', () => { modalHelp.style.display = 'flex'; });
 document.getElementById('btn-close-help').addEventListener('click', () => { modalHelp.style.display = 'none'; });
@@ -5272,9 +5610,8 @@ function handleRebind(e) {
 
 // ─────────────────────────────────────────────────────────────
 // 원격 게임 코드 업데이트 신호
-// Google Sheets의 '게임 업데이트' 탭 2행에 활성화/버전/HTTPS 게임 주소를 적으면
-// 이 게임이 주기적으로 신호를 확인하고, 게임 중이 아닐 때 새 주소로 자동 전환한다.
-// file://로 실행한 사본도 업데이트 주소가 설정되면 최신 웹 게임 주소로 이동한다.
+// 웹 버전은 같은 배포 폴더의 version.json을 확인하고, 다운로드판은 로컬 업데이트 도우미가 원격 ZIP을 준비한다.
+// 플레이 중에는 다운로드만 진행하며 TITLE(로비) 상태에서 파일을 교체하고 페이지를 다시 불러온다.
 function ensureGameUpdateNotice() {
     if (updateNoticeElement) return updateNoticeElement;
     const el = document.createElement('div');
@@ -5323,9 +5660,28 @@ function buildGameUpdateUrl(rawUrl, version) {
     }
 }
 
+function isPixelArcLocalUpdaterHost() {
+    return location.protocol === 'http:' && location.hostname === '127.0.0.1' && location.port === '8765';
+}
+
 function applyPendingGameUpdate() {
     if (!pendingGameUpdate || gameState !== 'TITLE') return false;
     const remoteVersion = String(pendingGameUpdate.version || '').trim();
+    if (isPixelArcLocalUpdaterHost()) {
+        showGameUpdateNotice(`새 버전 ${remoteVersion} 적용 중…`);
+        fetch(`/__update/apply?version=${encodeURIComponent(remoteVersion)}&_=${Date.now()}`, { cache: 'no-store' })
+            .then(response => response.json())
+            .then(payload => {
+                if (!payload || payload.ok !== true) throw new Error(payload && payload.error || '업데이트 적용 실패');
+                showGameUpdateNotice(`버전 ${remoteVersion} 적용 완료 · 게임을 다시 불러옵니다.`);
+                window.setTimeout(() => window.location.reload(), 250);
+            })
+            .catch(error => {
+                console.warn('로컬 게임 업데이트 적용 실패:', error);
+                showGameUpdateNotice(`업데이트 파일은 준비되었지만 적용하지 못했습니다: ${String(error.message || error)}`);
+            });
+        return true;
+    }
     const updateUrl = buildGameUpdateUrl(pendingGameUpdate.url, remoteVersion);
     if (!updateUrl) {
         showGameUpdateNotice('업데이트 신호는 받았지만 최신 게임 HTTPS 주소가 올바르지 않습니다.');
@@ -5343,7 +5699,37 @@ function applyPendingGameUpdate() {
     return true;
 }
 
+function checkLocalPixelArcUpdate() {
+    if (!isPixelArcLocalUpdaterHost() || updateCheckRunning || document.visibilityState === 'hidden' || !navigator.onLine) return Promise.resolve(false);
+    updateCheckRunning = true;
+    return fetch(`/__update/status?_=${Date.now()}`, { cache: 'no-store' })
+        .then(response => {
+            if (!response.ok) throw new Error(`로컬 업데이트 도우미 응답 오류: ${response.status}`);
+            return response.json();
+        })
+        .then(payload => {
+            if (!payload || payload.ok !== true) return false;
+            if (!payload.ready || !payload.version) {
+                if (!pendingGameUpdate) hideGameUpdateNotice();
+                return true;
+            }
+            pendingGameUpdate = { version: String(payload.version), url: 'local-helper', message: String(payload.message || '새 게임 버전이 준비되었습니다.') };
+            if (gameState === 'TITLE') applyPendingGameUpdate();
+            else showGameUpdateNotice(`새 버전 ${payload.version} 다운로드 완료 · 플레이가 끝나고 로비로 돌아오면 자동 적용됩니다.`);
+            return true;
+        })
+        .catch(error => {
+            console.warn('로컬 게임 업데이트 확인 실패:', error);
+            return false;
+        })
+        .finally(() => { updateCheckRunning = false; });
+}
+
 function checkGameUpdateSignal() {
+    // 다운로드판은 BAT가 시작한 로컬 업데이트 도우미를 통해 최신 ZIP을 준비/적용한다.
+    if (isPixelArcLocalUpdaterHost()) return checkLocalPixelArcUpdate();
+    // index.html을 file://로 직접 더블클릭하면 브라우저가 로컬 업데이트 도우미를 호출할 수 없다.
+    if (location.protocol === 'file:') return Promise.resolve(false);
     if (updateCheckRunning || document.visibilityState === 'hidden' || !navigator.onLine) return Promise.resolve(false);
     updateCheckRunning = true;
     const versionUrl = new URL('./version.json', window.location.href);
@@ -5391,25 +5777,44 @@ function scheduleNextGameUpdateCheck() {
 }
 
 window.addEventListener('focus', () => {
-    if (gameState === 'TITLE') checkGameUpdateSignal();
+    if (gameState === 'TITLE') {
+        checkGameUpdateSignal();
+        loadSheetLeaderboard();
+    }
 });
 document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && gameState === 'TITLE') checkGameUpdateSignal();
+    if (document.hidden) checkpointActiveRun();
+    if (!document.hidden && gameState === 'TITLE') {
+        checkGameUpdateSignal();
+        loadSheetLeaderboard();
+    }
 });
+window.addEventListener('pagehide', () => checkpointActiveRun());
+window.addEventListener('beforeunload', () => checkpointActiveRun());
 
+restoreInterruptedRunCheckpoint();
 updateCountdownHud();
 renderLobbyRecords();
+renderPendingRunReminder();
+document.getElementById('pending-record-form')?.addEventListener('submit', submitPendingRunRecordFromLobby);
 document.getElementById('btn-refresh-leaderboard')?.addEventListener('click', () => {
     leaderboardLoadError = '';
     loadSheetLeaderboard();
 });
-loadSheetLeaderboard();
 checkGameUpdateSignal();
 scheduleNextGameUpdateCheck();
-// 로비에 머무르는 동안 다른 플레이어가 추가한 기록도 30초마다 자동 반영한다.
-setInterval(() => {
-    if (gameState === 'TITLE') loadSheetLeaderboard();
-}, 15000);
+// 랭킹 조회는 매 3초마다 TOP 10 전체를 한 번의 요청으로 가져옵니다.
+// 0~5초 무작위 지연은 저장 요청에만 적용되며 조회 주기에는 영향을 주지 않습니다.
+const LEADERBOARD_REFRESH_INTERVAL_MS = 3000;
+let leaderboardRefreshTimer = null;
+function startLeaderboardAutoRefresh() {
+    if (leaderboardRefreshTimer !== null) window.clearInterval(leaderboardRefreshTimer);
+    loadSheetLeaderboard(); // 로비 최초 진입 시 즉시 TOP 10 조회
+    leaderboardRefreshTimer = window.setInterval(() => {
+        if (gameState === 'TITLE' && !document.hidden) loadSheetLeaderboard();
+    }, LEADERBOARD_REFRESH_INTERVAL_MS);
+}
+startLeaderboardAutoRefresh();
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(err => console.warn('오프라인 캐시 등록 실패:', err)));
