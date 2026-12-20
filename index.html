@@ -751,7 +751,6 @@
         #countdown-timer-hud.timer-warning { border-color:#ff3328; box-shadow:0 0 16px rgba(255,50,40,.25); }
         #countdown-timer-hud.timer-warning #countdown-timer-value { color:#ff6960; }
         .lobby-timer-setting { margin-top:8px; display:flex; flex-direction:column; align-items:flex-start; gap:5px; }
-        #lobby-timer-summary { color:#c9a88f; font:10px ui-monospace,monospace; letter-spacing:.3px; }
         #pause-score-card { width:100%; padding:10px 12px; border:1px solid rgba(255,193,125,.32); border-radius:6px; background:rgba(255,255,255,.045); color:#eee0d1; }
         #pause-score-current { color:#ffd36b; font-weight:900; }
         #modal-timer-settings { z-index:450; }
@@ -794,7 +793,6 @@
             .countdown-timer-label { font-size:8px; }
             #countdown-timer-value { font-size:18px; }
             .lobby-timer-setting { margin-top:5px; }
-            #lobby-timer-summary { font-size:8px; }
         }
 
         /* 전 세계 플레이어 통합 생존 랭킹 TOP 10 */
@@ -812,7 +810,6 @@
             scrollbar-color: #a66a48 rgba(255,255,255,.06);
         }
         .lobby-record-heading { display:flex; align-items:center; justify-content:space-between; color:#ffc17d; font:800 11px/1.2 ui-monospace,monospace; letter-spacing:1.8px; margin-bottom:9px; }
-        .lobby-record-subheading { color:#9f8878; font:8px/1.4 ui-monospace,monospace; letter-spacing:1px; margin:-3px 0 9px; }
         .record-live-dot { width:7px; height:7px; border-radius:50%; background:#68d69c; box-shadow:0 0 8px #68d69c; flex:0 0 7px; }
         .my-record-row { display:flex; flex-direction:column; gap:4px; padding:8px 9px; border-left:2px solid #e77a48; background:rgba(255,255,255,.055); }
         .my-record-row span { font-size:10px; color:#c5a68b; }
@@ -828,7 +825,6 @@
         .lobby-record-list .record-date { color:#8f8178; font:8px ui-monospace,monospace; white-space:nowrap; }
         .lobby-record-list .record-time { color:#fff0d8; font:800 10px ui-monospace,monospace; white-space:nowrap; }
         .lobby-record-list .empty-record { display:flex; justify-content:flex-start; color:#907f75; padding:9px 1px; }
-        .lobby-record-source { margin-top:8px; color:#85766e; font:8px ui-monospace,monospace; letter-spacing:1px; }
 
         .final-run-time { color:#ffe0a6; font:700 16px ui-monospace,monospace; margin:5px 0 12px; font-variant-numeric:tabular-nums; }
         .result-entry-form { width:min(410px,88vw); padding:12px 14px; border:1px solid rgba(255,193,125,.4); border-radius:7px; background:rgba(40,22,20,.72); margin:3px 0 6px; }
@@ -871,7 +867,6 @@
             #start-screen { padding:20px 12px 28vh; }
             #start-screen .lobby-record-panel { left:7px; bottom:7px; width:calc(100% - 14px); max-height:39vh; padding:7px 9px; }
             .lobby-record-heading { font-size:9px; margin-bottom:6px; }
-            .lobby-record-subheading { font-size:7px; margin-bottom:5px; }
             .my-record-row { padding:5px 7px; gap:2px; }
             .my-record-row span { font-size:8px; }
             .my-record-row strong { font-size:10px; }
@@ -880,7 +875,6 @@
             .lobby-record-list .record-rank, .lobby-record-list .record-time { font-size:8px; }
             .lobby-record-list .record-name { font-size:8px; }
             .lobby-record-list .record-date { font-size:6px; }
-            .lobby-record-source { margin-top:4px; font-size:6px; }
             .game-title { font-size:36px; }
             .game-subtitle { font-size:10px; margin-bottom:12px; }
             .menu-buttons { width:min(220px,72vw); }
@@ -999,12 +993,6 @@
             box-shadow: 0 0 10px rgba(104,214,156,.75);
             flex: 0 0 9px;
         }
-        .lobby-record-subheading {
-            margin: 5px 0 15px;
-            color: #a9907f;
-            font: 10px/1.4 ui-monospace, monospace;
-            letter-spacing: 1.7px;
-        }
         .my-record-row {
             min-height: 54px;
             display: flex;
@@ -1100,17 +1088,16 @@
         .lobby-record-list li:nth-child(2) .record-rank { color: #d8dce4; }
         .lobby-record-list li:nth-child(3) .record-rank { color: #ce916b; }
         .lobby-record-list .record-person { display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:0; overflow:hidden; }
-        .lobby-record-list .record-name { min-width:0; color:#fff0df; font-size:14px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .lobby-record-list .record-name { display:inline-flex; align-items:center; position:relative; width:max-content; max-width:100%; min-width:0; color:#fff0df; font-size:14px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .lobby-record-list .record-name-line { display:flex; align-items:center; gap:6px; min-width:0; overflow:hidden; }
-        .lobby-record-list .record-ohora-badge { flex:0 0 auto; display:inline-flex; align-items:center; padding:2px 6px; border-radius:999px; font:800 9px/1.1 system-ui,sans-serif; letter-spacing:.1px; white-space:nowrap; border:1px solid currentColor; }
-        .lobby-record-list .ohora-tier-1 { color:#79bdff; background:rgba(33,150,243,.16); }
-        .lobby-record-list .ohora-tier-2 { color:#ffe16a; background:rgba(255,214,64,.15); }
-        .lobby-record-list .ohora-tier-3 { color:#d6a1ff; background:rgba(171,71,188,.18); }
-        .ohora-legend { display:flex; flex-wrap:wrap; gap:5px; margin:-3px 0 7px; font:800 8px/1.2 system-ui,sans-serif; }
-        .ohora-legend span { padding:2px 5px; border:1px solid currentColor; border-radius:999px; }
-        .ohora-legend .ohora-tier-1 { color:#79bdff; background:rgba(33,150,243,.16); }
-        .ohora-legend .ohora-tier-2 { color:#ffe16a; background:rgba(255,214,64,.15); }
-        .ohora-legend .ohora-tier-3 { color:#d6a1ff; background:rgba(171,71,188,.18); }
+        /* 오호라 보유자는 이름 자체를 화려한 보석 프레임으로 감싼다. 숫자·횟수 문구는 표시하지 않는다. */
+        .lobby-record-list .record-name.ohora-name-frame { padding:4px 19px; border:2px double transparent; border-radius:7px 3px 7px 3px; background:linear-gradient(120deg,rgba(12,20,34,.96),rgba(25,18,38,.96)) padding-box,linear-gradient(115deg,var(--ohora-edge-a),var(--ohora-edge-b),var(--ohora-edge-c),var(--ohora-edge-a)) border-box; box-shadow:0 0 7px var(--ohora-glow),inset 0 0 8px var(--ohora-inner); text-shadow:0 0 7px var(--ohora-glow); }
+        .lobby-record-list .record-name.ohora-name-frame::before,.lobby-record-list .record-name.ohora-name-frame::after { position:absolute; top:50%; transform:translateY(-52%); color:var(--ohora-spark); font-size:10px; line-height:1; text-shadow:0 0 6px var(--ohora-glow); pointer-events:none; }
+        .lobby-record-list .record-name.ohora-name-frame::before { content:'✦'; left:5px; }
+        .lobby-record-list .record-name.ohora-name-frame::after { content:'✦'; right:5px; }
+        .lobby-record-list .record-name.ohora-tier-1 { --ohora-edge-a:#62c7ff; --ohora-edge-b:#a5edff; --ohora-edge-c:#287de8; --ohora-glow:rgba(54,165,255,.65); --ohora-inner:rgba(33,150,243,.22); --ohora-spark:#c7f3ff; color:#d9f4ff; }
+        .lobby-record-list .record-name.ohora-tier-2 { --ohora-edge-a:#ffe16a; --ohora-edge-b:#fff4bd; --ohora-edge-c:#d48b14; --ohora-glow:rgba(255,200,52,.65); --ohora-inner:rgba(255,193,7,.20); --ohora-spark:#fff3bd; color:#fff3c7; }
+        .lobby-record-list .record-name.ohora-tier-3 { --ohora-edge-a:#c78aff; --ohora-edge-b:#f1c5ff; --ohora-edge-c:#7635d0; --ohora-glow:rgba(177,93,255,.72); --ohora-inner:rgba(156,39,176,.24); --ohora-spark:#f0d6ff; color:#f2ddff; }
         .ngplus-choice-panel { width:min(430px,90vw); display:flex; flex-direction:column; align-items:center; gap:9px; margin:8px 0 5px; padding:14px 16px; border:1px solid rgba(255,193,125,.45); border-radius:8px; background:rgba(33,18,27,.9); box-shadow:0 8px 26px rgba(0,0,0,.35); }
         .ngplus-choice-title { color:#ffe1aa; font-size:16px; font-weight:900; margin:0; }
         .ngplus-choice-desc { color:#c9b4a5; font-size:11px; line-height:1.5; text-align:center; margin:0; }
@@ -1131,9 +1118,7 @@
             font-size: 13px;
             padding: 8px;
         }
-        .lobby-record-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:10px; }
-        .lobby-record-source { min-width:0; margin:0; color:#a08b7e; font:9px/1.4 ui-monospace,monospace; letter-spacing:.35px; }
-        .lobby-scroll-hint { flex:0 0 auto; color:#d5a978; font:800 9px/1.3 system-ui,sans-serif; white-space:nowrap; }
+        .lobby-record-footer { display:flex; align-items:center; justify-content:flex-end; gap:12px; padding-top:10px; }
 
         @media (max-width: 1100px) {
             #start-screen .lobby-brand-block {
@@ -1164,7 +1149,6 @@
                 padding: 17px 20px 13px;
             }
             .lobby-record-heading { font-size:18px; }
-            .lobby-record-subheading { margin-bottom:10px; font-size:9px; }
             .my-record-row { min-height:45px; padding:7px 10px; }
             .my-record-row span { font-size:10px; }
             .my-record-row strong { font-size:13px; }
@@ -1203,7 +1187,6 @@
             .lobby-record-heading { font-size:14px; letter-spacing:1.2px; }
             .record-live-indicator { font-size:8px; }
             .record-live-dot { width:7px; height:7px; flex-basis:7px; }
-            .lobby-record-subheading { margin:3px 0 7px; font-size:7px; letter-spacing:.8px; }
             .my-record-row { min-height:35px; padding:5px 7px; gap:6px; }
             .my-record-row span { font-size:8px; }
             .my-record-row strong { font-size:10px; }
@@ -1218,8 +1201,6 @@
             .lobby-record-list .record-date { font-size:7px; }
             .lobby-record-list .record-time { font-size:10px; }
             .lobby-record-footer { padding-top:6px; gap:5px; }
-            .lobby-record-source { font-size:6px; letter-spacing:0; }
-            .lobby-scroll-hint { font-size:7px; }
         }
         @media (max-width: 620px) and (max-height: 560px) {
             #start-screen .lobby-record-panel { max-height: calc(100dvh - 92px); }
@@ -1291,12 +1272,6 @@
             align-items:stretch;
             gap:6px;
         }
-        #start-screen .lobby-action-block #lobby-timer-summary {
-            display:block;
-            width:100%;
-            text-align:center;
-            line-height:1.5;
-        }
 
         /* 버튼 클릭 보정: 로비 랭킹 패널이 메뉴 버튼의 클릭 영역을 덮지 않도록 분리 */
         #start-screen .lobby-action-block {
@@ -1344,7 +1319,6 @@
             }
             #start-screen .lobby-action-block #btn-lobby-settings { min-height:47px; font-size:13.5px; }
             #start-screen .lobby-action-block .lobby-timer-setting { gap:3px; }
-            #start-screen .lobby-action-block #lobby-timer-summary { font-size:8px; }
             #start-screen .lobby-record-panel {
                 top:58%; left:50%; transform:translate(-50%,-50%);
                 width:min(800px, calc(100vw - 30px));
@@ -1368,7 +1342,6 @@
                 min-height:33px; padding:7px 6px; font-size:9.5px; line-height:1.2;
             }
             #start-screen .lobby-action-block #btn-lobby-settings { min-height:36px; font-size:10.5px; }
-            #start-screen .lobby-action-block #lobby-timer-summary { font-size:7px; line-height:1.25; }
             #start-screen .lobby-record-panel {
                 top:auto; bottom:8px; left:50%; transform:translateX(-50%);
                 width:calc(100vw - 16px); max-width:calc(100vw - 16px);
@@ -1488,7 +1461,6 @@
             overflow: hidden !important;
         }
         .lobby-record-heading { font-size: 22px !important; }
-        .lobby-record-subheading { margin: 6px 0 10px !important; font-size: 10px !important; }
         .lobby-record-columns,
         .lobby-record-list li {
             grid-template-columns: 58px minmax(0,1fr) 184px !important;
@@ -1520,7 +1492,6 @@
         .lobby-record-list .record-name { font-size: 16px !important; }
         .lobby-record-list .record-time { font-size: 17px !important; }
         .lobby-record-footer { flex-wrap: wrap; align-items: center; padding-top: 9px !important; }
-        .lobby-record-source { flex: 1 1 65%; font-size: 9px !important; }
         .rank-refresh-btn {
             flex: 0 0 auto;
             min-height: 30px;
@@ -1558,7 +1529,6 @@
                 padding: 9px 10px 7px !important;
             }
             .lobby-record-heading { font-size: 14px !important; }
-            .lobby-record-subheading { font-size: 7px !important; margin: 3px 0 6px !important; }
             .lobby-record-columns,
             .lobby-record-list li { grid-template-columns: 30px minmax(0,1fr) 96px !important; gap: 5px !important; }
             .lobby-record-columns { min-height: 24px !important; padding: 0 5px !important; font-size: 8px !important; }
@@ -1577,8 +1547,6 @@
             .lobby-record-list .record-name { font-size: 10px !important; }
             .lobby-record-list .record-time { font-size: 10px !important; }
             .lobby-record-footer { padding-top: 5px !important; gap: 5px !important; }
-            .lobby-record-source { font-size: 6px !important; flex-basis: 100%; }
-            .lobby-scroll-hint { display: none !important; }
             .rank-refresh-btn { min-height: 26px; font-size: 8px; padding: 4px 8px; }
         }
         @media (max-width: 620px) and (max-height: 560px) {
@@ -1693,8 +1661,7 @@
             </div>
             <div class="lobby-timer-setting">
                 <button class="btn" id="btn-lobby-timer-settings" type="button">제한 시간 설정 · 관리자</button>
-                <span id="lobby-timer-summary">현재 제한 시간: 00:00</span>
-                <span id="lobby-timer-warning" role="status" hidden>제한 시간 설정값을 확인해 주세요.</span>
+                <span id="lobby-timer-warning" role="status" hidden>제한시간이 00:00입니다. 메니저에게 요청하시면 게임을 시작할 수 있습니다.</span>
             </div>
             <form autocomplete="off" id="pending-record-form" class="pending-record-form" hidden>
                 <div class="pending-record-heading">저장 대기 기록 <span id="pending-record-count">1</span></div>
@@ -1712,8 +1679,6 @@
                 <span>GLOBAL TOP 10</span>
                 <span class="record-live-indicator"><span class="record-live-dot" title="전체 기록 동기화"></span> LIVE</span>
             </div>
-            <div class="lobby-record-subheading">LONGEST SURVIVAL · ALL PLAYERS</div>
-            <div class="ohora-legend"><span class="ohora-tier-1">오호라 1회</span><span class="ohora-tier-2">오호라 2회</span><span class="ohora-tier-3">오호라 3회+</span></div>
 <div class="lobby-record-columns" aria-hidden="true">
                 <span>순위</span><span>이름</span><span>기록시간</span>
             </div>
@@ -1723,8 +1688,6 @@
                 </ol>
             </div>
             <div class="lobby-record-footer">
-                <span id="lobby-record-source" class="lobby-record-source" role="status" aria-live="polite">GLOBAL TOP 10 · 전체 플레이어 기록 불러오는 중</span>
-                <span class="lobby-scroll-hint">TOP 10 전체 보기</span>
                 <button type="button" id="btn-refresh-leaderboard" class="rank-refresh-btn">랭킹 새로고침</button>
             </div>
         </aside>
@@ -1916,9 +1879,45 @@ const ctx = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 ctx.imageSmoothingQuality = 'low';
 
-const keyBindings = { left: 'KeyA', right: 'KeyD', jump: 'Space', attack: 'Enter', swap: 'KeyQ' };
+const KEY_BINDINGS_STORAGE_KEY = 'pixelArenaKeyBindings_v1';
+const DEFAULT_KEY_BINDINGS = { left: 'KeyA', right: 'KeyD', jump: 'Space', attack: 'Enter', swap: 'KeyQ' };
+const keyBindings = (() => {
+    const bindings = { ...DEFAULT_KEY_BINDINGS };
+    try {
+        const saved = JSON.parse(localStorage.getItem(KEY_BINDINGS_STORAGE_KEY) || 'null');
+        if (saved && typeof saved === 'object') {
+            for (const action of Object.keys(DEFAULT_KEY_BINDINGS)) {
+                if (typeof saved[action] === 'string' && /^[A-Za-z][A-Za-z0-9]+$/.test(saved[action]) && saved[action] !== 'F11') {
+                    bindings[action] = saved[action];
+                }
+            }
+        }
+    } catch (error) { console.warn('키 설정 불러오기 실패:', error); }
+    return bindings;
+})();
 const keysPressed = {};
 let currentlyBindingAction = null;
+function getKeyDisplayLabel(code) {
+    if (code === 'Space') return 'Space';
+    if (code === 'Enter') return 'Enter';
+    if (code === 'Escape') return 'Esc';
+    if (code.startsWith('Key')) return code.slice(3);
+    if (code.startsWith('Digit')) return code.slice(5);
+    if (code.startsWith('Numpad')) return `Num ${code.slice(6)}`;
+    if (code === 'ArrowLeft') return '←';
+    if (code === 'ArrowRight') return '→';
+    if (code === 'ArrowUp') return '↑';
+    if (code === 'ArrowDown') return '↓';
+    return code;
+}
+function refreshKeyBindingLabels() {
+    document.querySelectorAll('.key-btn[data-action]').forEach(btn => {
+        const action = btn.getAttribute('data-action');
+        if (keyBindings[action]) btn.textContent = getKeyDisplayLabel(keyBindings[action]);
+    });
+}
+
+refreshKeyBindingLabels();
 
 let gameState = 'TITLE';
 let score = 0;
@@ -1936,49 +1935,40 @@ let runTimerUiAccumulator = 0;
 const COUNTDOWN_STORAGE_KEY = 'pixelArenaCountdownDurationMs_v5';
 const COUNTDOWN_REMAINING_STORAGE_KEY = 'pixelArenaCountdownRemainingMs_v1';
 const COUNTDOWN_HAS_RUN_KEY = 'pixelArenaCountdownHasRun_v1';
+const COUNTDOWN_STATE_STORAGE_KEY = 'pixelArenaCountdownState_v2';
 // 최초 실행 기본값은 00:00이며, 관리자가 시간을 설정하기 전에는 게임 시작을 허용하지 않는다.
 const DEFAULT_COUNTDOWN_MS = 0;
 
-// 브라우저에 저장된 이전 이름/정보가 입력 제안으로 다시 뜨지 않도록 모든 입력창을 차단합니다.
-// readonly는 포커스되는 순간 해제하므로 마우스/키보드/모바일 입력은 정상 작동합니다.
-function suppressBrowserInputHistory() {
-    document.querySelectorAll('form').forEach(form => {
-        form.setAttribute('autocomplete', 'off');
-        form.setAttribute('data-lpignore', 'true');
-        form.setAttribute('data-1p-ignore', 'true');
-        form.setAttribute('data-bwignore', 'true');
-    });
-    document.querySelectorAll('input, textarea, select').forEach((field, index) => {
-        const isRecordNameField = field.matches('.record-name-input, #pending-record-name');
-        // Record-name inputs use the browser's most reliable autofill opt-out token in addition to readonly-until-focus.
-        field.setAttribute('autocomplete', isRecordNameField ? 'new-password' : 'off');
-        field.setAttribute('autocorrect', 'off');
-        field.setAttribute('autocapitalize', 'off');
-        field.setAttribute('spellcheck', 'false');
-        field.setAttribute('aria-autocomplete', 'none');
-        field.setAttribute('data-lpignore', 'true');
-        field.setAttribute('data-1p-ignore', 'true');
-        field.setAttribute('data-bwignore', 'true');
-        field.setAttribute('data-pa-no-autofill', 'true');
-        if (!field.hasAttribute('name')) {
-            field.setAttribute('name', `pa-private-field-${index}-${Math.random().toString(36).slice(2, 8)}`);
-        }
-        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
-            field.setAttribute('readonly', 'readonly');
-            if (field instanceof HTMLInputElement && field.type === 'text') field.value = '';
-            if (field instanceof HTMLTextAreaElement) field.value = '';
-        }
-    });
+function readCountdownStateFromStorage() {
+    try {
+        const raw = localStorage.getItem(COUNTDOWN_STATE_STORAGE_KEY);
+        if (!raw) return null;
+        const state = JSON.parse(raw);
+        const configured = Number(state?.configuredMs);
+        const remaining = Number(state?.remainingMs);
+        const savedAt = Number(state?.savedAt);
+        if (state?.version !== 2 || !Number.isFinite(configured) || !Number.isFinite(remaining) ||
+            configured < 0 || configured > 86400000 || remaining < 0 || remaining > 86400000 ||
+            !Number.isFinite(savedAt) || savedAt <= 0) return null;
+        return {
+            version: 2,
+            configuredMs: Math.floor(configured),
+            remainingMs: Math.floor(remaining),
+            hasRun: state.hasRun === true,
+            savedAt: Math.floor(savedAt),
+            source: String(state.source || 'saved').slice(0, 32)
+        };
+    } catch (_) { return null; }
 }
-suppressBrowserInputHistory();
-document.addEventListener('focusin', event => {
-    const field = event.target;
-    if (field && field.matches && field.matches('[data-pa-no-autofill]')) {
-        field.removeAttribute('readonly');
-    }
-}, true);
+const INITIAL_COUNTDOWN_STATE = readCountdownStateFromStorage();
 
+// 구버전 키만 남아 있는 경우를 위한 호환 로드. v2 상태가 있으면 이 값을 우선한다.
 function loadConfiguredCountdownMs() {
+    if (INITIAL_COUNTDOWN_STATE) {
+        return INITIAL_COUNTDOWN_STATE.hasRun
+            ? INITIAL_COUNTDOWN_STATE.remainingMs
+            : INITIAL_COUNTDOWN_STATE.configuredMs;
+    }
     try {
         const raw = localStorage.getItem(COUNTDOWN_STORAGE_KEY);
         const legacyRaw = raw === null || raw === '' ? localStorage.getItem('pixelArenaCountdownDurationMs_v4') : null;
@@ -1990,21 +1980,23 @@ function loadConfiguredCountdownMs() {
     } catch (_) { return DEFAULT_COUNTDOWN_MS; }
 }
 let configuredCountdownMs = loadConfiguredCountdownMs();
-let countdownHasRun = (() => { try { return localStorage.getItem(COUNTDOWN_HAS_RUN_KEY) === '1'; } catch (_) { return false; } })();
-let countdownRemainingMs = (() => {
-    if (!countdownHasRun) return configuredCountdownMs;
-    try {
-        const saved = Number(localStorage.getItem(COUNTDOWN_REMAINING_STORAGE_KEY));
-        return Number.isFinite(saved) && saved >= 0 && saved <= configuredCountdownMs ? Math.floor(saved) : configuredCountdownMs;
-    } catch (_) { return configuredCountdownMs; }
-})();
+let countdownHasRun = INITIAL_COUNTDOWN_STATE
+    ? INITIAL_COUNTDOWN_STATE.hasRun
+    : (() => { try { return localStorage.getItem(COUNTDOWN_HAS_RUN_KEY) === '1'; } catch (_) { return false; } })();
+let countdownRemainingMs = INITIAL_COUNTDOWN_STATE
+    ? (INITIAL_COUNTDOWN_STATE.hasRun ? INITIAL_COUNTDOWN_STATE.remainingMs : INITIAL_COUNTDOWN_STATE.configuredMs)
+    : (() => {
+        if (!countdownHasRun) return configuredCountdownMs;
+        try {
+            const saved = Number(localStorage.getItem(COUNTDOWN_REMAINING_STORAGE_KEY));
+            return Number.isFinite(saved) && saved >= 0 && saved <= configuredCountdownMs ? Math.floor(saved) : configuredCountdownMs;
+        } catch (_) { return configuredCountdownMs; }
+    })();
 let countdownExpired = countdownRemainingMs <= 0 && configuredCountdownMs > 0;
-// 이전 빌드에서 이미 플레이가 진행된 상태라면, 저장된 남은 시간을 별도 조회하지 않고
-// 즉시 현재 제한시간 값으로 승격해 관리자 설정창과 다음 게임의 기준을 일치시킨다.
-if (countdownHasRun) {
-    configuredCountdownMs = countdownRemainingMs;
-    try { localStorage.setItem(COUNTDOWN_STORAGE_KEY, String(configuredCountdownMs)); } catch (_) {}
-}
+let countdownPersistAccumulator = 0;
+// 이전 빌드에서 이미 플레이가 진행된 상태라면 남은 값을 현재 제한시간으로 승격한다.
+if (countdownHasRun) configuredCountdownMs = countdownRemainingMs;
+
 let timerAdminMode = 'lobby';
 let timerAdminVerified = false;
 // 관리자 비밀번호는 입력창 길이와 무관하게 이 값과 정확히 비교한다.
@@ -2033,7 +2025,7 @@ function isGoogleSheetsConfigured() {
     return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(value) && !value.includes('PASTE_NEW_');
 }
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.40';
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.43';
 const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 3000; // GitHub version.json을 3초마다 확인
 const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 1200; // 동시 접속자의 버전 확인 요청이 한 시점에 몰리지 않도록 분산
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
@@ -2059,8 +2051,9 @@ const MOB_STAGE_ROSTERS = {
 
 // 스테이지마다 체력·공격력·이동속도·스폰 간격·동시 출현 수를 따로 조절한다.
 const STAGE_DIFFICULTY = {
-    // 이전보다 적의 체력·공격력·속도와 출현 밀도를 크게 높였다.
-    1: { hp: 1.70, damage: 1.58, speed: 1.24, spawnMs: 1420, minSpawnMs: 900, maxMobs: 6, eliteChance: 0.115, levelHp: 0.026, levelDamage: 0.019 },
+    // STAGE 1은 초반 학습 구간으로 완화: 몬스터 수·체력·공격력·속도를 낮추고 등장 간격을 늘린다.
+    1: { hp: 0.88, damage: 0.78, speed: 0.92, spawnMs: 2250, minSpawnMs: 1650, maxMobs: 3, eliteChance: 0.025, levelHp: 0.014, levelDamage: 0.010 },
+    // STAGE 2부터 본격적으로 난이도가 오르며 기존 후반 난이도는 유지한다.
     2: { hp: 2.30, damage: 2.08, speed: 1.38, spawnMs: 980, minSpawnMs: 700, maxMobs: 8, eliteChance: 0.165, levelHp: 0.032, levelDamage: 0.024 },
     3: { hp: 3.00, damage: 2.72, speed: 1.52, spawnMs: 740, minSpawnMs: 520, maxMobs: 11, bossMaxMobs: 14, bossSpawnMs: 620, eliteChance: 0.225, levelHp: 0.039, levelDamage: 0.030 },
     // NG+ 전용 STAGE 4: 폭풍 군단이 고밀도로 등장하고 4번째 보스전에도 지원 몬스터가 합류한다.
@@ -2068,7 +2061,7 @@ const STAGE_DIFFICULTY = {
 };
 
 const BOSS_DIFFICULTY = {
-    1: { hp: 1.62, damage: 1.48, actionInterval: 0.88, ultInterval: 8.4 },
+    1: { hp: 1.12, damage: 0.88, actionInterval: 1.12, ultInterval: 10.5 },
     2: { hp: 2.02, damage: 1.82, actionInterval: 0.77, ultInterval: 7.8 },
     3: { hp: 2.42, damage: 2.18, actionInterval: 0.68, ultInterval: 7.2 },
     4: { hp: 2.88, damage: 2.58, actionInterval: 0.60, ultInterval: 6.6 }
@@ -2119,81 +2112,90 @@ window.addEventListener('keydown', (e) => {
 }, true);
 
 window.addEventListener('keydown', (e) => {
-    // 브라우저가 처리해야 하는 F11은 게임 키 처리에서도 건드리지 않는다.
+    // F11은 브라우저가 직접 처리한다. 게임 입력이나 단축키 차단기가 가로채지 않는다.
     if (e.code === 'F11' || e.key === 'F11') return;
-    if (e.target && e.target.classList && (e.target.classList.contains('timer-admin-input') || e.target.classList.contains('timer-value-input'))) return;
+
+    // 키 재설정 중에는 입력을 우선 처리한다. 브라우저 예약 단축키는 키로 저장하지 않는다.
     if (currentlyBindingAction) { handleRebind(e); return; }
-    // 시작 화면에서 Enter를 누른 채 유지해도 자동 반복 입력이 공격/활 차징으로 이어지지 않게 한다.
-    // 이동은 keysPressed의 상태값으로 처리하므로 반복 keydown을 무시해도 이동에는 영향이 없다.
-    if (e.repeat) { e.preventDefault(); return; }
-    // 결과 화면에서 이름을 입력하며 누른 Enter는 재시작이 아니라 폼 제출에 사용한다.
-    if (e.code === 'Enter' && e.target && e.target.classList && e.target.classList.contains('record-name-input')) return;
+
+    const target = e.target;
+    const isEditableElement = !!(target && (
+        target.isContentEditable ||
+        (typeof target.matches === 'function' && target.matches('input, textarea, select')) ||
+        (typeof target.closest === 'function' && target.closest('[contenteditable="true"]'))
+    ));
+    // 숨겨진 결과/관리자 입력창에 포커스가 남아 있어도 게임 키가 막히지 않게 한다.
+    const isVisibleEditableTarget = isEditableElement && !!(target.getClientRects && target.getClientRects().length);
+    if (isVisibleEditableTarget) return;
+
+    // 반복 keydown도 눌림 상태를 갱신한다. 단, 공격/무기교체/점프 같은 단발 동작만 반복 방지한다.
+    keysPressed[e.code] = true;
+    const isFirstPress = !e.repeat;
+    const gameBoundCodes = [keyBindings.left, keyBindings.right, keyBindings.jump, keyBindings.attack, keyBindings.swap];
+    if (gameBoundCodes.includes(e.code) || ['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) {
+        e.preventDefault();
+    }
 
     if (e.code === 'Escape') {
-        // 로비(TITLE)에서는 ESC 단축키를 비활성화한다. 도움말/설정은 화면의 닫기 버튼으로 닫는다.
-        if (gameState === 'TITLE') {
-            e.preventDefault();
-            return;
-        }
-        if (gameState === 'PLAYING') {
-            e.preventDefault();
-            pauseGame();
-            return;
-        } else if (gameState === 'PAUSED') {
-            e.preventDefault();
-            resumeGame();
-            return;
-        }
+        if (!isFirstPress) return;
+        if (gameState === 'TITLE') return;
+        if (gameState === 'PLAYING') { pauseGame(); return; }
+        if (gameState === 'PAUSED') { resumeGame(); return; }
+        if (gameState === 'GAMEOVER' || gameState === 'VICTORY') { goHome(); return; }
     }
 
     if (gameState === 'TITLE' && modalHelp.style.display !== 'flex' && modalSettings.style.display !== 'flex') {
-        if (e.code === 'Enter' || e.code === 'Space') {
-            e.preventDefault();
-            startGame();
-            return;
-        }
-    }
-
-    if (gameState === 'GAMEOVER' || gameState === 'VICTORY') {
-        if (e.code === 'Enter') startGame();
-        if (e.code === 'Escape') goHome();
+        if (isFirstPress && (e.code === 'Enter' || e.code === 'Space')) startGame();
         return;
     }
 
-    keysPressed[e.code] = true;
+    if (gameState === 'GAMEOVER' || gameState === 'VICTORY') {
+        // 이름 입력 중 Enter는 폼 제출에 맡긴다.
+        if (e.code === 'Enter' && target && target.classList && target.classList.contains('record-name-input')) return;
+        if (isFirstPress && e.code === 'Enter') startGame();
+        return;
+    }
+
+    if (!isFirstPress) return;
 
     if (e.code === keyBindings.attack && gameState === 'PLAYING') {
         if (!player.isAttackKeyDown) {
-            if (player.weapon === 'bow' && Date.now() < player.bowNextAllowedAt) {
-                // 쿨다운 중 입력은 차징을 시작하지 않는다. 흰색 기준선을 넘긴 뒤 뒤늦게 발사되는 현상을 방지한다.
-                keysPressed[e.code] = false;
-                e.preventDefault();
-                return;
+            if (player.weapon === 'bow') {
+                if (Date.now() < player.bowNextAllowedAt || player.stunTimer > 0 || player.freezeTimer > 0) {
+                    keysPressed[e.code] = false;
+                    return;
+                }
+                player.isAttackKeyDown = true;
+                player.attackKeyPressedTime = Date.now();
+                player.bowChargeStartedAt = performance.now();
+                player.bowShotTriggered = false;
+            } else {
+                player.isAttackKeyDown = true;
+                player.attackKeyPressedTime = Date.now();
+                player.bowChargeStartedAt = 0;
+                player.tryPerformMeleeAttack();
             }
-            player.isAttackKeyDown = true;
-            player.attackKeyPressedTime = Date.now();
-            player.bowShotTriggered = false;
-            player.tryPerformMeleeAttack();
         }
     }
     if (e.code === keyBindings.swap && gameState === 'PLAYING') player.swapWeapon();
     if (e.code === keyBindings.jump && gameState === 'PLAYING') player.jump();
-    if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
 });
 
 window.addEventListener('keyup', (e) => {
     keysPressed[e.code] = false;
     if (e.code === keyBindings.attack) {
-        // 일시정지/레벨업 중 키를 놓아도 활 차징 상태가 남지 않는다.
         if (player.weapon === 'bow' && gameState === 'PLAYING' && player.isAttackKeyDown) player.releaseBowAttack();
         player.isAttackKeyDown = false;
         player.attackKeyPressedTime = 0;
+        player.bowChargeStartedAt = 0;
     }
 });
 
 window.addEventListener('blur', () => {
     for (const key in keysPressed) keysPressed[key] = false;
     player.isAttackKeyDown = false;
+    player.attackKeyPressedTime = 0;
+    player.bowChargeStartedAt = 0;
 });
 
 function drawPixelGrid(ctx, x, y, pSize, map, colorTable, flipX = false, overrideColor = null) {
@@ -2524,7 +2526,7 @@ const player = {
     hp: 500, maxHp: 500, whiteHp: 500,
     level: 1, xp: 0, nextXp: getXpRequirementForLevel(1),
     facing: 1, weapon: 'sword',
-    isAttackKeyDown: false, attackKeyPressedTime: 0, bowShotTriggered: false, lastBowShotAt: 0, bowNextAllowedAt: 0,
+    isAttackKeyDown: false, attackKeyPressedTime: 0, bowChargeStartedAt: 0, bowShotTriggered: false, lastBowShotAt: 0, bowNextAllowedAt: 0,
     swordSwingTimer: 0, swordCooldownTimer: 0,
     stunTimer: 0, freezeTimer: 0, moveAnimTimer: 0, slashTrails: [],
     knockbackTimer: 0, stunGuardTimer: 0, hurtInvulnTimer: 0,
@@ -2541,6 +2543,11 @@ const player = {
         const normalized = Math.max(0, Math.min(1, elapsedSeconds / this.getChargeTime()));
         return 1 - Math.pow(1 - normalized, 2);
     },
+    // 차징 시간은 performance.now() 기반으로 측정해 시스템 시각 변화와 입력 이벤트 지연의 영향을 줄인다.
+    getBowChargeElapsed() {
+        if (!this.bowChargeStartedAt) return 0;
+        return Math.max(0, (performance.now() - this.bowChargeStartedAt) / 1000);
+    },
     // 감속 곡선에서 흰색 기준선에 도달하는 데 필요한 실제 시간.
     getMinimumBowChargeTime() {
         const normalizedElapsed = 1 - Math.sqrt(1 - BOW_AUTO_FIRE_PROGRESS);
@@ -2555,7 +2562,7 @@ const player = {
         this.maxHp = 500; this.hp = 500; this.whiteHp = 500;
         this.level = 1; this.xp = 0; this.nextXp = getXpRequirementForLevel(1);
         this.weapon = 'sword'; this.facing = 1;
-        this.isAttackKeyDown = false; this.attackKeyPressedTime = 0; this.bowShotTriggered = false; this.lastBowShotAt = 0; this.bowNextAllowedAt = 0;
+        this.isAttackKeyDown = false; this.attackKeyPressedTime = 0; this.bowChargeStartedAt = 0; this.bowShotTriggered = false; this.lastBowShotAt = 0; this.bowNextAllowedAt = 0;
         for (const key in keysPressed) keysPressed[key] = false;
         this.swordCooldownTimer = 0; this.swordSwingTimer = 0;
         this.stunTimer = 0; this.freezeTimer = 0; this.moveAnimTimer = 0; this.maxJumps = 1; this.jumpsLeft = 1;
@@ -2589,12 +2596,12 @@ const player = {
         if (this.stunGuardTimer > 0) this.stunGuardTimer = Math.max(0, this.stunGuardTimer - dt);
         if (this.hurtInvulnTimer > 0) this.hurtInvulnTimer = Math.max(0, this.hurtInvulnTimer - dt);
 
-        // 활은 흰색 기준선(차징 약 28%)에 도달한 첫 프레임에 자동 발사한다.
-        // 쿨다운 중 새 입력은 keydown에서 받지 않으므로 차징을 마친 뒤 수 초 기다리는 일이 없다.
+        // 활은 monotonic clock 기준으로 차징한다. 프레임 업데이트가 한 번 지나치더라도
+        // 흰색 기준선에 도달한 첫 업데이트에서 반드시 발사하고, 키를 놓는 순간에도 재확인한다.
         if (this.weapon === 'bow' && this.isAttackKeyDown && !this.bowShotTriggered && this.stunTimer <= 0 && this.freezeTimer <= 0) {
-            const chargeElapsed = (Date.now() - this.attackKeyPressedTime) / 1000;
+            const chargeElapsed = this.getBowChargeElapsed();
             if (chargeElapsed >= this.getMinimumBowChargeTime() && Date.now() >= this.bowNextAllowedAt) {
-                this.releaseBowAttack();
+                this.fireBowArrow(chargeElapsed);
             }
         }
 
@@ -2672,15 +2679,15 @@ const player = {
 
     releaseBowAttack() {
         if (this.weapon !== 'bow' || this.bowShotTriggered || this.stunTimer > 0 || this.freezeTimer > 0) return false;
+        const chargeDuration = this.getBowChargeElapsed();
+        if (chargeDuration < this.getMinimumBowChargeTime()) return false;
+        return this.fireBowArrow(chargeDuration);
+    },
+    fireBowArrow(chargeDuration = this.getBowChargeElapsed()) {
+        if (this.weapon !== 'bow' || this.bowShotTriggered || this.stunTimer > 0 || this.freezeTimer > 0) return false;
         const now = Date.now();
-        const chargeDuration = Math.max(0, (now - this.attackKeyPressedTime) / 1000);
-        // 흰색 기준선에 도달하면 update()에서 자동 발사하며, 키를 그 전에 놓으면 발사하지 않는다.
-        const minChargeSeconds = this.getMinimumBowChargeTime();
-        if (chargeDuration < minChargeSeconds) return false;
-        // 다음 발사 가능 시각을 별도 잠금값으로 관리해 입력 반복/키 이벤트 중복에도 연사를 방지한다.
-        if (now < this.bowNextAllowedAt) return false;
+        if (chargeDuration < this.getMinimumBowChargeTime() || now < this.bowNextAllowedAt) return false;
 
-        // 자동 조준은 레벨업에서 '활 자동 조준'을 획득한 경우에만 활에 적용된다.
         const aimTarget = this.upgrades.bowAutoAim > 0 ? this.getNearestBowTarget() : null;
         if (aimTarget) {
             this.facing = (aimTarget.x + aimTarget.width / 2) >= (this.x + this.width / 2) ? 1 : -1;
@@ -2689,7 +2696,6 @@ const player = {
         const chargeRatio = this.getChargeProgress(chargeDuration);
         const isFullCharge = chargeRatio >= 1.0;
         const unchargedDamage = 14 + (this.upgrades.rangedDmg * 4);
-        // 자동 발사 기준에서는 완전 차징 피해의 일부만 반영해 활의 순간 화력을 억제한다.
         const finalDamage = isFullCharge
             ? this.getRangedDamage()
             : unchargedDamage + (this.getRangedDamage() - unchargedDamage) * chargeRatio * 0.55;
@@ -2699,6 +2705,7 @@ const player = {
         this.bowShotTriggered = true;
         this.isAttackKeyDown = false;
         this.attackKeyPressedTime = 0;
+        this.bowChargeStartedAt = 0;
         if (typeof GameAudio !== 'undefined') GameAudio.sfx('bow');
         projectiles.push(new PixelArrow(
             this.x + (this.facing === 1 ? this.width + 8 : -8),
@@ -2872,7 +2879,7 @@ const player = {
         } else if (this.weapon === 'bow') {
             let chargeRatio = 0;
             if (this.isAttackKeyDown) {
-                chargeRatio = this.getChargeProgress((Date.now() - this.attackKeyPressedTime) / 1000);
+                chargeRatio = this.getChargeProgress(this.getBowChargeElapsed());
             }
 
             const handX = isRight ? px + 24 : px + 8;
@@ -2938,7 +2945,7 @@ const player = {
                 const barY = Math.round(this.y - 6); // 게이지를 기존 위치보다 6px 아래로 이동
                 const minChargeSeconds = this.getMinimumBowChargeTime();
                 const minChargeRatio = BOW_AUTO_FIRE_PROGRESS;
-                const chargeElapsed = (Date.now() - this.attackKeyPressedTime) / 1000;
+                const chargeElapsed = this.getBowChargeElapsed();
                 const cooldownReady = Date.now() >= this.bowNextAllowedAt;
                 const canFire = chargeElapsed >= minChargeSeconds && cooldownReady;
                 ctx.fillStyle = 'rgba(0,0,0,0.88)';
@@ -4562,7 +4569,7 @@ function onBossDefeated() {
         ngPlusClearCount += 1;
         finalRunElapsedMs = Math.floor(runElapsedMs);
         finalRunRemainingMs = Math.max(0, Math.floor(countdownRemainingMs));
-        persistCountdownRemaining();
+        persistCountdownRemaining('campaign-clear');
         gameState = 'VICTORY';
         document.getElementById('victory-run-time').innerText = `완주 시간: ${formatRunTime(finalRunElapsedMs)}`;
         const victoryRemainingEl = document.getElementById('victory-countdown-remaining');
@@ -4634,6 +4641,7 @@ function continueNewGamePlus() {
     player.isGrounded = true;
     player.isAttackKeyDown = false;
     player.attackKeyPressedTime = 0;
+    player.bowChargeStartedAt = 0;
     player.bowShotTriggered = false;
     player.lastBowShotAt = 0;
     player.bowNextAllowedAt = 0;
@@ -4658,7 +4666,7 @@ function continueNewGamePlus() {
     pendingLevelUps = 0;
     finalRunElapsedMs = 0;
     finalRunRemainingMs = 0;
-    persistCountdownRemaining(); // 이전 회차 종료 시점의 남은 제한 시간을 이어받는다.
+    persistCountdownRemaining('ngplus-start'); // 이전 회차 종료 시점의 남은 제한 시간을 이어받는다.
     activeResultRequestId = '';
     if (!currentRunRequestId) currentRunRequestId = makeRecordRequestId();
 
@@ -4787,7 +4795,7 @@ function updateGameWorld(dt) {
     if (countdownRemainingMs <= 0) {
         countdownExpired = true;
         finalRunRemainingMs = 0;
-        persistCountdownRemaining();
+        persistCountdownRemaining('timer-expired');
         checkpointActiveRun();
         updateCountdownHud();
         pauseGame(true);
@@ -4799,8 +4807,12 @@ function updateGameWorld(dt) {
     runCheckpointAccumulator += dt;
     if (runCheckpointAccumulator >= 0.75) {
         runCheckpointAccumulator = 0;
-        persistCountdownRemaining();
         checkpointActiveRun();
+    }
+    countdownPersistAccumulator += dt;
+    if (countdownPersistAccumulator >= 0.35) {
+        countdownPersistAccumulator = 0;
+        persistCountdownRemaining('play-autosave');
     }
     if (runTimerUiAccumulator >= 0.05) {
         const timerValue = document.getElementById('run-timer-value');
@@ -5049,7 +5061,7 @@ document.getElementById('btn-apply-timer').addEventListener('click', () => {
         countdownRemainingMs = newDurationMs;
         countdownExpired = newDurationMs <= 0;
     }
-    persistCountdownRemaining();
+    persistCountdownRemaining('admin-setting');
     updateCountdownHud();
     document.getElementById('timer-admin-feedback').textContent = newDurationMs === 0
         ? '00:00으로 적용되었습니다. 제한 시간을 설정해야 게임을 시작하거나 재개할 수 있습니다.'
@@ -5092,18 +5104,33 @@ function formatCountdownTime(milliseconds) {
     return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
-function persistCountdownRemaining() {
-    // 현재 남은 카운트다운을 별도 기록에서 다시 불러오는 대신,
-    // 이 순간의 남은 값을 게임의 실제 제한시간 설정값으로 즉시 적용한다.
-    // 따라서 사망·일시정지·클리어·로비 복귀 시 관리자 시간 입력값도 남은 시간으로 바뀐다.
-    const appliedRemainingMs = Math.max(0, Math.floor(Number(countdownRemainingMs) || 0));
+function persistCountdownRemaining(reason = 'checkpoint') {
+    // 단일 저장 지점을 통해 모든 종료·중단 경로가 같은 현재 남은 시간을 즉시 제한시간 값으로 적용한다.
+    // 저장은 Google Sheets와 무관하게 이 브라우저/현재 실행 주소의 localStorage에 동기적으로 기록한다.
+    const appliedRemainingMs = Math.max(0, Math.min(86400000, Math.floor(Number(countdownRemainingMs) || 0)));
     countdownRemainingMs = appliedRemainingMs;
     configuredCountdownMs = appliedRemainingMs;
+    const state = {
+        version: 2,
+        configuredMs: appliedRemainingMs,
+        remainingMs: appliedRemainingMs,
+        hasRun: !!countdownHasRun,
+        savedAt: Date.now(),
+        source: String(reason || 'checkpoint').slice(0, 32)
+    };
     try {
-        localStorage.setItem(COUNTDOWN_STORAGE_KEY, String(configuredCountdownMs));
-        localStorage.setItem(COUNTDOWN_REMAINING_STORAGE_KEY, String(countdownRemainingMs));
+        // canonical v2를 먼저 쓰고, 이전 빌드 호환용 키도 함께 갱신한다.
+        localStorage.setItem(COUNTDOWN_STATE_STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(COUNTDOWN_STORAGE_KEY, String(appliedRemainingMs));
+        localStorage.setItem(COUNTDOWN_REMAINING_STORAGE_KEY, String(appliedRemainingMs));
         localStorage.setItem(COUNTDOWN_HAS_RUN_KEY, countdownHasRun ? '1' : '0');
-    } catch (_) {}
+        const verified = readCountdownStateFromStorage();
+        const ok = !!verified && verified.configuredMs === appliedRemainingMs &&
+            verified.remainingMs === appliedRemainingMs && verified.hasRun === !!countdownHasRun;
+        return ok;
+    } catch (error) {
+        return false;
+    }
 }
 
 function updateCountdownHud() {
@@ -5115,27 +5142,14 @@ function updateCountdownHud() {
     const text = hasValidLimit ? formatCountdownTime(Math.max(0, countdownRemainingMs)) : '00:00';
     if (value) value.textContent = text;
     if (hud) hud.classList.toggle('timer-warning', !canStart || countdownRemainingMs <= 30000);
-    const lobbySummary = document.getElementById('lobby-timer-summary');
     const timerWarning = document.getElementById('lobby-timer-warning');
     const startButton = document.getElementById('btn-start-game');
-    if (lobbySummary) {
-        if (!hasValidLimit) {
-            lobbySummary.textContent = '현재 제한 시간: 00:00 · 시간 설정 전에는 게임을 시작할 수 없습니다.';
-        } else if (countdownHasRun) {
-            lobbySummary.textContent = hasTimeLeft
-                ? `남은 제한 시간: ${formatCountdownTime(countdownRemainingMs)} · 현재 제한 시간은 이전 종료 시 남은 시간으로 즉시 변경되었습니다.`
-                : '남은 제한 시간: 00:00 · 관리자 메뉴에서 시간을 다시 설정해야 합니다.';
-        } else {
-            lobbySummary.textContent = `설정 제한 시간: ${formatCountdownTime(configuredCountdownMs)}`;
-        }
-    }
     if (timerWarning) {
-        timerWarning.hidden = canStart;
-        timerWarning.textContent = canStart
-            ? ''
-            : (!hasValidLimit
-                ? '제한 시간이 00:00입니다. 관리자 메뉴에서 제한 시간을 설정해야 게임을 시작할 수 있습니다.'
-                : '남은 제한 시간이 00:00입니다. 관리자 메뉴에서 시간을 다시 설정해야 게임을 시작할 수 있습니다.');
+        const isZeroTime = !hasValidLimit || (countdownHasRun && !hasTimeLeft);
+        timerWarning.hidden = !isZeroTime;
+        timerWarning.textContent = isZeroTime
+            ? '제한시간이 00:00입니다. 메니저에게 요청하시면 게임을 시작할 수 있습니다.'
+            : '';
     }
     if (startButton) {
         startButton.disabled = !canStart;
@@ -5211,11 +5225,9 @@ function createLobbyRecordRow(record, index) {
     nameLine.append(name);
     const clearCount = Math.max(0, Math.floor(Number(record.clearCount) || 0));
     if (clearCount > 0) {
-        const badge = document.createElement('span');
-        badge.className = `record-ohora-badge ohora-tier-${Math.min(3, clearCount)}`;
-        badge.textContent = `오호라 ${clearCount}회`;
-        badge.title = `세 번째 보스 클리어 ${clearCount}회`;
-        nameLine.append(badge);
+        name.classList.add('ohora-name-frame', `ohora-tier-${Math.min(3, clearCount)}`);
+        name.title = '오호라 클리어 기록';
+        name.setAttribute('aria-label', `${record.name} · 오호라 클리어 기록`);
     }
     const time = document.createElement('span');
     time.className = 'record-time';
@@ -5228,7 +5240,6 @@ function createLobbyRecordRow(record, index) {
 function renderLobbyRecords() {
     const list = document.getElementById('lobby-record-list');
     const viewport = document.getElementById('lobby-record-viewport');
-    const source = document.getElementById('lobby-record-source');
     if (!list) return;
     const renderToken = ++leaderboardRenderToken;
     const preservedScrollTop = viewport ? viewport.scrollTop : 0;
@@ -5236,7 +5247,7 @@ function renderLobbyRecords() {
     const sorted = [...leaderboardRecords].sort((a, b) => {
         const aMs = Number.isFinite(Number(a.timeMs)) ? Number(a.timeMs) : parseRunTimeMs(a.time);
         const bMs = Number.isFinite(Number(b.timeMs)) ? Number(b.timeMs) : parseRunTimeMs(b.time);
-        return (bMs - aMs) || String(b.date || '').localeCompare(String(a.date || ''));
+        return (Math.floor(Number(b.clearCount) || 0) - Math.floor(Number(a.clearCount) || 0)) || (bMs - aMs) || String(b.date || '').localeCompare(String(a.date || ''));
     }).slice(0, 10);
 
     // 서버가 한 번에 반환한 TOP 10 전체를 즉시 표시합니다.
@@ -5258,16 +5269,6 @@ function renderLobbyRecords() {
     }
     restoreScroll();
     requestAnimationFrame(restoreScroll);
-
-    if (source) {
-        const baseStatus = (isGoogleSheetsConfigured() ? GOOGLE_SHEETS_WEB_APP_URL.trim() : '')
-            ? `GLOBAL TOP 10 · 전체 ${leaderboardTotalRecords.toLocaleString('ko-KR')}개 기록 · 3초마다 TOP 10 전체 조회 · 저장 요청은 이용자별 0~5초 무작위 지연`
-            : '로컬 미리보기 · 전체 공유 랭킹은 구글 시트 연결 후 이용 가능';
-        const statusParts = [baseStatus];
-        if (leaderboardLoadError) statusParts.push(`불러오기 오류: ${leaderboardLoadError}`);
-        if (recordUploadStatus) statusParts.push(recordUploadStatus);
-        source.textContent = statusParts.join(' · ');
-    }
 }
 
 function saveConfirmedSheetRecord(record) {
@@ -5508,7 +5509,7 @@ function loadSheetLeaderboard() {
                 }).filter(Boolean);
 
                 leaderboardRecords = normalized
-                    .sort((a, b) => (b.timeMs - a.timeMs) || String(b.date || '').localeCompare(String(a.date || '')))
+                    .sort((a, b) => ((Math.floor(Number(b.clearCount) || 0) - Math.floor(Number(a.clearCount) || 0)) || (b.timeMs - a.timeMs) || String(b.date || '').localeCompare(String(a.date || '')) ))
                     .slice(0, 10);
                 const total = payload && !Array.isArray(payload) ? Number(payload.totalRecords) : NaN;
                 leaderboardTotalRecords = Number.isFinite(total) && total >= 0 ? total : normalized.length;
@@ -5635,7 +5636,7 @@ async function postRunRecordToSheetNow(record) {
                     clearCount: Math.max(0, Math.floor(Number(record.clearCount) || 0))
                 };
                 leaderboardRecords = [...leaderboardRecords, savedRecord]
-                    .sort((a, b) => (b.timeMs - a.timeMs) || String(b.date || '').localeCompare(String(a.date || '')))
+                    .sort((a, b) => ((Math.floor(Number(b.clearCount) || 0) - Math.floor(Number(a.clearCount) || 0)) || (b.timeMs - a.timeMs) || String(b.date || '').localeCompare(String(a.date || '')) ))
                     .slice(0, 10);
                 leaderboardTotalRecords = Math.max(leaderboardTotalRecords + 1, leaderboardRecords.length);
                 renderLobbyRecords();
@@ -5786,7 +5787,7 @@ function submitPauseRunRecord(formEvent) {
     if (gameState !== 'PAUSED') return;
     finalRunElapsedMs = Math.max(0, Math.floor(runElapsedMs));
     finalRunRemainingMs = Math.max(0, Math.floor(countdownRemainingMs));
-    persistCountdownRemaining();
+    persistCountdownRemaining('pause-record-save');
     const snapshot = addPendingRunRecord(makeRunRecordSnapshot('pause-save'));
     activeResultRequestId = snapshot ? snapshot.requestId : '';
     submitRunRecord(formEvent, 'pause-record-name', 'pause-record-note');
@@ -5811,7 +5812,7 @@ function startGame() {
         !Number.isFinite(firstRunDuration) || firstRunDuration <= 0) {
         countdownRemainingMs = Math.max(0, Number.isFinite(firstRunDuration) ? firstRunDuration : 0);
         countdownExpired = true;
-        persistCountdownRemaining();
+        persistCountdownRemaining('start-blocked');
         updateCountdownHud();
         const warning = document.getElementById('lobby-timer-warning');
         if (warning) {
@@ -5846,7 +5847,8 @@ function startGame() {
     countdownExpired = countdownRemainingMs <= 0;
     countdownHasRun = true;
     finalRunRemainingMs = countdownRemainingMs;
-    persistCountdownRemaining();
+    persistCountdownRemaining('game-start');
+    countdownPersistAccumulator = 0;
     updateCountdownHud();
     const runTimerValue = document.getElementById('run-timer-value');
     if (runTimerValue) runTimerValue.textContent = '00:00.000';
@@ -5885,7 +5887,7 @@ function pauseGame(autoTimer = false) {
     if (gameState !== 'PLAYING') return;
     gameState = 'PAUSED';
     finalRunRemainingMs = Math.max(0, Math.floor(countdownRemainingMs));
-    persistCountdownRemaining();
+    persistCountdownRemaining('pause');
     checkpointActiveRun();
     fixedStepAccumulator = 0;
     // 공격 키를 누른 채 일시정지해도 재개 후 과거 차징이 발사되지 않게 정리한다.
@@ -5924,7 +5926,7 @@ function endGame() {
     GameAudio.stop();
     finalRunElapsedMs = Math.floor(runElapsedMs);
     finalRunRemainingMs = Math.max(0, Math.floor(countdownRemainingMs));
-    persistCountdownRemaining();
+    persistCountdownRemaining('death');
     const remainingEl = document.getElementById('final-countdown-remaining');
     if (remainingEl) remainingEl.textContent = `남은 제한 시간: ${formatCountdownTime(finalRunRemainingMs)}`;
     activeResultRequestId = finalizeActiveRunRecord('death').requestId;
@@ -5949,7 +5951,7 @@ function exitPausedRunToResults() {
     GameAudio.stop();
     finalRunElapsedMs = Math.max(0, Math.floor(runElapsedMs));
     finalRunRemainingMs = Math.max(0, Math.floor(countdownRemainingMs));
-    persistCountdownRemaining();
+    persistCountdownRemaining('pause-exit');
     const remainingEl = document.getElementById('final-countdown-remaining');
     if (remainingEl) remainingEl.textContent = `남은 제한 시간: ${formatCountdownTime(finalRunRemainingMs)}`;
     activeResultRequestId = finalizeActiveRunRecord('exit').requestId;
@@ -5997,8 +5999,8 @@ function goHome() {
     renderLobbyRecords();
     renderPendingRunReminder();
     loadSheetLeaderboard();
+    persistCountdownRemaining('lobby-return');
     updateCountdownHud();
-    persistCountdownRemaining();
     if (pendingGameUpdate) applyPendingGameUpdate();
 }
 
@@ -6196,19 +6198,26 @@ document.querySelectorAll('.key-btn').forEach(btn => {
 
 function handleRebind(e) {
     if (!currentlyBindingAction) return;
-    e.preventDefault();
     const action = currentlyBindingAction;
-    keyBindings[action] = e.code;
-
-    let displayLabel = e.code.replace('Key', '');
-    if (e.code === 'Space') displayLabel = 'Space';
-    if (e.code === 'Enter') displayLabel = 'Enter';
-
     const btn = document.querySelector(`.key-btn[data-action="${action}"]`);
-    if (btn) {
-        btn.classList.remove('binding');
-        btn.innerText = displayLabel;
+
+    // F11은 브라우저 전체 화면 키로 예약한다. 게임 조작 키로 배정하지 않는다.
+    const reservedFunctionKeys = ['F5', 'F6', 'F11', 'F12'];
+    if (reservedFunctionKeys.includes(e.code) || e.ctrlKey || e.metaKey || e.altKey) {
+        if (btn) {
+            btn.classList.remove('binding');
+            btn.textContent = keyBindings[action] ? getKeyDisplayLabel(keyBindings[action]) : '다시 설정';
+        }
+        currentlyBindingAction = null;
+        return;
     }
+
+    e.preventDefault();
+    keyBindings[action] = e.code;
+    try { localStorage.setItem(KEY_BINDINGS_STORAGE_KEY, JSON.stringify(keyBindings)); }
+    catch (error) { console.warn('키 설정 저장 실패:', error); }
+    refreshKeyBindingLabels();
+    if (btn) btn.classList.remove('binding');
     currentlyBindingAction = null;
 }
 
@@ -6387,16 +6396,19 @@ window.addEventListener('focus', () => {
     }
 });
 document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { persistCountdownRemaining(); checkpointActiveRun(); }
+    if (document.hidden) { persistCountdownRemaining('visibility-hidden'); checkpointActiveRun(); }
     if (!document.hidden && gameState === 'TITLE') {
         checkGameUpdateSignal();
         loadSheetLeaderboard();
     }
 });
-window.addEventListener('pagehide', () => { persistCountdownRemaining(); checkpointActiveRun(); });
-window.addEventListener('beforeunload', () => { persistCountdownRemaining(); checkpointActiveRun(); });
+window.addEventListener('pagehide', () => { persistCountdownRemaining('pagehide'); checkpointActiveRun(); });
+window.addEventListener('beforeunload', () => { persistCountdownRemaining('beforeunload'); checkpointActiveRun(); });
+window.addEventListener('freeze', () => { persistCountdownRemaining('page-freeze'); checkpointActiveRun(); });
 
 restoreInterruptedRunCheckpoint();
+// v2 canonical 상태가 없는 구버전 이용자는 기존 duration/remaining 키를 읽어 한 번 즉시 이관한다.
+if (!INITIAL_COUNTDOWN_STATE) persistCountdownRemaining('legacy-migration');
 updateCountdownHud();
 renderLobbyRecords();
 renderPendingRunReminder();
