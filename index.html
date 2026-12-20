@@ -1910,7 +1910,7 @@
         <form autocomplete="off" class="result-entry-form" id="gameover-record-form">
             <label for="gameover-record-name">기록을 남길 이름</label>
             <div class="result-entry-controls">
-                <input class="record-name-input" id="gameover-record-name" type="text" maxlength="16" autocomplete="new-password" placeholder="이름 입력 후 Enter" required autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
+                <input class="record-name-input" id="gameover-record-name" type="text" maxlength="16" name="pixelarc_gameover_player_entry" autocomplete="new-password" autocorrect="off" aria-autocomplete="none" data-form-type="other" readonly placeholder="이름 입력 후 Enter" required autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
                 <button class="btn btn-start" type="submit">기록 저장</button>
             </div>
             <p class="result-entry-note" id="gameover-record-note">Enter를 누르면 기록을 저장하고 로비로 돌아갑니다.</p>
@@ -1937,7 +1937,7 @@
         <form autocomplete="off" class="result-entry-form" id="victory-record-form" style="display:none">
             <label for="victory-record-name">클리어 기록을 남길 이름</label>
             <div class="result-entry-controls">
-                <input class="record-name-input" id="victory-record-name" type="text" maxlength="16" autocomplete="new-password" placeholder="이름 입력 후 Enter" required autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
+                <input class="record-name-input" id="victory-record-name" type="text" maxlength="16" name="pixelarc_victory_player_entry" autocomplete="new-password" autocorrect="off" aria-autocomplete="none" data-form-type="other" readonly placeholder="이름 입력 후 Enter" required autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
                 <button class="btn btn-start" type="submit">기록 저장</button>
             </div>
             <p class="result-entry-note" id="victory-record-note">클리어 횟수가 함께 랭킹에 저장됩니다.</p>
@@ -1957,7 +1957,7 @@
                 <form autocomplete="off" class="result-entry-form" id="pause-record-form">
                     <label for="pause-record-name">현재 기록을 저장하고 로비로 나가기</label>
                     <div class="result-entry-controls">
-                        <input class="record-name-input" id="pause-record-name" type="text" maxlength="16" autocomplete="new-password" placeholder="이름 입력 후 Enter" required autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
+                        <input class="record-name-input" id="pause-record-name" type="text" maxlength="16" name="pixelarc_pause_player_entry" autocomplete="new-password" autocorrect="off" aria-autocomplete="none" data-form-type="other" readonly placeholder="이름 입력 후 Enter" required autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
                         <button class="btn btn-start" type="submit">기록 저장 후 나가기</button>
                     </div>
                     <p class="result-entry-note" id="pause-record-note">게임 오버 화면과 동일하게 이름을 입력하면 현재 생존 시간이 랭킹에 저장됩니다.</p>
@@ -2237,7 +2237,7 @@ function isGoogleSheetsConfigured() {
     return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(value) && !value.includes('PASTE_NEW_');
 }
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.57';
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.59';
 const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 3000; // GitHub version.json을 3초마다 확인
 const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 1200; // 동시 접속자의 버전 확인 요청이 한 시점에 몰리지 않도록 분산
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
@@ -5484,10 +5484,10 @@ function createLobbyRecordRow(record, index) {
         name.setAttribute('aria-label', `${record.name} · 오호라 클리어 기록`);
     }
 
-    // 칭호는 Google Sheets G열에서 내려온 값만 표시합니다. 입력 UI나 게임 측 설정은 없습니다.
+    // 칭호는 Google Sheets G열에서 내려온 값만 표시합니다. 입력 UI나 게임 측 설정은 없습니다. 쉼표(,)만 개별 칭호 구분자로 사용합니다.
     const rawTitles = Array.isArray(record.titles)
         ? record.titles
-        : String(record.title || '').split(/[|\n]+/);
+        : String(record.title || '').split(',');
     const titles = [...new Set(rawTitles.map(value => String(value || '').trim()).filter(Boolean))];
     const titleSlot = document.createElement('span');
     titleSlot.className = 'record-titles';
@@ -5661,7 +5661,11 @@ function renderPendingRunReminder() {
         nameInput.type = 'text';
         nameInput.className = 'pending-record-name';
         nameInput.maxLength = 16;
-        nameInput.autocomplete = 'new-password';
+        nameInput.autocomplete = 'off';
+        nameInput.name = `pixelarc_pending_player_entry_${index}`;
+        nameInput.setAttribute('autocorrect', 'off');
+        nameInput.setAttribute('aria-autocomplete', 'none');
+        nameInput.setAttribute('data-form-type', 'other');
         nameInput.placeholder = '기록 이름 입력';
         nameInput.setAttribute('aria-label', `${index + 1}번 대기 기록 이름`);
         nameInput.autocapitalize = 'off';
@@ -5953,7 +5957,7 @@ function loadSheetLeaderboard() {
                     if (!name || !timeText || !Number.isFinite(parsedMs) || parsedMs < 0 || parsedMs === Number.MAX_SAFE_INTEGER) return null;
                     const rawTitles = Array.isArray(row.titles)
                         ? row.titles
-                        : String(row.title || '').split(/[|\n]+/);
+                        : String(row.title || '').split(',');
                     const titles = [...new Set(rawTitles.map(value => String(value || '').trim()).filter(Boolean))];
                     return {
                         name,
@@ -6011,9 +6015,11 @@ function requestSheetRecordUpload(record) {
     return new Promise(resolve => {
         const callbackName = `__pixelArenaUpload_${Date.now()}_${Math.floor(Math.random() * 1e9)}`;
         const script = document.createElement('script');
+        script.async = true;
+        script.referrerPolicy = 'no-referrer';
         let settled = false;
         const timeoutId = setTimeout(() => finish({
-            ok: false, retryable: true, error: '서버 응답 시간 초과'
+            ok: false, retryable: true, error: '저장 응답이 15초 안에 오지 않았습니다. Apps Script 최신 배포 여부와 웹 앱 접근 권한(모든 사용자)을 확인해 주세요.'
         }), 15000);
 
         const finish = result => {
@@ -6045,8 +6051,8 @@ function requestSheetRecordUpload(record) {
             window.setTimeout(() => {
                 if (!settled) finish({
                     ok: false,
-                    retryable: false,
-                    error: '서버 응답은 도착했지만 JSONP 저장 확인 응답이 없습니다. Apps Script 배포 버전과 callback 응답 형식을 확인하세요.'
+                    retryable: true,
+                    error: 'Apps Script 페이지는 열렸지만 저장 콜백이 실행되지 않았습니다. Apps Script AL v59로 코드를 교체하고 웹 앱을 새 버전으로 재배포했는지 확인해 주세요.'
                 });
             }, 0);
         };
@@ -6075,7 +6081,7 @@ function requestSheetRecordUpload(record) {
 async function postRunRecordToSheetNow(record) {
     if (!isGoogleSheetsConfigured()) return false;
 
-    const maxAttempts = 4;
+    const maxAttempts = 3;
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
         updateRecordUploadStatus(attempt === 0 ? '구글 시트에 기록 저장 중…' : '서버 혼잡 · 다시 연결 중…');
         const result = await requestSheetRecordUpload(record);
@@ -6127,25 +6133,16 @@ async function postRunRecordToSheetNow(record) {
             return false;
         }
 
-        await waitMs(Math.min(5000, 500 * Math.pow(2, attempt)) + Math.floor(Math.random() * 800));
+        await waitMs(600 * Math.pow(2, attempt));
     }
     return false;
 }
 
-// 저장만 이용자별로 0~5초 무작위 분산하고, 이 브라우저 안에서도 한 건씩 순차 처리합니다.
-// 서버 측 ScriptLock도 유지되어 서로 다른 이용자의 동시 요청 역시 한 건씩 저장됩니다.
-const RECORD_UPLOAD_RANDOM_DELAY_MAX_MS = 5000;
+// 이 브라우저 안에서는 저장 요청을 순서대로 처리합니다.
+// 서버의 ScriptLock이 여러 이용자의 동시 저장도 직렬화하므로 임의 대기 시간은 두지 않습니다.
 let recordUploadQueue = Promise.resolve();
 function postRunRecordToSheet(record) {
-    const queuedUpload = recordUploadQueue.then(async () => {
-        const randomDelayMs = Math.floor(Math.random() * (RECORD_UPLOAD_RANDOM_DELAY_MAX_MS + 1));
-        if (randomDelayMs > 0) {
-            updateRecordUploadStatus(`동시 저장 요청 분산 중 · ${(randomDelayMs / 1000).toFixed(1)}초 대기`);
-            await waitMs(randomDelayMs);
-        }
-        return postRunRecordToSheetNow(record);
-    });
-    // 이전 요청의 예외가 뒤에 대기한 기록의 저장을 막지 않도록 큐를 복구합니다.
+    const queuedUpload = recordUploadQueue.then(() => postRunRecordToSheetNow(record));
     recordUploadQueue = queuedUpload.catch(error => {
         console.warn('기록 저장 큐 오류:', error);
         return false;
@@ -6155,34 +6152,44 @@ function postRunRecordToSheet(record) {
 
 const pendingRecordSubmissions = new Map();
 
-async function submitRunRecord(formEvent, inputId, noteId) {
-    formEvent.preventDefault();
+async function submitRunRecord(formEvent, inputId, noteId, forcedSnapshot = null) {
+    if (formEvent && typeof formEvent.preventDefault === 'function') formEvent.preventDefault();
     const input = document.getElementById(inputId);
     const note = document.getElementById(noteId);
-    const form = formEvent.currentTarget || input?.form;
+    const form = input?.form || (formEvent?.currentTarget?.tagName === 'FORM' ? formEvent.currentTarget : null);
     const submitButton = form?.querySelector('button[type="submit"]');
+    if (form?.dataset.submitting === 'true') return false;
+
     const name = String(input?.value || '').trim().replace(/[<>]/g, '').slice(0, 16);
     if (!name) {
         if (note) note.textContent = '이름을 입력해 주세요.';
         input?.focus();
-        return;
+        return false;
     }
 
     let record = pendingRecordSubmissions.get(inputId);
-    if (record) {
-        if (record.name !== name) {
+    if (record && record.name !== name) {
+        // 서버 응답이 불확실했던 재시도에서 요청 ID와 원본 플레이 기록은 보존하고 이름만 갱신합니다.
+        const retrySnapshot = findPendingRunRecord(record.requestId) || forcedSnapshot;
+        if (retrySnapshot) {
+            record = buildNamedRecord(name, retrySnapshot);
+            pendingRecordSubmissions.set(inputId, record);
+        } else {
             if (input) input.value = record.name;
-            if (note) note.textContent = '이전 저장 요청을 안전하게 재시도하기 위해 이름을 기존 제출값으로 복원했습니다.';
+            if (note) note.textContent = '이전 저장 요청의 확인이 끝나지 않았습니다. 기존 이름으로 먼저 확인해 주세요.';
+            return false;
         }
-    } else {
-        let snapshot = null;
-        if (inputId === 'pause-record-name') {
+    }
+
+    if (!record) {
+        let snapshot = forcedSnapshot;
+        if (!snapshot && inputId === 'pause-record-name') {
             snapshot = findPendingRunRecord(activeResultRequestId);
             if (!snapshot) {
                 snapshot = addPendingRunRecord(makeRunRecordSnapshot('pause-save'));
                 activeResultRequestId = snapshot ? snapshot.requestId : '';
             }
-        } else {
+        } else if (!snapshot) {
             snapshot = findPendingRunRecord(activeResultRequestId) || findPendingRunRecord();
             if (!snapshot && finalRunElapsedMs > 0) {
                 snapshot = addPendingRunRecord({
@@ -6190,76 +6197,130 @@ async function submitRunRecord(formEvent, inputId, noteId) {
                     timeMs: Math.max(0, Math.floor(finalRunElapsedMs)),
                     date: localDateTimeText(new Date()),
                     score: Math.max(0, Math.floor(Number(score) || 0)),
-                    level: Math.max(1, Math.floor(Number(player.level) || 1)),
-                    stage: Math.max(1, Math.floor(Number(currentStage) || 1)),
+                    mobKills: Math.max(0, Math.floor(Number(score) || 0)),
+                    level: getCumulativeLevelNumber(),
+                    maxLevel: getCumulativeLevelNumber(),
+                    stage: getCumulativeStageNumber(),
+                    maxStage: getCumulativeStageNumber(),
                     clearCount: Math.max(0, Math.floor(Number(ngPlusClearCount) || 0)),
                     reason: 'result'
                 });
             }
         }
         if (!snapshot) {
-            if (note) note.textContent = '저장할 플레이 기록을 찾지 못했습니다. 현재 시간이 유지되도록 로비의 저장 대기 기록을 확인해 주세요.';
-            return;
+            if (note) note.textContent = '저장할 플레이 기록을 찾지 못했습니다. 로비의 저장 대기 기록을 확인해 주세요.';
+            return false;
         }
         record = buildNamedRecord(name, snapshot);
         pendingRecordSubmissions.set(inputId, record);
     }
 
+    if (form) form.dataset.submitting = 'true';
     if (submitButton) submitButton.disabled = true;
-    if (note) note.textContent = '구글 시트에 기록 저장 중입니다. 저장 확인 후 로비로 이동합니다.';
+    if (note) note.textContent = 'Google Sheets에 저장 요청을 전송했습니다. 서버의 완료 응답을 기다리는 중입니다…';
 
     if (!isGoogleSheetsConfigured()) {
-        updateRecordUploadStatus('새 랭킹보드 웹 앱 주소가 설정되지 않아 기록을 저장할 수 없습니다.');
-        if (note) note.textContent = '새 Google Apps Script 웹 앱 주소를 GOOGLE_SHEETS_WEB_APP_URL에 입력해 주세요.';
+        updateRecordUploadStatus('Google Sheets 웹 앱 주소가 설정되지 않아 기록을 저장할 수 없습니다.');
+        if (note) note.textContent = 'Google Apps Script 웹 앱 주소를 확인해 주세요. 기록은 이 기기에 보존했습니다.';
         if (submitButton) submitButton.disabled = false;
-        return;
+        if (form) form.dataset.submitting = 'false';
+        return false;
     }
 
     let saved = false;
     try {
         saved = await postRunRecordToSheet(record);
     } catch (uploadError) {
-        // 예상하지 못한 네트워크/스크립트 예외가 발생해도 입력 폼을 멈춘 채로 두지 않습니다.
         console.error('기록 저장 요청 중 예외 발생:', uploadError);
-        updateRecordUploadStatus(`기록 저장 중 오류: ${String(uploadError && uploadError.message || uploadError).slice(0, 90)}`);
+        updateRecordUploadStatus(`기록 저장 중 오류: ${String(uploadError && uploadError.message || uploadError).slice(0, 120)}`);
         saved = false;
     }
+
     if (!saved) {
-        if (note) note.textContent = `시트 저장을 확인하지 못했습니다. 기록은 이 기기에 보존했습니다. 잠시 후 다시 저장해 주세요. (${recordUploadStatus || '응답 없음'})`;
+        if (note) note.textContent = `저장 확인에 실패했습니다. 기록은 이 기기에 보존했습니다. 아래 상태를 확인하고 다시 눌러 주세요. (${recordUploadStatus || '서버 응답 없음'})`;
         if (submitButton) submitButton.disabled = false;
+        if (form) form.dataset.submitting = 'false';
         input?.focus();
-        return;
+        return false;
     }
 
     saveConfirmedSheetRecord(record.serverSavedRecord || record);
     removePendingRunRecord(record.requestId);
     pendingRecordSubmissions.delete(inputId);
     if (input) input.value = '';
+    if (form) form.dataset.submitting = 'false';
     goHome();
+    return true;
 }
 
-function submitPauseRunRecord(formEvent) {
-    // 이 핸들러는 폼 submit 이벤트이므로 상태 검사보다 먼저 기본 제출(페이지 이동/새로고침)을 차단합니다.
-    if (formEvent) formEvent.preventDefault();
+async function submitPauseRunRecord(formEvent) {
+    // 이 폼은 어떤 상황에서도 기본 제출/새로고침을 하지 않습니다.
+    if (formEvent && typeof formEvent.preventDefault === 'function') formEvent.preventDefault();
+    if (formEvent && typeof formEvent.stopPropagation === 'function') formEvent.stopPropagation();
+    if (formEvent && typeof formEvent.stopImmediatePropagation === 'function') formEvent.stopImmediatePropagation();
+
+    const form = document.getElementById('pause-record-form');
+    const input = document.getElementById('pause-record-name');
+    const note = document.getElementById('pause-record-note');
+    const button = form?.querySelector('button[type="submit"]');
+    if (!form || !input) {
+        if (note) note.textContent = '저장 화면을 찾지 못했습니다. 게임을 다시 일시정지해 주세요.';
+        return false;
+    }
+    if (form.dataset.submitting === 'true') return false;
+
+    const name = String(input.value || '').trim().replace(/[<>]/g, '').slice(0, 16);
+    if (!name) {
+        if (note) note.textContent = '이름을 입력해 주세요.';
+        input.focus();
+        return false;
+    }
     if (gameState !== 'PAUSED') {
-        const note = document.getElementById('pause-record-note');
         if (note) note.textContent = '현재 일시정지 상태가 아닙니다. 게임을 일시정지한 뒤 다시 저장해 주세요.';
-        const button = document.querySelector('#pause-record-form button[type="submit"]');
         if (button) button.disabled = false;
         return false;
     }
-    finalRunElapsedMs = Math.max(0, Math.floor(runElapsedMs));
-    finalRunRemainingMs = Math.max(0, Math.floor(countdownRemainingMs));
-    persistCountdownRemaining('pause-record-save');
-    const snapshot = addPendingRunRecord(makeRunRecordSnapshot('pause-save'));
+
+    // 실패 후 재시도는 기존 요청 ID를 그대로 사용해 판수 중복 증가를 막습니다.
+    const previousSubmission = pendingRecordSubmissions.get('pause-record-name');
+    let snapshot = previousSubmission
+        ? findPendingRunRecord(previousSubmission.requestId)
+        : findPendingRunRecord(activeResultRequestId);
+
+    if (!snapshot) {
+        // 오래된 제출 맵 참조가 남아 있으면 새 플레이 기록과 섞이지 않게 정리합니다.
+        pendingRecordSubmissions.delete('pause-record-name');
+        finalRunElapsedMs = Math.max(0, Math.floor(runElapsedMs));
+        finalRunRemainingMs = Math.max(0, Math.floor(countdownRemainingMs));
+        persistCountdownRemaining('pause-record-save');
+        snapshot = addPendingRunRecord(makeRunRecordSnapshot('pause-save'));
+    }
+
     if (!snapshot || !snapshot.requestId) {
-        const note = document.getElementById('pause-record-note');
-        if (note) note.textContent = '현재 기록을 로컬 저장 대기 목록에 만들지 못했습니다. 브라우저 저장 공간을 확인해 주세요.';
+        if (note) note.textContent = '현재 기록을 기기에 임시 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.';
+        if (button) button.disabled = false;
         return false;
     }
+
     activeResultRequestId = snapshot.requestId;
-    return submitRunRecord(formEvent, 'pause-record-name', 'pause-record-note');
+    if (note) note.textContent = '저장 요청을 준비했습니다. Google Sheets의 완료 응답을 확인하고 있습니다…';
+    return await submitRunRecord(formEvent, 'pause-record-name', 'pause-record-note', snapshot);
 }
+
+function suppressSavedNameAutofill() {
+    document.querySelectorAll('.record-name-input').forEach((input, index) => {
+        input.setAttribute('autocomplete', 'new-password');
+        input.setAttribute('autocorrect', 'off');
+        input.setAttribute('aria-autocomplete', 'none');
+        input.setAttribute('spellcheck', 'false');
+        input.setAttribute('data-lpignore', 'true');
+        input.setAttribute('data-1p-ignore', 'true');
+        input.setAttribute('data-bwignore', 'true');
+        input.name = `pixelarc_manual_entry_${index}_${Math.random().toString(36).slice(2, 9)}`;
+        input.readOnly = true;
+    });
+}
+suppressSavedNameAutofill();
 
 function focusResultNameInput(inputId) {
     requestAnimationFrame(() => {
@@ -6267,8 +6328,10 @@ function focusResultNameInput(inputId) {
         if (input) {
         input.value = '';
         input.setAttribute('autocomplete', 'new-password');
+        input.setAttribute('aria-autocomplete', 'none');
         input.setAttribute('autocapitalize', 'off');
         input.setAttribute('spellcheck', 'false');
+        input.readOnly = false;
         input.focus();
         }
     });
