@@ -2085,7 +2085,7 @@ function isGoogleSheetsConfigured() {
     return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(value) && !value.includes('PASTE_NEW_');
 }
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.52';
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.53';
 const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 3000; // GitHub version.json을 3초마다 확인
 const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 1200; // 동시 접속자의 버전 확인 요청이 한 시점에 몰리지 않도록 분산
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
@@ -6675,7 +6675,15 @@ function startLeaderboardAutoRefresh() {
 startLeaderboardAutoRefresh();
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(err => console.warn('오프라인 캐시 등록 실패:', err)));
+    window.addEventListener('load', async () => {
+        try {
+            // 페이지를 열 때마다 서비스 워커 스크립트의 최신 버전을 서버에서 확인합니다.
+            const registration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+            await registration.update();
+        } catch (err) {
+            console.warn('서비스 워커 최신 버전 확인 실패:', err);
+        }
+    });
 }
 
 requestAnimationFrame((ts) => {
