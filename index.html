@@ -857,7 +857,7 @@
             top: 50%;
             transform: translate(-50%, -50%);
             z-index: 5;
-            width: min(740px, 59vw);
+            width: min(700px, 52vw);
             max-width: calc(100vw - 40px);
             max-height: min(88vh, 740px);
             display: flex;
@@ -1132,10 +1132,11 @@
         /* 로비의 실제 메뉴 버튼은 제목 블록과 분리해 화면 오른쪽에 고정한다. */
         #start-screen .lobby-action-block {
             position:absolute;
-            right:clamp(22px, 3.4vw, 58px);
+            left:84%;
+            right:auto;
             top:50%;
-            transform:translateY(-50%);
-            width:clamp(195px, 17vw, 255px);
+            transform:translate(-50%, -50%);
+            width:clamp(195px, 16vw, 245px);
             display:flex;
             flex-direction:column;
             align-items:stretch;
@@ -1188,7 +1189,7 @@
             #start-screen .game-subtitle { grid-column:2; grid-row:3; margin:2px 0 0; font-size:8px; }
             #start-screen .lobby-caption { display:none; }
             #start-screen .lobby-action-block {
-                top:12px; right:14px; transform:none;
+                top:12px; left:84%; right:auto; transform:translateX(-50%);
                 width:210px; gap:5px;
             }
             #start-screen .lobby-action-block .menu-buttons { gap:5px; }
@@ -1214,7 +1215,7 @@
             #start-screen .lobby-emblem::before { width:11px; height:15px; }
             #start-screen .game-title { font-size:22px; }
             #start-screen .game-subtitle { font-size:6px; letter-spacing:.2px; }
-            #start-screen .lobby-action-block { top:9px; right:9px; width:116px; gap:3px; }
+            #start-screen .lobby-action-block { top:9px; left:auto; right:9px; transform:none; width:116px; gap:3px; }
             #start-screen .lobby-action-block .menu-buttons { gap:3px; }
             #start-screen .lobby-action-block .menu-buttons .btn,
             #start-screen .lobby-action-block .lobby-timer-setting .btn {
@@ -1599,7 +1600,7 @@ const LAST_RECORD_STORAGE_KEY = 'pixelArenaLastRecord_v1';
 // Apps Script 웹 앱 배포 후 생성되는 /exec 주소를 여기에 붙여 넣으면 시트와 연결된다.
 const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzx0zuFPeG3a7AiF9VMm6tjhuaH_upPogk64fTUFX7tp6uquSakKfCmgj7vOTyOyqrdSQ/exec';
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.6';
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.7';
 const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 60000; // Apps Script 호출량을 줄이기 위한 기본 확인 간격
 const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 10000;
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
