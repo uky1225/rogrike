@@ -1686,7 +1686,7 @@ const LAST_RECORD_STORAGE_KEY = 'pixelArenaLastRecord_v1';
 // Apps Script 웹 앱 배포 후 생성되는 /exec 주소를 여기에 붙여 넣으면 시트와 연결된다.
 const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzx0zuFPeG3a7AiF9VMm6tjhuaH_upPogk64fTUFX7tp6uquSakKfCmgj7vOTyOyqrdSQ/exec';
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.9';
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.10';
 const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 60000; // Apps Script 호출량을 줄이기 위한 기본 확인 간격
 const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 10000;
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
@@ -2041,6 +2041,9 @@ function getXpRequirementForLevel(level) {
     return Math.round(30 + (progress * 20) + (3 * Math.pow(progress, 1.65)));
 }
 
+// 활은 최소 0.60초 이상 당겨야 발사된다. 짧은 키 연타 발사를 방지한다.
+const MIN_BOW_CHARGE_SECONDS = 0.60;
+
 const player = {
     x: 480, y: GROUND_Y - 42,
     width: 33, height: 42, pSize: 2.1,
@@ -2178,23 +2181,25 @@ const player = {
 
     releaseBowAttack() {
         if (this.weapon !== 'bow' || this.stunTimer > 0 || this.freezeTimer > 0) return;
+        const chargeDuration = Math.max(0, (Date.now() - this.attackKeyPressedTime) / 1000);
+        // 충분히 당기지 않은 짧은 클릭은 발사하지 않는다. 차징/발사 흐름은 그대로 유지한다.
+        if (chargeDuration < MIN_BOW_CHARGE_SECONDS) return;
+
         // 자동 조준은 레벨업에서 '활 자동 조준'을 획득한 경우에만 활에 적용된다.
         const aimTarget = this.upgrades.bowAutoAim > 0 ? this.getNearestBowTarget() : null;
         if (aimTarget) {
             this.facing = (aimTarget.x + aimTarget.width / 2) >= (this.x + this.width / 2) ? 1 : -1;
         }
 
-        if(typeof GameAudio!=='undefined') GameAudio.sfx('bow');
-        const chargeDuration = (Date.now() - this.attackKeyPressedTime) / 1000;
         const requiredTime = this.getChargeTime();
         const chargeRatio = Math.min(1.0, chargeDuration / requiredTime);
         const isFullCharge = chargeRatio >= 1.0;
-
         const unchargedDamage = 22 + (this.upgrades.rangedDmg * 7);
         const finalDamage = isFullCharge
             ? this.getRangedDamage()
             : unchargedDamage + (this.getRangedDamage() - unchargedDamage) * chargeRatio * 0.72;
 
+        if(typeof GameAudio!=='undefined') GameAudio.sfx('bow');
         projectiles.push(new PixelArrow(
             this.x + (this.facing === 1 ? this.width + 8 : -8),
             this.y + 18,
@@ -2393,31 +2398,40 @@ const player = {
             ctx.fillStyle = '#3e2723';
             ctx.fillRect(midX - 3, -3, 4, 6);
 
-            const stringPull = Math.floor(chargeRatio * 11);
-            const strX = (midX - 3) - stringPull;
+            // 대기 중 활시위는 활대에서 떨어진 위치에 수직 직선으로 유지한다.
+            // 차징 중에만 가운데 지점이 왼쪽으로 당겨져 시위가 휘어진다.
+            const stringRestX = -2.5;
+            const stringPull = this.isAttackKeyDown ? Math.floor(chargeRatio * 11) : 0;
+            const strX = stringRestX - stringPull;
 
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 1.2;
+            ctx.strokeStyle = '#f4f0e8';
+            ctx.lineWidth = 1.25;
             ctx.beginPath();
-            ctx.moveTo(topTipX + 1, topTipY + 1);
-            ctx.lineTo(strX, 0);
-            ctx.lineTo(botTipX + 1, botTipY - 1);
+            ctx.moveTo(stringRestX, topTipY + 1);
+            ctx.lineTo(this.isAttackKeyDown && chargeRatio > 0 ? strX : stringRestX, 0);
+            ctx.lineTo(stringRestX, botTipY - 1);
             ctx.stroke();
 
             if (this.isAttackKeyDown) {
+                // 당겨 놓은 화살의 몸통과 촉
                 ctx.fillStyle = '#8d6e63';
                 ctx.fillRect(strX, -1, 18, 2);
-                ctx.fillStyle = chargeRatio >= 1.0 ? '#ffd700' : '#ffffff';
+                ctx.fillStyle = chargeRatio >= 1.0 ? '#ffd700' : '#e8edf2';
                 ctx.fillRect(strX + 16, -2, 4, 4);
 
                 ctx.restore();
-                const barW = 26, barH = 4;
+                const barW = 30, barH = 4;
                 const barX = Math.round(this.x + (this.width - barW) / 2);
                 const barY = Math.round(this.y - 12);
-                ctx.fillStyle = 'rgba(0,0,0,0.85)';
+                const minChargeRatio = Math.min(1, MIN_BOW_CHARGE_SECONDS / this.getChargeTime());
+                const canFire = (Date.now() - this.attackKeyPressedTime) / 1000 >= MIN_BOW_CHARGE_SECONDS;
+                ctx.fillStyle = 'rgba(0,0,0,0.88)';
                 ctx.fillRect(barX - 1, barY - 1, barW + 2, barH + 2);
-                ctx.fillStyle = chargeRatio >= 1.0 ? '#ffd700' : '#00e676';
+                ctx.fillStyle = chargeRatio >= 1.0 ? '#ffd700' : (canFire ? '#42d66b' : '#c58a46');
                 ctx.fillRect(barX, barY, Math.floor(barW * chargeRatio), barH);
+                // 최소 발사 충전 지점을 눈금으로 표시한다.
+                ctx.fillStyle = '#f6e7bd';
+                ctx.fillRect(barX + Math.floor(barW * minChargeRatio), barY - 1, 1, barH + 2);
                 ctx.save();
             } else {
                 ctx.restore();
