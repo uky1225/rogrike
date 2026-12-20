@@ -1755,6 +1755,15 @@
         .lobby-record-list li.has-record-title { box-shadow: 0 0 7px rgba(163, 99, 255, .28), inset 0 0 6px rgba(171, 110, 255, .10) !important; }
         }
 
+
+        .record-name-input:-webkit-autofill,
+        .record-name-input:-webkit-autofill:hover,
+        .record-name-input:-webkit-autofill:focus {
+            -webkit-text-fill-color: #f3e7dc !important;
+            -webkit-box-shadow: 0 0 0 1000px #170f14 inset !important;
+            caret-color: #f3e7dc !important;
+            transition: background-color 99999s ease-out 0s;
+        }
 </style>
 </head>
 <body data-controls="keyboard-only">
@@ -1910,7 +1919,7 @@
         <form autocomplete="off" class="result-entry-form" id="gameover-record-form">
             <label for="gameover-record-name">기록을 남길 이름</label>
             <div class="result-entry-controls">
-                <input class="record-name-input" id="gameover-record-name" type="text" maxlength="16" name="pixelarc_gameover_player_entry" autocomplete="new-password" autocorrect="off" aria-autocomplete="none" data-form-type="other" readonly placeholder="이름 입력 후 Enter" required autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
+                <input class="record-name-input" id="gameover-record-name" type="text" maxlength="16" name="pixelarc_gameover_player_entry" autocomplete="off" autocorrect="off" aria-autocomplete="none" data-form-type="other" placeholder="이름 입력 후 Enter" required autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
                 <button class="btn btn-start" type="submit">기록 저장</button>
             </div>
             <p class="result-entry-note" id="gameover-record-note">Enter를 누르면 기록을 저장하고 로비로 돌아갑니다.</p>
@@ -1937,7 +1946,7 @@
         <form autocomplete="off" class="result-entry-form" id="victory-record-form" style="display:none">
             <label for="victory-record-name">클리어 기록을 남길 이름</label>
             <div class="result-entry-controls">
-                <input class="record-name-input" id="victory-record-name" type="text" maxlength="16" name="pixelarc_victory_player_entry" autocomplete="new-password" autocorrect="off" aria-autocomplete="none" data-form-type="other" readonly placeholder="이름 입력 후 Enter" required autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
+                <input class="record-name-input" id="victory-record-name" type="text" maxlength="16" name="pixelarc_victory_player_entry" autocomplete="off" autocorrect="off" aria-autocomplete="none" data-form-type="other" placeholder="이름 입력 후 Enter" required autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
                 <button class="btn btn-start" type="submit">기록 저장</button>
             </div>
             <p class="result-entry-note" id="victory-record-note">클리어 횟수가 함께 랭킹에 저장됩니다.</p>
@@ -1957,8 +1966,8 @@
                 <form autocomplete="off" class="result-entry-form" id="pause-record-form">
                     <label for="pause-record-name">현재 기록을 저장하고 로비로 나가기</label>
                     <div class="result-entry-controls">
-                        <input class="record-name-input" id="pause-record-name" type="text" maxlength="16" name="pixelarc_pause_player_entry" autocomplete="new-password" autocorrect="off" aria-autocomplete="none" data-form-type="other" readonly placeholder="이름 입력 후 Enter" required autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
-                        <button class="btn btn-start" type="submit">기록 저장 후 나가기</button>
+                        <input class="record-name-input" id="pause-record-name" type="text" maxlength="16" name="pixelarc_pause_player_entry" autocomplete="off" autocorrect="off" aria-autocomplete="none" data-form-type="other" placeholder="이름 입력 후 Enter" required autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
+                        <button class="btn btn-start" id="btn-pause-record-save" type="button">기록 저장 후 나가기</button>
                     </div>
                     <p class="result-entry-note" id="pause-record-note">게임 오버 화면과 동일하게 이름을 입력하면 현재 생존 시간이 랭킹에 저장됩니다.</p>
                 </form>
@@ -2237,7 +2246,7 @@ function isGoogleSheetsConfigured() {
     return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(value) && !value.includes('PASTE_NEW_');
 }
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.59';
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.60';
 const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 3000; // GitHub version.json을 3초마다 확인
 const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 1200; // 동시 접속자의 버전 확인 요청이 한 시점에 몰리지 않도록 분산
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
@@ -5513,6 +5522,20 @@ function createLobbyRecordRow(record, index) {
     return row;
 }
 
+function compareLeaderboardRecords(a, b) {
+    const number = (value, fallback = 0) => {
+        const n = Number(value);
+        return Number.isFinite(n) ? Math.floor(n) : fallback;
+    };
+    const aMs = Number.isFinite(Number(a.timeMs)) ? Number(a.timeMs) : parseRunTimeMs(a.time);
+    const bMs = Number.isFinite(Number(b.timeMs)) ? Number(b.timeMs) : parseRunTimeMs(b.time);
+    return (number(b.clearCount) - number(a.clearCount)) ||
+        (number(b.maxStage) - number(a.maxStage)) ||
+        (number(b.maxLevel) - number(a.maxLevel)) ||
+        (bMs - aMs) ||
+        String(b.date || '').localeCompare(String(a.date || ''));
+}
+
 function renderLobbyRecords() {
     const list = document.getElementById('lobby-record-list');
     if (!list) return;
@@ -5524,11 +5547,7 @@ function renderLobbyRecords() {
     const preservedScrollTop = viewport ? viewport.scrollTop : 0;
     */
 
-    const sorted = [...leaderboardRecords].sort((a, b) => {
-        const aMs = Number.isFinite(Number(a.timeMs)) ? Number(a.timeMs) : parseRunTimeMs(a.time);
-        const bMs = Number.isFinite(Number(b.timeMs)) ? Number(b.timeMs) : parseRunTimeMs(b.time);
-        return (Math.floor(Number(b.clearCount) || 0) - Math.floor(Number(a.clearCount) || 0)) || (bMs - aMs) || String(b.date || '').localeCompare(String(a.date || ''));
-    }).slice(0, 10);
+    const sorted = [...leaderboardRecords].sort(compareLeaderboardRecords).slice(0, 10);
 
     // 서버가 한 번에 반환한 TOP 10 전체를 즉시 표시합니다.
     // 저장 요청만 무작위 지연하며, 조회 결과의 행을 순차 지연하거나 개별 요청하지 않습니다.
@@ -5965,13 +5984,15 @@ function loadSheetLeaderboard() {
                         timeMs: Math.floor(parsedMs),
                         date: String(row.date || row.createdAt || ''),
                         clearCount: Math.max(0, Math.min(999, Math.floor(Number(row.clearCount ?? row.ohoraCount ?? row.ngPlusClears) || 0))),
+                        playCount: Math.max(1, Math.floor(Number(row.playCount) || 1)),
+                        maxKills: Math.max(0, Math.floor(Number(row.maxKills ?? row.mobKills) || 0)),
+                        maxLevel: Math.max(0, Math.floor(Number(row.maxLevel) || 0)),
+                        maxStage: Math.max(0, Math.floor(Number(row.maxStage) || 0)),
                         titles
                     };
                 }).filter(Boolean);
 
-                leaderboardRecords = normalized
-                    .sort((a, b) => ((Math.floor(Number(b.clearCount) || 0) - Math.floor(Number(a.clearCount) || 0)) || (b.timeMs - a.timeMs) || String(b.date || '').localeCompare(String(a.date || '')) ))
-                    .slice(0, 10);
+                leaderboardRecords = normalized.sort(compareLeaderboardRecords).slice(0, 10);
                 const total = payload && !Array.isArray(payload) ? Number(payload.totalRecords) : NaN;
                 leaderboardTotalRecords = Number.isFinite(total) && total >= 0 ? total : normalized.length;
                 finish(true);
@@ -6016,11 +6037,9 @@ function requestSheetRecordUpload(record) {
         const callbackName = `__pixelArenaUpload_${Date.now()}_${Math.floor(Math.random() * 1e9)}`;
         const script = document.createElement('script');
         script.async = true;
-        script.referrerPolicy = 'no-referrer';
+        script.referrerPolicy = 'no-referrer-when-downgrade';
         let settled = false;
-        const timeoutId = setTimeout(() => finish({
-            ok: false, retryable: true, error: '저장 응답이 15초 안에 오지 않았습니다. Apps Script 최신 배포 여부와 웹 앱 접근 권한(모든 사용자)을 확인해 주세요.'
-        }), 15000);
+        let timeoutId = null;
 
         const finish = result => {
             if (settled) return;
@@ -6030,6 +6049,10 @@ function requestSheetRecordUpload(record) {
             try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
             resolve(result);
         };
+        timeoutId = setTimeout(() => finish({
+            ok: false, retryable: true,
+            error: '저장 응답이 18초 안에 오지 않았습니다. Apps Script 웹 앱을 최신 버전으로 재배포하고 접근 권한이 모든 사용자인지 확인해 주세요.'
+        }), 18000);
 
         window[callbackName] = payload => {
             if (payload && payload.ok && payload.saved) {
@@ -6048,13 +6071,14 @@ function requestSheetRecordUpload(record) {
             error: 'Apps Script 요청이 브라우저에서 차단되었거나 웹 앱 주소/접근 권한에 문제가 있습니다.'
         });
         script.onload = () => {
+            // Apps Script의 리다이렉트 응답에서 JSONP 실행이 늦게 완료되는 경우를 허용합니다.
             window.setTimeout(() => {
                 if (!settled) finish({
                     ok: false,
                     retryable: true,
-                    error: 'Apps Script 페이지는 열렸지만 저장 콜백이 실행되지 않았습니다. Apps Script AL v59로 코드를 교체하고 웹 앱을 새 버전으로 재배포했는지 확인해 주세요.'
+                    error: 'Apps Script 응답은 도착했지만 저장 확인 콜백이 실행되지 않았습니다. 최신 AN v60 코드로 교체하고 웹 앱을 재배포해 주세요.'
                 });
-            }, 0);
+            }, 250);
         };
 
         const query = [
@@ -6110,13 +6134,17 @@ async function postRunRecordToSheetNow(record) {
                 time: String(saved.time || formatRunTime(savedTimeMs)),
                 timeMs: savedTimeMs,
                 date: String(saved.date || record.date || ''),
-                clearCount: Math.max(0, Math.floor(Number(saved.clearCount ?? record.clearCount) || 0))
+                clearCount: Math.max(0, Math.floor(Number(saved.clearCount ?? record.clearCount) || 0)),
+                playCount: Math.max(1, Math.floor(Number(saved.playCount ?? record.playCount) || 1)),
+                maxKills: Math.max(0, Math.floor(Number(saved.maxKills ?? record.mobKills ?? record.score) || 0)),
+                maxLevel: Math.max(0, Math.floor(Number(saved.maxLevel ?? record.maxLevel ?? record.level) || 0)),
+                maxStage: Math.max(0, Math.floor(Number(saved.maxStage ?? record.maxStage ?? record.stage) || 0))
             };
             record.serverSavedRecord = { ...savedRecord, row: Number(saved.row) || 0 };
             leaderboardRecords = leaderboardRecords
                 .filter(item => String(item.name || '') !== savedName)
                 .concat(savedRecord)
-                .sort((a, b) => ((Math.floor(Number(b.clearCount) || 0) - Math.floor(Number(a.clearCount) || 0)) || (b.timeMs - a.timeMs) || String(b.date || '').localeCompare(String(a.date || ''))))
+                .sort(compareLeaderboardRecords)
                 .slice(0, 10);
             if (result.newName) leaderboardTotalRecords += 1;
             leaderboardTotalRecords = Math.max(leaderboardTotalRecords, leaderboardRecords.length);
@@ -6157,13 +6185,12 @@ async function submitRunRecord(formEvent, inputId, noteId, forcedSnapshot = null
     const input = document.getElementById(inputId);
     const note = document.getElementById(noteId);
     const form = input?.form || (formEvent?.currentTarget?.tagName === 'FORM' ? formEvent.currentTarget : null);
-    const submitButton = form?.querySelector('button[type="submit"]');
+    const submitButton = form?.querySelector('button[type="submit"], #btn-pause-record-save');
     if (form?.dataset.submitting === 'true') return false;
 
     const name = String(input?.value || '').trim().replace(/[<>]/g, '').slice(0, 16);
     if (!name) {
         if (note) note.textContent = '이름을 입력해 주세요.';
-        input?.focus();
         return false;
     }
 
@@ -6240,7 +6267,6 @@ async function submitRunRecord(formEvent, inputId, noteId, forcedSnapshot = null
         if (note) note.textContent = `저장 확인에 실패했습니다. 기록은 이 기기에 보존했습니다. 아래 상태를 확인하고 다시 눌러 주세요. (${recordUploadStatus || '서버 응답 없음'})`;
         if (submitButton) submitButton.disabled = false;
         if (form) form.dataset.submitting = 'false';
-        input?.focus();
         return false;
     }
 
@@ -6262,7 +6288,7 @@ async function submitPauseRunRecord(formEvent) {
     const form = document.getElementById('pause-record-form');
     const input = document.getElementById('pause-record-name');
     const note = document.getElementById('pause-record-note');
-    const button = form?.querySelector('button[type="submit"]');
+    const button = document.getElementById('btn-pause-record-save') || form?.querySelector('button[type="submit"]');
     if (!form || !input) {
         if (note) note.textContent = '저장 화면을 찾지 못했습니다. 게임을 다시 일시정지해 주세요.';
         return false;
@@ -6272,12 +6298,12 @@ async function submitPauseRunRecord(formEvent) {
     const name = String(input.value || '').trim().replace(/[<>]/g, '').slice(0, 16);
     if (!name) {
         if (note) note.textContent = '이름을 입력해 주세요.';
-        input.focus();
         return false;
     }
     if (gameState !== 'PAUSED') {
-        if (note) note.textContent = '현재 일시정지 상태가 아닙니다. 게임을 일시정지한 뒤 다시 저장해 주세요.';
+        if (note) note.textContent = `저장할 수 없는 게임 상태입니다 (${String(gameState || '알 수 없음')}). 게임을 일시정지한 뒤 다시 눌러 주세요.`;
         if (button) button.disabled = false;
+        if (form) form.dataset.submitting = 'false';
         return false;
     }
 
@@ -6309,15 +6335,19 @@ async function submitPauseRunRecord(formEvent) {
 
 function suppressSavedNameAutofill() {
     document.querySelectorAll('.record-name-input').forEach((input, index) => {
-        input.setAttribute('autocomplete', 'new-password');
+        // 브라우저가 과거에 입력한 이름을 자동으로 채우거나 추천하지 않도록 합니다.
+        // readonly로 키보드 입력을 막지 않으며, 자동 포커스도 하지 않습니다.
+        input.setAttribute('autocomplete', 'off');
         input.setAttribute('autocorrect', 'off');
+        input.setAttribute('autocapitalize', 'off');
         input.setAttribute('aria-autocomplete', 'none');
         input.setAttribute('spellcheck', 'false');
         input.setAttribute('data-lpignore', 'true');
         input.setAttribute('data-1p-ignore', 'true');
         input.setAttribute('data-bwignore', 'true');
-        input.name = `pixelarc_manual_entry_${index}_${Math.random().toString(36).slice(2, 9)}`;
-        input.readOnly = true;
+        input.name = `pa_manual_run_name_${index}_${Math.random().toString(36).slice(2, 11)}`;
+        input.readOnly = false;
+        input.removeAttribute('readonly');
     });
 }
 suppressSavedNameAutofill();
@@ -6326,13 +6356,14 @@ function focusResultNameInput(inputId) {
     requestAnimationFrame(() => {
         const input = document.getElementById(inputId);
         if (input) {
-        input.value = '';
-        input.setAttribute('autocomplete', 'new-password');
-        input.setAttribute('aria-autocomplete', 'none');
-        input.setAttribute('autocapitalize', 'off');
-        input.setAttribute('spellcheck', 'false');
-        input.readOnly = false;
-        input.focus();
+            input.value = '';
+            input.setAttribute('autocomplete', 'off');
+            input.setAttribute('aria-autocomplete', 'none');
+            input.setAttribute('autocapitalize', 'off');
+            input.setAttribute('spellcheck', 'false');
+            input.readOnly = false;
+            input.removeAttribute('readonly');
+            // 자동 완성 팝업이 열리지 않도록 자동 포커스하지 않습니다.
         }
     });
 }
@@ -6712,7 +6743,32 @@ document.getElementById('btn-home').addEventListener('click', goHome);
 document.getElementById('btn-victory-home').addEventListener('click', showVictoryRecordForm);
 document.getElementById('gameover-record-form').addEventListener('submit', event => submitRunRecord(event, 'gameover-record-name', 'gameover-record-note'));
 document.getElementById('victory-record-form').addEventListener('submit', event => submitRunRecord(event, 'victory-record-name', 'victory-record-note'));
-document.getElementById('pause-record-form').addEventListener('submit', submitPauseRunRecord);
+const pauseRecordForm = document.getElementById('pause-record-form');
+const pauseRecordSaveButton = document.getElementById('btn-pause-record-save');
+const pauseRecordNameInput = document.getElementById('pause-record-name');
+if (pauseRecordForm) {
+    pauseRecordForm.addEventListener('submit', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        submitPauseRunRecord(event);
+    });
+}
+if (pauseRecordSaveButton) {
+    pauseRecordSaveButton.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        submitPauseRunRecord(event);
+    });
+}
+if (pauseRecordNameInput) {
+    pauseRecordNameInput.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            submitPauseRunRecord(event);
+        }
+    });
+}
+
 document.getElementById('btn-resume').addEventListener('click', resumeGame);
 document.getElementById('btn-pause-exit').addEventListener('click', exitPausedRunToResults);
 updateCountdownHud();
