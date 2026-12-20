@@ -1,4 +1,4 @@
-const SW_VERSION = 'pixel-arc-roguelike-2026.12.20.53';
+const SW_VERSION = 'pixel-arc-roguelike-2026.12.20.60';
 
 self.addEventListener('install', event => {
   // 새 서비스 워커가 대기 상태에 머물지 않고 즉시 활성화되도록 합니다.
