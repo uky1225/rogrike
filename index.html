@@ -2033,7 +2033,7 @@ function isGoogleSheetsConfigured() {
     return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(value) && !value.includes('PASTE_NEW_');
 }
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.39';
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.40';
 const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 3000; // GitHub version.json을 3초마다 확인
 const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 1200; // 동시 접속자의 버전 확인 요청이 한 시점에 몰리지 않도록 분산
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
@@ -5385,8 +5385,6 @@ function makeRunRecordSnapshot(reason = 'finished') {
         level: Math.max(1, Math.floor(Number(player.level) || 1)),
         stage: Math.max(1, Math.floor(Number(currentStage) || 1)),
         clearCount: Math.max(0, Math.floor(Number(ngPlusClearCount) || 0)),
-        remainingMs: Math.max(0, Math.floor(countdownRemainingMs)),
-        limitMs: Math.max(0, Math.floor(configuredCountdownMs)),
         reason: String(reason || 'finished').slice(0, 24)
     };
 }
@@ -5432,8 +5430,6 @@ function buildNamedRecord(name, snapshot) {
         level: Math.max(1, Math.floor(Number(snapshot.level) || 1)),
         stage: Math.max(1, Math.floor(Number(snapshot.stage) || 1)),
         clearCount: Math.max(0, Math.min(999, Math.floor(Number(snapshot.clearCount ?? ngPlusClearCount) || 0))),
-        remainingMs: Math.max(0, Math.floor(Number(snapshot.remainingMs) || 0)),
-        limitMs: Math.max(0, Math.floor(Number(snapshot.limitMs) || 0)),
         requestId: String(snapshot.requestId || makeRecordRequestId())
     };
 }
@@ -5507,9 +5503,7 @@ function loadSheetLeaderboard() {
                         time: formatRunTime(parsedMs),
                         timeMs: Math.floor(parsedMs),
                         date: String(row.date || row.createdAt || ''),
-                        clearCount: Math.max(0, Math.min(999, Math.floor(Number(row.clearCount ?? row.ohoraCount ?? row.ngPlusClears) || 0))),
-                        remainingMs: Math.max(0, Math.floor(Number(row.remainingMs) || 0)),
-                        limitMs: Math.max(0, Math.floor(Number(row.limitMs) || 0))
+                        clearCount: Math.max(0, Math.min(999, Math.floor(Number(row.clearCount ?? row.ohoraCount ?? row.ngPlusClears) || 0)))
                     };
                 }).filter(Boolean);
 
@@ -5608,8 +5602,6 @@ function requestSheetRecordUpload(record) {
             `level=${encodeURIComponent(String(record.level || 1))}`,
             `stage=${encodeURIComponent(String(record.stage || 1))}`,
             `clearCount=${encodeURIComponent(String(record.clearCount || 0))}`,
-            `remainingMs=${encodeURIComponent(String(record.remainingMs || 0))}`,
-            `limitMs=${encodeURIComponent(String(record.limitMs || 0))}`,
             `requestId=${encodeURIComponent(record.requestId)}`,
             `callback=${encodeURIComponent(callbackName)}`,
             `_=${Date.now()}`
@@ -5726,8 +5718,6 @@ async function submitRunRecord(formEvent, inputId, noteId) {
                     level: Math.max(1, Math.floor(Number(player.level) || 1)),
                     stage: Math.max(1, Math.floor(Number(currentStage) || 1)),
                     clearCount: Math.max(0, Math.floor(Number(ngPlusClearCount) || 0)),
-                    remainingMs: Math.max(0, Math.floor(finalRunRemainingMs || countdownRemainingMs)),
-                    limitMs: Math.max(0, Math.floor(configuredCountdownMs)),
                     reason: 'result'
                 });
             }
