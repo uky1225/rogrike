@@ -1,5 +1,5 @@
 /* Pixel Arc Roguelike service worker - do not cache HTML, version.json, or Apps Script API. */
-const SW_VERSION = 'pixel-arc-roguelike-2026.12.20.21';
+const SW_VERSION = 'pixel-arc-roguelike-2026.12.20.23';
 self.addEventListener('install', event => { self.skipWaiting(); });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
