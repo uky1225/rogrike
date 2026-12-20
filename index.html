@@ -1790,7 +1790,7 @@ const LAST_RECORD_STORAGE_KEY = 'pixelArenaLastSheetConfirmedRecord_v1';
 // Apps Script 웹 앱 배포 후 생성되는 /exec 주소를 여기에 붙여 넣으면 시트와 연결된다.
 const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzx0zuFPeG3a7AiF9VMm6tjhuaH_upPogk64fTUFX7tp6uquSakKfCmgj7vOTyOyqrdSQ/exec';
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.14';
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.15';
 const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 60000; // Apps Script 호출량을 줄이기 위한 기본 확인 간격
 const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 10000;
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
@@ -4418,9 +4418,11 @@ function readLocalRecords() {
 function readLastLocalRecord() {
     try {
         const parsed = JSON.parse(localStorage.getItem(LAST_RECORD_STORAGE_KEY) || 'null');
-        // 개인 기록은 Apps Script가 저장 성공을 확인한 기록만 표시한다.
-        // 이전 버전에서 브라우저에만 남은 기록에는 sheetConfirmed가 없으므로 표시하지 않는다.
-        return parsed && parsed.name && parsed.time && parsed.sheetConfirmed === true ? parsed : null;
+        // 개인 기록은 Apps Script 저장 성공을 확인한 기록만 표시한다.
+        if (parsed && parsed.name && parsed.time && parsed.sheetConfirmed === true) return parsed;
+        // 이전 버전에서 브라우저에만 저장된 개인 기록은 오래된 로컬 기록이므로 제거한다.
+        localStorage.removeItem(LAST_RECORD_STORAGE_KEY);
+        return null;
     } catch (_) {
         return null;
     }
@@ -4582,9 +4584,18 @@ function loadSheetLeaderboard() {
             }
         };
         script.onerror = () => {
-            leaderboardLoadError = 'Apps Script 연결 실패. 웹 앱 재배포와 접근 권한을 확인하세요.';
+            leaderboardLoadError = 'Apps Script 요청이 브라우저에서 차단되었거나 웹 앱 주소/접근 권한에 문제가 있습니다.';
             renderLobbyRecords();
             finish(false);
+        };
+        script.onload = () => {
+            window.setTimeout(() => {
+                if (!settled) {
+                    leaderboardLoadError = '서버 응답은 도착했지만 JSONP 콜백이 실행되지 않았습니다. Apps Script 배포 버전과 callback 응답 형식을 확인하세요.';
+                    renderLobbyRecords();
+                    finish(false);
+                }
+            }, 0);
         };
         script.src = appendQuery(url, `action=list&callback=${callbackName}&_=${Date.now()}`);
         timeoutId = setTimeout(() => {
@@ -4633,7 +4644,20 @@ function requestSheetRecordUpload(record) {
                 });
             }
         };
-        script.onerror = () => finish({ ok: false, retryable: true, error: '시트 서버 연결 실패' });
+        script.onerror = () => finish({
+            ok: false,
+            retryable: true,
+            error: 'Apps Script 요청이 브라우저에서 차단되었거나 웹 앱 주소/접근 권한에 문제가 있습니다.'
+        });
+        script.onload = () => {
+            window.setTimeout(() => {
+                if (!settled) finish({
+                    ok: false,
+                    retryable: false,
+                    error: '서버 응답은 도착했지만 JSONP 저장 확인 응답이 없습니다. Apps Script 배포 버전과 callback 응답 형식을 확인하세요.'
+                });
+            }, 0);
+        };
 
         const query = [
             'action=append',
