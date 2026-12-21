@@ -2246,7 +2246,7 @@ function isGoogleSheetsConfigured() {
     return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(value) && !value.includes('PASTE_NEW_');
 }
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.60';
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.21.61';
 const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 3000; // GitHub version.json을 3초마다 확인
 const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 1200; // 동시 접속자의 버전 확인 요청이 한 시점에 몰리지 않도록 분산
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
@@ -5547,7 +5547,7 @@ function renderLobbyRecords() {
     const preservedScrollTop = viewport ? viewport.scrollTop : 0;
     */
 
-    const sorted = [...leaderboardRecords].sort(compareLeaderboardRecords).slice(0, 10);
+    const sorted = leaderboardRecords.slice(0, 10); // 서버가 내부 통계로 정렬한 TOP 10 순서를 그대로 표시
 
     // 서버가 한 번에 반환한 TOP 10 전체를 즉시 표시합니다.
     // 저장 요청만 무작위 지연하며, 조회 결과의 행을 순차 지연하거나 개별 요청하지 않습니다.
@@ -5961,38 +5961,22 @@ function loadSheetLeaderboard() {
                     return finish(false, `랭킹 응답 형식이 올바르지 않습니다. records 배열이 없습니다. (${shape || '빈 응답'})`);
                 }
 
+                // 화면에 필요한 필드는 이름·칭호·기록시간뿐입니다.
+                // 정렬용 오호라/스테이지/레벨 통계는 Apps Script 내부에서만 사용하며 브라우저로 받지 않습니다.
                 const normalized = rows.map(row => {
                     if (!row || typeof row !== 'object') return null;
                     const name = String(row.name ?? row.playerName ?? row.player ?? '').trim();
-                    const timeText = String(row.time ?? row.recordTime ?? row.survivalTime ?? '').trim();
-                    const rawMs = row.timeMs ?? row.survivalMs ?? row.milliseconds;
-                    const numericMs = rawMs === null || rawMs === undefined || rawMs === '' ? NaN : Number(rawMs);
-                    // 서버의 숨김 ms 값보다 시트 B열에 표시된 기록시간을 우선합니다.
-                    // 사용자가 B열 기록을 직접 수정하면 다음 목록 조회에서 수정값이 반영됩니다.
-                    const visibleTimeMs = parseRunTimeMs(timeText);
-                    const parsedMs = Number.isFinite(visibleTimeMs) && visibleTimeMs !== Number.MAX_SAFE_INTEGER
-                        ? visibleTimeMs
-                        : numericMs;
-                    if (!name || !timeText || !Number.isFinite(parsedMs) || parsedMs < 0 || parsedMs === Number.MAX_SAFE_INTEGER) return null;
+                    const time = String(row.time ?? row.recordTime ?? row.survivalTime ?? '').trim();
+                    if (!name || !time) return null;
                     const rawTitles = Array.isArray(row.titles)
                         ? row.titles
                         : String(row.title || '').split(',');
                     const titles = [...new Set(rawTitles.map(value => String(value || '').trim()).filter(Boolean))];
-                    return {
-                        name,
-                        time: formatRunTime(parsedMs),
-                        timeMs: Math.floor(parsedMs),
-                        date: String(row.date || row.createdAt || ''),
-                        clearCount: Math.max(0, Math.min(999, Math.floor(Number(row.clearCount ?? row.ohoraCount ?? row.ngPlusClears) || 0))),
-                        playCount: Math.max(1, Math.floor(Number(row.playCount) || 1)),
-                        maxKills: Math.max(0, Math.floor(Number(row.maxKills ?? row.mobKills) || 0)),
-                        maxLevel: Math.max(0, Math.floor(Number(row.maxLevel) || 0)),
-                        maxStage: Math.max(0, Math.floor(Number(row.maxStage) || 0)),
-                        titles
-                    };
+                    return { name, time, titles };
                 }).filter(Boolean);
 
-                leaderboardRecords = normalized.sort(compareLeaderboardRecords).slice(0, 10);
+                // 서버가 내부 통계로 정렬해 반환한 순서를 바꾸지 않습니다.
+                leaderboardRecords = normalized.slice(0, 10);
                 const total = payload && !Array.isArray(payload) ? Number(payload.totalRecords) : NaN;
                 leaderboardTotalRecords = Number.isFinite(total) && total >= 0 ? total : normalized.length;
                 finish(true);
