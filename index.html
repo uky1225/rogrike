@@ -1927,7 +1927,508 @@
             #start-screen .lobby-record-panel > .lobby-record-footer .rank-refresh-btn { min-height: 14px !important; }
         }
 
-</style>
+
+
+        /* v66: 모든 비율에서 메뉴와 랭킹을 분리 배치하고 TOP 10 전체를 표시 */
+        #start-screen {
+            display: grid !important;
+            grid-template-columns: minmax(150px, .78fr) minmax(0, 2.25fr) minmax(150px, .88fr) !important;
+            grid-template-rows: minmax(0, 1fr) !important;
+            align-items: stretch !important;
+            justify-items: stretch !important;
+            gap: clamp(6px, 1vw, 16px) !important;
+            padding: clamp(6px, 1.1vw, 18px) !important;
+            overflow: hidden !important;
+            box-sizing: border-box !important;
+        }
+        #start-screen > .lobby-brand-block {
+            position: relative !important;
+            grid-column: 1 !important;
+            grid-row: 1 !important;
+            inset: auto !important;
+            transform: none !important;
+            align-self: center !important;
+            justify-self: stretch !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            padding: 0 !important;
+            z-index: 4 !important;
+        }
+        #start-screen > .lobby-record-panel {
+            position: relative !important;
+            grid-column: 2 !important;
+            grid-row: 1 !important;
+            inset: auto !important;
+            transform: none !important;
+            align-self: stretch !important;
+            justify-self: stretch !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: 100% !important;
+            max-height: 100% !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            box-sizing: border-box !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: hidden !important;
+            padding: clamp(5px, 1.1dvh, 14px) clamp(5px, .8vw, 14px) !important;
+            z-index: 5 !important;
+        }
+        #start-screen > .lobby-action-block {
+            position: relative !important;
+            grid-column: 3 !important;
+            grid-row: 1 !important;
+            inset: auto !important;
+            transform: none !important;
+            align-self: center !important;
+            justify-self: stretch !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            margin: 0 !important;
+            z-index: 8 !important;
+        }
+        #start-screen .lobby-record-panel > .lobby-record-heading {
+            flex: 0 0 auto !important;
+            margin: 0 0 clamp(2px, .6dvh, 7px) !important;
+            font-size: clamp(10px, 1.7dvh, 20px) !important;
+            line-height: 1.1 !important;
+        }
+        #start-screen .lobby-record-panel > .lobby-record-columns {
+            flex: 0 0 auto !important;
+            min-height: clamp(14px, 3dvh, 30px) !important;
+            height: auto !important;
+            margin: 0 0 clamp(1px, .3dvh, 4px) !important;
+            padding: 0 clamp(2px, .4vw, 7px) !important;
+            box-sizing: border-box !important;
+            grid-template-columns: clamp(22px, 3vw, 44px) minmax(0, .95fr) minmax(0, 1.05fr) clamp(68px, 8.6vw, 126px) !important;
+            gap: clamp(2px, .55vw, 8px) !important;
+            font-size: clamp(6px, 1.05dvh, 10px) !important;
+            line-height: 1 !important;
+        }
+        #start-screen .lobby-record-panel > .lobby-record-viewport {
+            flex: 1 1 0% !important;
+            height: 0 !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            box-sizing: border-box !important;
+            overflow: hidden !important;
+        }
+        #start-screen #lobby-record-list {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) !important;
+            grid-template-rows: repeat(10, minmax(0, 1fr)) !important;
+            grid-auto-flow: row !important;
+            align-content: stretch !important;
+            align-items: stretch !important;
+            gap: clamp(0px, .22dvh, 2px) !important;
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+            box-sizing: border-box !important;
+        }
+        #start-screen #lobby-record-list > li,
+        #start-screen #lobby-record-list > .empty-record {
+            display: grid !important;
+            grid-template-columns: clamp(22px, 3vw, 44px) minmax(0, .95fr) minmax(0, 1.05fr) clamp(68px, 8.6vw, 126px) !important;
+            grid-template-rows: minmax(0, 1fr) !important;
+            align-items: center !important;
+            align-self: stretch !important;
+            gap: clamp(2px, .55vw, 8px) !important;
+            width: 100% !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            min-width: 0 !important;
+            flex: initial !important;
+            box-sizing: border-box !important;
+            padding: 0 clamp(2px, .4vw, 7px) !important;
+            margin: 0 !important;
+            overflow: hidden !important;
+            line-height: 1 !important;
+        }
+        #start-screen #lobby-record-list > .empty-record {
+            grid-column: 1 / -1 !important;
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+            font-size: clamp(6px, 1.1dvh, 10px) !important;
+        }
+        #start-screen #lobby-record-list .record-rank {
+            min-width: 0 !important;
+            font-size: clamp(7px, 1.45dvh, 14px) !important;
+            line-height: 1 !important;
+        }
+        #start-screen #lobby-record-list .record-person,
+        #start-screen #lobby-record-list .record-name-line,
+        #start-screen #lobby-record-list .record-titles {
+            min-width: 0 !important;
+            max-width: 100% !important;
+            overflow: hidden !important;
+        }
+        #start-screen #lobby-record-list .record-name {
+            font-size: clamp(7px, 1.35dvh, 13px) !important;
+            line-height: 1.05 !important;
+        }
+        #start-screen #lobby-record-list .record-title-badge {
+            max-width: 100% !important;
+            padding: clamp(1px, .22dvh, 3px) clamp(2px, .4vw, 7px) !important;
+            font-size: clamp(5px, .95dvh, 9px) !important;
+            line-height: 1 !important;
+        }
+        #start-screen #lobby-record-list .record-titles.multiple-titles .record-title-badge {
+            max-width: calc(50% - 2px) !important;
+        }
+        #start-screen #lobby-record-list .record-time {
+            min-width: 0 !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            font-size: clamp(7px, 1.3dvh, 13px) !important;
+            line-height: 1 !important;
+        }
+        #start-screen .lobby-record-panel > .lobby-record-footer {
+            flex: 0 0 auto !important;
+            min-height: 0 !important;
+            padding: clamp(2px, .45dvh, 6px) 0 0 !important;
+            margin: 0 !important;
+        }
+        #start-screen .lobby-record-panel > .lobby-record-footer .rank-refresh-btn {
+            min-height: clamp(17px, 3dvh, 28px) !important;
+            padding: 2px clamp(5px, .7vw, 9px) !important;
+            font-size: clamp(6px, .95dvh, 9px) !important;
+            line-height: 1 !important;
+        }
+
+        /* 중간 폭/세로형 화면: 브랜드와 버튼을 상단에 분리하고 랭킹은 아래 전체 폭 사용 */
+        @media (max-width: 1100px) {
+            #start-screen {
+                grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr) !important;
+                grid-template-rows: clamp(68px, 19dvh, 142px) minmax(0, 1fr) !important;
+                gap: clamp(3px, .8dvh, 10px) clamp(4px, 1vw, 12px) !important;
+                padding: clamp(4px, .8vw, 12px) !important;
+            }
+            #start-screen > .lobby-brand-block {
+                grid-column: 1 !important;
+                grid-row: 1 !important;
+                width: 100% !important;
+                display: grid !important;
+                grid-template-columns: clamp(20px, 4vw, 38px) minmax(0, 1fr) !important;
+                grid-template-rows: auto auto auto !important;
+                column-gap: clamp(4px, .7vw, 9px) !important;
+                row-gap: 1px !important;
+                align-content: center !important;
+                align-items: center !important;
+            }
+            #start-screen .lobby-kicker { grid-column: 2 !important; grid-row: 1 !important; margin: 0 !important; font-size: clamp(5px, .9dvh, 8px) !important; letter-spacing: .8px !important; }
+            #start-screen .lobby-emblem { grid-column: 1 !important; grid-row: 1 / 4 !important; width: clamp(17px, 3.8vw, 34px) !important; height: clamp(17px, 3.8vw, 34px) !important; margin: 0 0 0 2px !important; border-width: 2px !important; }
+            #start-screen .lobby-emblem::before { width: 48% !important; height: 62% !important; }
+            #start-screen .game-title { grid-column: 2 !important; grid-row: 2 !important; width: 100% !important; margin: 0 !important; font-size: clamp(13px, 2.7vw, 29px) !important; line-height: 1 !important; text-align: left !important; white-space: nowrap !important; }
+            #start-screen .game-subtitle { grid-column: 2 !important; grid-row: 3 !important; width: 100% !important; margin: 1px 0 0 !important; font-size: clamp(5px, .95dvh, 8px) !important; letter-spacing: .1px !important; text-align: left !important; }
+            #start-screen .lobby-caption { display: none !important; }
+            #start-screen > .lobby-action-block {
+                grid-column: 2 !important;
+                grid-row: 1 !important;
+                align-self: center !important;
+                width: 100% !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: center !important;
+                gap: clamp(1px, .35dvh, 4px) !important;
+            }
+            #start-screen .lobby-action-block .menu-buttons {
+                width: 100% !important;
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: clamp(1px, .35dvh, 4px) !important;
+            }
+            #start-screen .lobby-action-block .menu-buttons .btn,
+            #start-screen .lobby-action-block .lobby-timer-setting .btn {
+                min-width: 0 !important;
+                min-height: clamp(16px, 3.3dvh, 30px) !important;
+                padding: 2px 3px !important;
+                font-size: clamp(5px, 1.15dvh, 10px) !important;
+                line-height: 1.05 !important;
+                white-space: normal !important;
+            }
+            #start-screen .lobby-action-block .menu-buttons .btn:nth-child(3) { grid-column: 1 / -1 !important; }
+            #start-screen .lobby-action-block .lobby-timer-setting { width: 100% !important; margin: 0 !important; }
+            #start-screen .lobby-remaining-time { min-height: 0 !important; padding: 1px 3px !important; gap: 5px !important; }
+            #start-screen .lobby-remaining-label { font-size: clamp(5px, .9dvh, 8px) !important; }
+            #start-screen #lobby-remaining-time-value { font-size: clamp(7px, 1.4dvh, 13px) !important; }
+            #start-screen .lobby-timer-warning-wrap { margin-top: 0 !important; font-size: clamp(5px, .85dvh, 8px) !important; line-height: 1 !important; }
+            #start-screen > .lobby-record-panel {
+                grid-column: 1 / -1 !important;
+                grid-row: 2 !important;
+                width: 100% !important;
+                height: 100% !important;
+                max-height: 100% !important;
+            }
+            #start-screen .lobby-record-panel > .lobby-record-columns,
+            #start-screen #lobby-record-list > li,
+            #start-screen #lobby-record-list > .empty-record {
+                grid-template-columns: clamp(22px, 4vw, 40px) minmax(0, .95fr) minmax(0, 1.05fr) clamp(68px, 13vw, 118px) !important;
+                gap: clamp(2px, .55vw, 7px) !important;
+            }
+        }
+
+        @media (max-width: 620px) {
+            #start-screen {
+                grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr) !important;
+                grid-template-rows: clamp(76px, 20dvh, 148px) minmax(0, 1fr) !important;
+                gap: 3px 4px !important;
+                padding: 4px !important;
+            }
+            #start-screen > .lobby-brand-block { padding-left: 1px !important; }
+            #start-screen .lobby-emblem { width: clamp(16px, 5vw, 24px) !important; height: clamp(16px, 5vw, 24px) !important; }
+            #start-screen .game-title { font-size: clamp(12px, 4vw, 22px) !important; }
+            #start-screen .game-subtitle { font-size: clamp(4px, 1.2vw, 6px) !important; }
+            #start-screen .lobby-action-block .menu-buttons .btn,
+            #start-screen .lobby-action-block .lobby-timer-setting .btn { min-height: clamp(15px, 3.2dvh, 25px) !important; font-size: clamp(5px, 1.45vw, 8px) !important; }
+            #start-screen .lobby-remaining-label { font-size: clamp(4px, 1.1vw, 6px) !important; }
+            #start-screen #lobby-remaining-time-value { font-size: clamp(7px, 2vw, 11px) !important; }
+            #start-screen .lobby-record-panel { padding: 4px 4px !important; }
+            #start-screen .lobby-record-panel > .lobby-record-heading { font-size: clamp(8px, 2.2vw, 12px) !important; }
+            #start-screen .lobby-record-panel > .lobby-record-columns,
+            #start-screen #lobby-record-list > li,
+            #start-screen #lobby-record-list > .empty-record {
+                grid-template-columns: clamp(18px, 6vw, 26px) minmax(0, .9fr) minmax(0, 1.1fr) clamp(52px, 18vw, 76px) !important;
+                gap: 2px !important;
+                padding-left: 2px !important;
+                padding-right: 2px !important;
+            }
+            #start-screen .lobby-record-panel > .lobby-record-columns { font-size: clamp(5px, 1.5vw, 7px) !important; }
+            #start-screen #lobby-record-list .record-rank { font-size: clamp(6px, 1.7vw, 9px) !important; }
+            #start-screen #lobby-record-list .record-name { font-size: clamp(6px, 1.65vw, 9px) !important; }
+            #start-screen #lobby-record-list .record-title-badge { font-size: clamp(5px, 1.35vw, 7px) !important; padding: 1px 2px !important; }
+            #start-screen #lobby-record-list .record-time { font-size: clamp(6px, 1.6vw, 9px) !important; }
+            #start-screen .lobby-record-panel > .lobby-record-footer .rank-refresh-btn { min-height: clamp(14px, 2.8dvh, 21px) !important; font-size: clamp(5px, 1.4vw, 7px) !important; }
+        }
+
+        /* 모바일 높이가 일반적인 경우에는 버튼 영역을 충분히 확보해 랭킹과 겹치지 않게 합니다. */
+        @media (max-width: 620px) and (min-height: 431px) {
+            #start-screen { grid-template-rows: clamp(138px, 25dvh, 170px) minmax(0, 1fr) !important; }
+        }
+
+        /* 아주 낮은 화면에서는 상단 메뉴 높이를 줄여 랭킹 10개 행에 공간을 확보 */
+        @media (max-height: 430px) {
+            #start-screen {
+                grid-template-rows: clamp(54px, 17dvh, 76px) minmax(0, 1fr) !important;
+                gap: 2px 4px !important;
+                padding: 3px !important;
+            }
+            #start-screen .lobby-kicker,
+            #start-screen .game-subtitle { display: none !important; }
+            #start-screen .lobby-emblem { width: 15px !important; height: 15px !important; }
+            #start-screen .game-title { font-size: clamp(10px, 2.2vw, 18px) !important; }
+            #start-screen .lobby-action-block { gap: 1px !important; }
+            #start-screen .lobby-action-block .menu-buttons { gap: 1px !important; }
+            #start-screen .lobby-action-block .menu-buttons .btn,
+            #start-screen .lobby-action-block .lobby-timer-setting .btn { min-height: 13px !important; padding: 1px 2px !important; font-size: 5px !important; }
+            #start-screen .lobby-remaining-time { padding: 0 2px !important; }
+            #start-screen .lobby-remaining-label { font-size: 4px !important; }
+            #start-screen #lobby-remaining-time-value { font-size: 6px !important; }
+            #start-screen .lobby-timer-warning-wrap { display: none !important; }
+            #start-screen .lobby-record-panel { padding: 2px !important; }
+            #start-screen .lobby-record-panel > .lobby-record-heading { margin-bottom: 1px !important; font-size: 7px !important; }
+            #start-screen .lobby-record-panel > .lobby-record-columns { min-height: 10px !important; margin-bottom: 1px !important; font-size: 5px !important; }
+            #start-screen .lobby-record-panel > .lobby-record-footer { padding-top: 1px !important; }
+            #start-screen .lobby-record-panel > .lobby-record-footer .rank-refresh-btn { min-height: 11px !important; padding: 1px 3px !important; font-size: 5px !important; }
+        }
+
+
+
+        /* v66: 랭킹 보드는 компакт하게, 메뉴 버튼은 v64 크기로 복원 */
+        #start-screen {
+            grid-template-columns: minmax(190px, 1fr) minmax(0, 670px) minmax(190px, 1fr) !important;
+            column-gap: clamp(8px, 1.1vw, 18px) !important;
+        }
+        #start-screen > .lobby-brand-block {
+            max-width: 300px !important;
+            justify-self: center !important;
+        }
+        #start-screen > .lobby-action-block {
+            width: 100% !important;
+            max-width: 230px !important;
+            justify-self: center !important;
+            gap: 8px !important;
+        }
+        #start-screen .lobby-action-block .menu-buttons {
+            gap: 7px !important;
+        }
+        #start-screen .lobby-action-block .menu-buttons .btn,
+        #start-screen .lobby-action-block .lobby-timer-setting .btn {
+            min-height: 42px !important;
+            padding: 8px 11px !important;
+            font-size: 13px !important;
+            line-height: 1.2 !important;
+        }
+        #start-screen .lobby-action-block #btn-lobby-settings {
+            min-height: 42px !important;
+            font-size: 13px !important;
+        }
+        #start-screen > .lobby-record-panel {
+            width: 100% !important;
+            max-width: 670px !important;
+            height: min(600px, 78dvh) !important;
+            max-height: calc(100dvh - 24px) !important;
+            min-height: 0 !important;
+            align-self: center !important;
+            justify-self: center !important;
+            padding: 13px 16px 10px !important;
+            border-radius: 10px !important;
+        }
+        #start-screen .lobby-record-panel > .lobby-record-heading {
+            font-size: clamp(14px, 1.55dvh, 18px) !important;
+            letter-spacing: 1.5px !important;
+            margin-bottom: 5px !important;
+        }
+        #start-screen .lobby-record-panel > .my-record-row {
+            min-height: 40px !important;
+            padding: 6px 9px !important;
+            gap: 8px !important;
+        }
+        #start-screen .lobby-record-panel > .my-record-row span { font-size: 11px !important; }
+        #start-screen .lobby-record-panel > .my-record-row strong { font-size: 14px !important; }
+        #start-screen .lobby-record-panel > .lobby-record-columns {
+            min-height: 26px !important;
+            font-size: 10px !important;
+            margin-bottom: 3px !important;
+            grid-template-columns: 38px minmax(0,.95fr) minmax(0,1.05fr) 104px !important;
+            gap: 7px !important;
+        }
+        #start-screen #lobby-record-list > li,
+        #start-screen #lobby-record-list > .empty-record {
+            grid-template-columns: 38px minmax(0,.95fr) minmax(0,1.05fr) 104px !important;
+            gap: 7px !important;
+        }
+        #start-screen #lobby-record-list .record-rank { font-size: 14px !important; }
+        #start-screen #lobby-record-list li:nth-child(1) .record-rank { font-size: 16px !important; }
+        #start-screen #lobby-record-list .record-name { font-size: 14px !important; }
+        #start-screen #lobby-record-list .record-title-badge { font-size: 10px !important; padding: 2px 5px !important; }
+        #start-screen #lobby-record-list .record-time { font-size: 14px !important; }
+        #start-screen .lobby-record-panel > .lobby-record-footer { padding-top: 5px !important; }
+        #start-screen .lobby-record-panel > .lobby-record-footer .rank-refresh-btn {
+            min-height: 25px !important;
+            padding: 4px 9px !important;
+            font-size: 9px !important;
+        }
+
+        /* 중간 폭: 상단에 기존 크기의 메뉴, 중앙 아래에 컴팩트 TOP 10 */
+        @media (max-width: 1100px) {
+            #start-screen > .lobby-action-block {
+                max-width: none !important;
+                gap: 5px !important;
+            }
+            #start-screen .lobby-action-block .menu-buttons { gap: 5px !important; }
+            #start-screen .lobby-action-block .menu-buttons .btn,
+            #start-screen .lobby-action-block .lobby-timer-setting .btn {
+                min-height: 43px !important;
+                padding: 8px 9px !important;
+                font-size: 12px !important;
+            }
+            #start-screen .lobby-action-block #btn-lobby-settings {
+                min-height: 43px !important;
+                font-size: 12px !important;
+            }
+            #start-screen > .lobby-record-panel {
+                width: min(94%, 740px) !important;
+                height: min(560px, 100%) !important;
+                max-height: 100% !important;
+                padding: 10px 13px 8px !important;
+            }
+            #start-screen .lobby-record-panel > .lobby-record-heading { font-size: 16px !important; }
+            #start-screen .lobby-record-panel > .my-record-row { min-height: 36px !important; }
+            #start-screen .lobby-record-panel > .lobby-record-columns {
+                min-height: 23px !important;
+                grid-template-columns: 34px minmax(0,.95fr) minmax(0,1.05fr) 100px !important;
+                font-size: 9px !important;
+            }
+            #start-screen #lobby-record-list > li,
+            #start-screen #lobby-record-list > .empty-record {
+                grid-template-columns: 34px minmax(0,.95fr) minmax(0,1.05fr) 100px !important;
+                gap: 5px !important;
+            }
+            #start-screen #lobby-record-list .record-rank { font-size: 13px !important; }
+            #start-screen #lobby-record-list .record-name { font-size: 13px !important; }
+            #start-screen #lobby-record-list .record-title-badge { font-size: 9px !important; }
+            #start-screen #lobby-record-list .record-time { font-size: 13px !important; }
+        }
+
+        /* 모바일: 랭킹 폭과 높이를 제한하고 10행을 균등 배분 */
+        @media (max-width: 620px) {
+            #start-screen > .lobby-action-block {
+                max-width: none !important;
+            }
+            #start-screen .lobby-action-block .menu-buttons .btn,
+            #start-screen .lobby-action-block .lobby-timer-setting .btn {
+                min-height: 33px !important;
+                padding: 6px 5px !important;
+                font-size: 9.5px !important;
+            }
+            #start-screen .lobby-action-block #btn-lobby-settings {
+                min-height: 36px !important;
+                font-size: 10px !important;
+            }
+            #start-screen > .lobby-record-panel {
+                width: 94% !important;
+                max-width: 94% !important;
+                height: min(540px, 100%) !important;
+                max-height: 100% !important;
+                padding: 8px 9px 7px !important;
+            }
+            #start-screen .lobby-record-panel > .lobby-record-heading { font-size: 13px !important; }
+            #start-screen .lobby-record-panel > .my-record-row { min-height: 31px !important; padding: 4px 6px !important; }
+            #start-screen .lobby-record-panel > .my-record-row span { font-size: 8px !important; }
+            #start-screen .lobby-record-panel > .my-record-row strong { font-size: 11px !important; }
+            #start-screen .lobby-record-panel > .lobby-record-columns {
+                min-height: 20px !important;
+                grid-template-columns: 25px minmax(0,.95fr) minmax(0,1.05fr) 78px !important;
+                gap: 3px !important;
+                font-size: 8px !important;
+            }
+            #start-screen #lobby-record-list > li,
+            #start-screen #lobby-record-list > .empty-record {
+                grid-template-columns: 25px minmax(0,.95fr) minmax(0,1.05fr) 78px !important;
+                gap: 3px !important;
+            }
+            #start-screen #lobby-record-list .record-rank { font-size: 10px !important; }
+            #start-screen #lobby-record-list li:nth-child(1) .record-rank { font-size: 12px !important; }
+            #start-screen #lobby-record-list .record-name { font-size: 10px !important; }
+            #start-screen #lobby-record-list .record-title-badge { font-size: 7px !important; padding: 1px 3px !important; }
+            #start-screen #lobby-record-list .record-time { font-size: 10px !important; }
+            #start-screen .lobby-record-panel > .lobby-record-footer .rank-refresh-btn { min-height: 20px !important; font-size: 7px !important; }
+        }
+
+        /* 낮은 화면은 버튼 크기는 기존을 유지하고 랭킹 안의 각 행만 높이를 나눕니다. */
+        @media (max-height: 430px) {
+            #start-screen > .lobby-record-panel {
+                height: 100% !important;
+                max-height: 100% !important;
+                padding: 3px 5px !important;
+            }
+            #start-screen .lobby-record-panel > .lobby-record-heading { font-size: 9px !important; margin-bottom: 1px !important; }
+            #start-screen .lobby-record-panel > .my-record-row { min-height: 15px !important; padding: 1px 3px !important; }
+            #start-screen .lobby-record-panel > .my-record-row span { font-size: 6px !important; }
+            #start-screen .lobby-record-panel > .my-record-row strong { font-size: 7px !important; }
+            #start-screen .lobby-record-panel > .lobby-record-columns { min-height: 10px !important; font-size: 6px !important; }
+            #start-screen #lobby-record-list .record-rank,
+            #start-screen #lobby-record-list .record-name,
+            #start-screen #lobby-record-list .record-time { font-size: 6px !important; }
+            #start-screen #lobby-record-list .record-title-badge { font-size: 5px !important; }
+            #start-screen .lobby-record-panel > .lobby-record-footer { padding-top: 1px !important; }
+            #start-screen .lobby-record-panel > .lobby-record-footer .rank-refresh-btn { min-height: 11px !important; font-size: 5px !important; }
+        }
+
+    </style>
 </head>
 <body data-controls="keyboard-only">
 
@@ -2409,7 +2910,7 @@ function isGoogleSheetsConfigured() {
     return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(value) && !value.includes('PASTE_NEW_');
 }
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.21.64';
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.21.66';
 const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 3000; // GitHub version.json을 3초마다 확인
 const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 1200; // 동시 접속자의 버전 확인 요청이 한 시점에 몰리지 않도록 분산
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
@@ -5646,9 +6147,9 @@ function createLobbyRecordRow(record, index) {
     name.className = 'record-name';
     name.textContent = record.name;
     nameLine.append(name);
-    const clearCount = Math.max(0, Math.floor(Number(record.clearCount) || 0));
-    if (clearCount > 0) {
-        name.classList.add('ohora-name-frame', `ohora-tier-${Math.min(3, clearCount)}`);
+    const ohoraTier = Math.max(0, Math.min(3, Math.floor(Number(record.ohoraTier) || 0)));
+    if (ohoraTier > 0) {
+        name.classList.add('ohora-name-frame', `ohora-tier-${ohoraTier}`);
         name.title = '오호라 클리어 기록';
         name.setAttribute('aria-label', `${record.name} · 오호라 클리어 기록`);
     }
@@ -6143,7 +6644,9 @@ function loadSheetLeaderboard() {
                         ? row.titles
                         : String(row.title || '').split(',');
                     const titles = [...new Set(rawTitles.map(value => String(value || '').trim()).filter(Boolean))];
-                    return { name, time, titles };
+                    // 오호라 수치는 공개하지 않고, 기존 이름 테두리 표현에 필요한 색상 단계만 받습니다.
+                    const ohoraTier = Math.max(0, Math.min(3, Math.floor(Number(row.ohoraTier) || 0)));
+                    return { name, time, titles, ohoraTier };
                 }).filter(Boolean);
 
                 // 서버가 내부 통계로 정렬해 반환한 순서를 바꾸지 않습니다.
