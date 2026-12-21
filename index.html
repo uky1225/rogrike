@@ -2428,7 +2428,34 @@
             #start-screen .lobby-record-panel > .lobby-record-footer .rank-refresh-btn { min-height: 11px !important; font-size: 5px !important; }
         }
 
-    </style>
+    
+
+        /* v67: 오호라 클리어 프레임을 실제 이름 박스로 표시 */
+        #start-screen .lobby-record-list .record-name.ohora-name-frame {
+            position: relative !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            vertical-align: middle !important;
+            box-sizing: border-box !important;
+            width: max-content !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            padding: 3px 18px !important;
+            border: 2px solid transparent !important;
+            border-radius: 7px 3px 7px 3px !important;
+            background: linear-gradient(120deg,rgba(12,20,34,.96),rgba(25,18,38,.96)) padding-box,
+                        linear-gradient(115deg,var(--ohora-edge-a),var(--ohora-edge-b),var(--ohora-edge-c),var(--ohora-edge-a)) border-box !important;
+            box-shadow: 0 0 8px var(--ohora-glow), inset 0 0 8px var(--ohora-inner) !important;
+            text-shadow: 0 0 7px var(--ohora-glow) !important;
+            isolation: isolate;
+        }
+        #start-screen .lobby-record-list .record-name.ohora-name-frame::before,
+        #start-screen .lobby-record-list .record-name.ohora-name-frame::after {
+            display: block !important;
+            z-index: 2;
+        }
+</style>
 </head>
 <body data-controls="keyboard-only">
 
@@ -6645,7 +6672,8 @@ function loadSheetLeaderboard() {
                         : String(row.title || '').split(',');
                     const titles = [...new Set(rawTitles.map(value => String(value || '').trim()).filter(Boolean))];
                     // 오호라 수치는 공개하지 않고, 기존 이름 테두리 표현에 필요한 색상 단계만 받습니다.
-                    const ohoraTier = Math.max(0, Math.min(3, Math.floor(Number(row.ohoraTier) || 0)));
+                    const ohoraRaw = row.ohoraTier ?? row.ohora_tier ?? row.clearCount ?? row.ohoraCount ?? row.ohoraClearCount ?? 0;
+                    const ohoraTier = Math.max(0, Math.min(3, Math.floor(Number(ohoraRaw) || 0)));
                     return { name, time, titles, ohoraTier };
                 }).filter(Boolean);
 
