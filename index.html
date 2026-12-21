@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#08080c">
@@ -2246,7 +2249,7 @@ function isGoogleSheetsConfigured() {
     return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(value) && !value.includes('PASTE_NEW_');
 }
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.21.61';
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.21.62';
 const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 3000; // GitHub version.json을 3초마다 확인
 const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 1200; // 동시 접속자의 버전 확인 요청이 한 시점에 몰리지 않도록 분산
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
@@ -5877,17 +5880,39 @@ function finalizeActiveRunRecord(reason = 'finished') {
 }
 
 function restoreInterruptedRunCheckpoint() {
-    try {
-        const raw = localStorage.getItem(ACTIVE_RUN_CHECKPOINT_KEY);
-        if (!raw) return;
-        const checkpoint = JSON.parse(raw);
-        localStorage.removeItem(ACTIVE_RUN_CHECKPOINT_KEY);
-        if (checkpoint && checkpoint.requestId && Number(checkpoint.timeMs) > 0) {
-            checkpoint.reason = 'interrupted';
-            addPendingRunRecord(checkpoint);
-        }
-    } catch (_) {}
+    // 페이지를 새로 열거나 새로고침하면 새 게임을 처음 실행한 것처럼 로비부터 시작합니다.
+    // 직전 실행 중의 체크포인트를 자동 저장 대기 기록으로 승격하지 않습니다.
+    // 이미 사용자가 저장 대기 목록에 넣은 기록(PENDING_RUN_RECORDS_KEY)은 그대로 보존됩니다.
+    try { localStorage.removeItem(ACTIVE_RUN_CHECKPOINT_KEY); } catch (_) {}
 }
+
+function resetToFreshLobbyOnPageLoad() {
+    // 새로고침/재접속 시 게임 진행·일시정지·결과 화면 대신 최초 로비 화면을 표시합니다.
+    gameState = 'TITLE';
+    currentRunRequestId = '';
+    activeResultRequestId = '';
+    runElapsedMs = 0;
+    finalRunElapsedMs = 0;
+    runCheckpointAccumulator = 0;
+    const show = (id, display) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = display;
+    };
+    show('start-screen', 'flex');
+    show('modal-pause', 'none');
+    show('in-game-ui', 'none');
+    show('game-over-screen', 'none');
+    show('victory-screen', 'none');
+    show('modal-levelup', 'none');
+    show('modal-help', 'none');
+    show('modal-settings', 'none');
+    show('modal-timer-settings', 'none');
+    show('ngplus-choice', 'none');
+    // 설정·제한시간·키 설정·기존 저장 대기 기록은 로컬 저장값을 그대로 유지합니다.
+    try { persistCountdownRemaining('fresh-lobby-on-load'); } catch (_) {}
+    try { updateCountdownHud(); } catch (_) {}
+}
+
 
 
 function buildNamedRecord(name, snapshot) {
@@ -6983,6 +7008,7 @@ window.addEventListener('beforeunload', () => { persistCountdownRemaining('befor
 window.addEventListener('freeze', () => { persistCountdownRemaining('page-freeze'); checkpointActiveRun(); });
 
 restoreInterruptedRunCheckpoint();
+resetToFreshLobbyOnPageLoad();
 // v2 canonical 상태가 없는 구버전 이용자는 기존 duration/remaining 키를 읽어 한 번 즉시 이관한다.
 if (!INITIAL_COUNTDOWN_STATE) persistCountdownRemaining('legacy-migration');
 updateCountdownHud();
@@ -7011,11 +7037,36 @@ function startLeaderboardAutoRefresh() {
 startLeaderboardAutoRefresh();
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    const SW_REFRESH_GUARD_KEY = 'pixelArcServiceWorkerReloadBuild_v1';
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+        // 새 서비스 워커가 활성화되면 현재 탭도 새 HTML로 한 번만 다시 시작합니다.
+        let refreshedForBuild = '';
+        try { refreshedForBuild = sessionStorage.getItem(SW_REFRESH_GUARD_KEY) || ''; } catch (_) {}
+        if (refreshedForBuild === PIXEL_ARENA_BUILD_VERSION) return;
+        try { sessionStorage.setItem(SW_REFRESH_GUARD_KEY, PIXEL_ARENA_BUILD_VERSION); } catch (_) {}
+        window.location.reload();
+    });
+
     window.addEventListener('load', async () => {
         try {
-            // 페이지를 열 때마다 서비스 워커 스크립트의 최신 버전을 서버에서 확인합니다.
-            const registration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+            const registration = await navigator.serviceWorker.register('./sw.js', {
+                scope: './',
+                updateViaCache: 'none'
+            });
+            // 이미 대기 중인 새 워커가 있으면 즉시 활성화하도록 합니다.
+            if (registration.waiting) registration.waiting.postMessage({ type: 'PIXELARC_SKIP_WAITING' });
+            registration.addEventListener('updatefound', () => {
+                const installing = registration.installing;
+                if (!installing) return;
+                installing.addEventListener('statechange', () => {
+                    if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+                        installing.postMessage({ type: 'PIXELARC_SKIP_WAITING' });
+                    }
+                });
+            });
+            // 브라우저 캐시에 의존하지 않고 현재 배포된 sw.js의 최신 내용을 확인합니다.
             await registration.update();
+            if (registration.waiting) registration.waiting.postMessage({ type: 'PIXELARC_SKIP_WAITING' });
         } catch (err) {
             console.warn('서비스 워커 최신 버전 확인 실패:', err);
         }
