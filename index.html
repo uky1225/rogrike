@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#08080c">
@@ -831,7 +828,7 @@
         /* 전 세계 플레이어 통합 생존 랭킹 TOP 10 */
         #start-screen .lobby-record-panel {
             position: absolute; left: 18px; bottom: 18px; z-index: 3;
-            width: min(370px, 34vw); max-height: min(76vh, 590px); 
+            width: min(370px, 34vw); max-height: min(76vh, 590px); /* overflow-y: auto; — 보관 */
             padding: 13px 15px;
             border: 1px solid rgba(255,193,125,.52);
             border-radius: 9px;
@@ -839,8 +836,8 @@
             box-shadow: 0 8px 28px rgba(0,0,0,.48);
             text-align: left;
             color: #ead8c6;
-            
-            
+            /* scrollbar-width: thin; — 보관 */
+            /* scrollbar-color: #a66a48 rgba(255,255,255,.06); — 보관 */
         }
         .lobby-record-heading { display:flex; align-items:center; justify-content:space-between; color:#ffc17d; font:800 11px/1.2 ui-monospace,monospace; letter-spacing:1.8px; margin-bottom:9px; }
         .record-live-dot { width:7px; height:7px; border-radius:50%; background:#68d69c; box-shadow:0 0 8px #68d69c; flex:0 0 7px; }
@@ -998,7 +995,7 @@
             box-shadow: 0 18px 56px rgba(0,0,0,.66), 0 0 0 1px rgba(255,193,125,.10), inset 0 1px rgba(255,230,190,.12);
             text-align: left;
             color: #ead8c6;
-            
+            /* scrollbar-width: auto; — 보관 */
         }
         .lobby-record-heading {
             display: flex;
@@ -1064,12 +1061,12 @@
             margin: 0;
             padding: 0;
             overflow-x: hidden;
-            
+            /* overflow-y: scroll; — 추후 재사용을 위해 보관 */
             /* overscroll-behavior: contain; — 보관 */
             /* -webkit-overflow-scrolling: touch; — 보관 */
-            
-            
-            
+            /* scrollbar-gutter: stable; — 보관 */
+            /* scrollbar-width: thin; — 보관 */
+            /* scrollbar-color: #a66a48 rgba(255,255,255,.06); — 보관 */
             /* touch-action: pan-y; — 보관 */
             /* overflow-anchor: none; — 보관 */
             /* contain: layout paint; — 보관 */
@@ -1077,7 +1074,12 @@
             background: rgba(0,0,0,.16);
             border-bottom: 1px solid rgba(255,193,125,.18);
         }
-        
+        /* 랭킹 스크롤바 및 스크롤 포커스 스타일 — 추후 재사용을 위해 보관
+        .lobby-record-viewport:focus-visible { outline: 2px solid rgba(255,193,125,.65); outline-offset: -2px; }
+        .lobby-record-viewport::-webkit-scrollbar { width: 9px; }
+        .lobby-record-viewport::-webkit-scrollbar-track { background: rgba(255,255,255,.045); }
+        .lobby-record-viewport::-webkit-scrollbar-thumb { background: #87583e; border: 2px solid #171019; border-radius: 9px; }
+        */
         .lobby-record-list {
             display: flex;
             flex-direction: column;
@@ -1513,7 +1515,7 @@
             min-height: min(420px, 48dvh) !important;
             max-height: 520px !important;
             flex: 1 1 auto !important;
-            
+            /* overflow-y: auto !important; — 랭킹 스크롤 기능 보관 */
         }
         .lobby-record-list li,
         .lobby-record-list .empty-record {
@@ -1568,7 +1570,13 @@
             .lobby-record-columns,
             .lobby-record-list li { grid-template-columns: 30px minmax(0,1fr) 96px !important; gap: 5px !important; }
             .lobby-record-columns { min-height: 24px !important; padding: 0 5px !important; font-size: 8px !important; }
-            
+            /* 모바일 랭킹 스크롤 높이 설정 — 추후 재사용을 위해 보관
+            .lobby-record-viewport {
+                height: min(390px, calc(100dvh - 300px)) !important;
+                min-height: 230px !important;
+                max-height: 390px !important;
+            }
+            */
             .lobby-record-list li,
             .lobby-record-list .empty-record {
                 height: 37px !important; min-height: 37px !important; max-height: 37px !important;
@@ -1581,7 +1589,11 @@
             .lobby-record-footer { padding-top: 5px !important; gap: 5px !important; }
             .rank-refresh-btn { min-height: 26px; font-size: 8px; padding: 4px 8px; }
         }
-        
+        /* 작은 화면용 랭킹 스크롤 높이 설정 — 추후 재사용을 위해 보관
+        @media (max-width: 620px) and (max-height: 560px) {
+            .lobby-record-viewport { height: 200px !important; min-height: 180px !important; max-height: 200px !important; }
+        }
+        */
 
 
         /* v54: 랭킹 TOP 10을 스크롤 없이 항상 한 번에 표시 */
@@ -1744,726 +1756,44 @@
         }
 
 
-        .record-name-input:-webkit-autofill,
-        .record-name-input:-webkit-autofill:hover,
-        .record-name-input:-webkit-autofill:focus {
-            -webkit-text-fill-color: #f3e7dc !important;
-            -webkit-box-shadow: 0 0 0 1000px #170f14 inset !important;
-            caret-color: #f3e7dc !important;
-            transition: background-color 99999s ease-out 0s;
+        /* v57: 최대 스테이지를 칭호와 기록시간 사이에 고정 표시 */
+        .lobby-record-columns,
+        .lobby-record-list li {
+            grid-template-columns: 58px minmax(100px, .9fr) minmax(0, 1.05fr) 116px 168px !important;
+            gap: 11px !important;
         }
-
-
-        /* v64: 화면 비율·해상도와 관계없이 랭킹 TOP 10을 한 화면에 맞춤 */
-        #start-screen .lobby-record-panel {
-            position: absolute !important;
-            left: 50% !important;
-            top: 50% !important;
-            bottom: auto !important;
-            transform: translate(-50%, -50%) !important;
-            width: min(960px, calc(100vw - 20px)) !important;
-            max-width: calc(100vw - 20px) !important;
-            height: min(94dvh, 760px) !important;
-            max-height: calc(100dvh - 12px) !important;
-            min-height: 0 !important;
-            box-sizing: border-box !important;
-            display: flex !important;
-            flex-direction: column !important;
-            gap: 0 !important;
-            padding: clamp(5px, 1.5dvh, 18px) clamp(6px, 1.4vw, 22px) clamp(5px, 1.2dvh, 14px) !important;
-            overflow: hidden !important;
+        .lobby-record-columns span:nth-child(4) { text-align: center; white-space: nowrap; }
+        .lobby-record-list .record-max-stage {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 0;
+            padding: 3px 6px;
+            border: 1px solid rgba(205, 151, 93, .38);
+            border-radius: 4px;
+            background: rgba(104, 62, 34, .18);
+            color: #f2c896;
+            font: 800 12px/1.15 ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
         }
-        #start-screen .lobby-record-panel > .lobby-record-heading {
-            flex: 0 0 auto !important;
-            min-height: 0 !important;
-            margin: 0 0 clamp(2px, .6dvh, 8px) !important;
-            font-size: clamp(9px, 1.9dvh, 21px) !important;
-            line-height: 1.1 !important;
-        }
-        #start-screen .lobby-record-panel > .lobby-record-columns {
-            flex: 0 0 auto !important;
-            min-height: clamp(15px, 3.4dvh, 34px) !important;
-            height: auto !important;
-            margin: 0 0 clamp(1px, .35dvh, 4px) !important;
-            padding: 0 clamp(2px, .6vw, 9px) !important;
-            box-sizing: border-box !important;
-            grid-template-columns: clamp(20px, 5vw, 54px) minmax(0, .9fr) minmax(0, 1.1fr) clamp(62px, 16vw, 164px) !important;
-            gap: clamp(2px, .7vw, 10px) !important;
-            font-size: clamp(6px, 1.25dvh, 11px) !important;
-            line-height: 1 !important;
-        }
-        #start-screen .lobby-record-panel > .lobby-record-viewport {
-            flex: 1 1 0% !important;
-            height: 0 !important;
-            min-height: 0 !important;
-            max-height: none !important;
-            width: 100% !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            box-sizing: border-box !important;
-            overflow: hidden !important;
-        }
-        #start-screen #lobby-record-list {
-            display: grid !important;
-            grid-template-columns: minmax(0, 1fr) !important;
-            grid-template-rows: repeat(10, minmax(0, 1fr)) !important;
-            grid-auto-flow: row !important;
-            align-content: stretch !important;
-            align-items: stretch !important;
-            justify-content: stretch !important;
-            gap: clamp(0px, .28dvh, 2px) !important;
-            width: 100% !important;
-            height: 100% !important;
-            min-height: 0 !important;
-            max-height: none !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            overflow: hidden !important;
-            box-sizing: border-box !important;
-        }
-        #start-screen #lobby-record-list > li,
-        #start-screen #lobby-record-list > .empty-record {
-            display: grid !important;
-            grid-template-columns: clamp(20px, 5vw, 54px) minmax(0, .9fr) minmax(0, 1.1fr) clamp(62px, 16vw, 164px) !important;
-            grid-template-rows: minmax(0, 1fr) !important;
-            align-items: center !important;
-            align-self: stretch !important;
-            gap: clamp(2px, .7vw, 10px) !important;
-            width: 100% !important;
-            height: auto !important;
-            min-height: 0 !important;
-            max-height: none !important;
-            min-width: 0 !important;
-            flex: initial !important;
-            box-sizing: border-box !important;
-            padding: 0 clamp(2px, .6vw, 9px) !important;
-            margin: 0 !important;
-            overflow: hidden !important;
-            line-height: 1 !important;
-        }
-        #start-screen #lobby-record-list > .empty-record {
-            grid-column: 1 / -1 !important;
-            display: flex !important;
-            justify-content: center !important;
-            align-items: center !important;
-            font-size: clamp(6px, 1.2dvh, 11px) !important;
-        }
-        #start-screen #lobby-record-list .record-rank {
-            min-width: 0 !important;
-            font-size: clamp(7px, 1.55dvh, 15px) !important;
-            line-height: 1 !important;
-        }
-        #start-screen #lobby-record-list .record-person,
-        #start-screen #lobby-record-list .record-name-line,
-        #start-screen #lobby-record-list .record-titles {
-            min-width: 0 !important;
-            max-width: 100% !important;
-            overflow: hidden !important;
-        }
-        #start-screen #lobby-record-list .record-name {
-            font-size: clamp(6px, 1.45dvh, 14px) !important;
-            line-height: 1.05 !important;
-        }
-        #start-screen #lobby-record-list .record-title-badge {
-            max-width: 100% !important;
-            padding: clamp(1px, .25dvh, 3px) clamp(2px, .45vw, 7px) !important;
-            font-size: clamp(5px, 1.05dvh, 10px) !important;
-            line-height: 1 !important;
-        }
-        #start-screen #lobby-record-list .record-titles.multiple-titles .record-title-badge {
-            max-width: calc(50% - 2px) !important;
-        }
-        #start-screen #lobby-record-list .record-time {
-            min-width: 0 !important;
-            overflow: hidden !important;
-            text-overflow: ellipsis !important;
-            font-size: clamp(6px, 1.4dvh, 14px) !important;
-            line-height: 1 !important;
-        }
-        #start-screen .lobby-record-panel > .lobby-record-footer {
-            flex: 0 0 auto !important;
-            min-height: 0 !important;
-            padding: clamp(2px, .5dvh, 6px) 0 0 !important;
-            margin: 0 !important;
-        }
-        #start-screen .lobby-record-panel > .lobby-record-footer .rank-refresh-btn {
-            min-height: clamp(18px, 3.4dvh, 30px) !important;
-            padding: 2px clamp(5px, .8vw, 10px) !important;
-            font-size: clamp(6px, 1.05dvh, 10px) !important;
-            line-height: 1 !important;
-        }
-        @media (max-width: 620px) {
-            #start-screen .lobby-record-panel {
-                width: calc(100vw - 8px) !important;
-                max-width: calc(100vw - 8px) !important;
-                height: min(96dvh, 760px) !important;
-                max-height: calc(100dvh - 8px) !important;
-                padding: clamp(4px, 1dvh, 9px) 5px clamp(4px, .8dvh, 7px) !important;
-            }
-            #start-screen .lobby-record-panel > .lobby-record-columns,
-            #start-screen #lobby-record-list > li,
-            #start-screen #lobby-record-list > .empty-record {
-                grid-template-columns: 20px minmax(0, .85fr) minmax(0, 1.15fr) 66px !important;
-                gap: 2px !important;
-                padding-left: 2px !important;
-                padding-right: 2px !important;
-            }
-            #start-screen .lobby-record-panel > .lobby-record-columns { font-size: clamp(5px, 1.05dvh, 8px) !important; }
-            #start-screen #lobby-record-list .record-rank { font-size: clamp(6px, 1.2dvh, 10px) !important; }
-            #start-screen #lobby-record-list .record-name { font-size: clamp(6px, 1.15dvh, 9px) !important; }
-            #start-screen #lobby-record-list .record-title-badge { font-size: clamp(5px, .95dvh, 7px) !important; }
-            #start-screen #lobby-record-list .record-time { font-size: clamp(6px, 1.1dvh, 9px) !important; }
-        }
-        @media (max-height: 420px) {
-            #start-screen .lobby-record-panel {
-                height: calc(100dvh - 6px) !important;
-                max-height: calc(100dvh - 6px) !important;
-                padding-top: 3px !important;
-                padding-bottom: 3px !important;
-            }
-            #start-screen .lobby-record-panel > .lobby-record-heading { margin-bottom: 1px !important; }
-            #start-screen .lobby-record-panel > .lobby-record-columns { min-height: 12px !important; margin-bottom: 1px !important; }
-            #start-screen .lobby-record-panel > .lobby-record-footer { padding-top: 1px !important; }
-            #start-screen .lobby-record-panel > .lobby-record-footer .rank-refresh-btn { min-height: 14px !important; }
-        }
-
-
-
-        /* v66: 모든 비율에서 메뉴와 랭킹을 분리 배치하고 TOP 10 전체를 표시 */
-        #start-screen {
-            display: grid !important;
-            grid-template-columns: minmax(150px, .78fr) minmax(0, 2.25fr) minmax(150px, .88fr) !important;
-            grid-template-rows: minmax(0, 1fr) !important;
-            align-items: stretch !important;
-            justify-items: stretch !important;
-            gap: clamp(6px, 1vw, 16px) !important;
-            padding: clamp(6px, 1.1vw, 18px) !important;
-            overflow: hidden !important;
-            box-sizing: border-box !important;
-        }
-        #start-screen > .lobby-brand-block {
-            position: relative !important;
-            grid-column: 1 !important;
-            grid-row: 1 !important;
-            inset: auto !important;
-            transform: none !important;
-            align-self: center !important;
-            justify-self: stretch !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            min-width: 0 !important;
-            padding: 0 !important;
-            z-index: 4 !important;
-        }
-        #start-screen > .lobby-record-panel {
-            position: relative !important;
-            grid-column: 2 !important;
-            grid-row: 1 !important;
-            inset: auto !important;
-            transform: none !important;
-            align-self: stretch !important;
-            justify-self: stretch !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            height: 100% !important;
-            max-height: 100% !important;
-            min-height: 0 !important;
-            margin: 0 !important;
-            box-sizing: border-box !important;
-            display: flex !important;
-            flex-direction: column !important;
-            overflow: hidden !important;
-            padding: clamp(5px, 1.1dvh, 14px) clamp(5px, .8vw, 14px) !important;
-            z-index: 5 !important;
-        }
-        #start-screen > .lobby-action-block {
-            position: relative !important;
-            grid-column: 3 !important;
-            grid-row: 1 !important;
-            inset: auto !important;
-            transform: none !important;
-            align-self: center !important;
-            justify-self: stretch !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            min-width: 0 !important;
-            margin: 0 !important;
-            z-index: 8 !important;
-        }
-        #start-screen .lobby-record-panel > .lobby-record-heading {
-            flex: 0 0 auto !important;
-            margin: 0 0 clamp(2px, .6dvh, 7px) !important;
-            font-size: clamp(10px, 1.7dvh, 20px) !important;
-            line-height: 1.1 !important;
-        }
-        #start-screen .lobby-record-panel > .lobby-record-columns {
-            flex: 0 0 auto !important;
-            min-height: clamp(14px, 3dvh, 30px) !important;
-            height: auto !important;
-            margin: 0 0 clamp(1px, .3dvh, 4px) !important;
-            padding: 0 clamp(2px, .4vw, 7px) !important;
-            box-sizing: border-box !important;
-            grid-template-columns: clamp(22px, 3vw, 44px) minmax(0, .95fr) minmax(0, 1.05fr) clamp(68px, 8.6vw, 126px) !important;
-            gap: clamp(2px, .55vw, 8px) !important;
-            font-size: clamp(6px, 1.05dvh, 10px) !important;
-            line-height: 1 !important;
-        }
-        #start-screen .lobby-record-panel > .lobby-record-viewport {
-            flex: 1 1 0% !important;
-            height: 0 !important;
-            min-height: 0 !important;
-            max-height: none !important;
-            width: 100% !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            box-sizing: border-box !important;
-            overflow: hidden !important;
-        }
-        #start-screen #lobby-record-list {
-            display: grid !important;
-            grid-template-columns: minmax(0, 1fr) !important;
-            grid-template-rows: repeat(10, minmax(0, 1fr)) !important;
-            grid-auto-flow: row !important;
-            align-content: stretch !important;
-            align-items: stretch !important;
-            gap: clamp(0px, .22dvh, 2px) !important;
-            width: 100% !important;
-            height: 100% !important;
-            min-height: 0 !important;
-            max-height: none !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            overflow: hidden !important;
-            box-sizing: border-box !important;
-        }
-        #start-screen #lobby-record-list > li,
-        #start-screen #lobby-record-list > .empty-record {
-            display: grid !important;
-            grid-template-columns: clamp(22px, 3vw, 44px) minmax(0, .95fr) minmax(0, 1.05fr) clamp(68px, 8.6vw, 126px) !important;
-            grid-template-rows: minmax(0, 1fr) !important;
-            align-items: center !important;
-            align-self: stretch !important;
-            gap: clamp(2px, .55vw, 8px) !important;
-            width: 100% !important;
-            height: auto !important;
-            min-height: 0 !important;
-            max-height: none !important;
-            min-width: 0 !important;
-            flex: initial !important;
-            box-sizing: border-box !important;
-            padding: 0 clamp(2px, .4vw, 7px) !important;
-            margin: 0 !important;
-            overflow: hidden !important;
-            line-height: 1 !important;
-        }
-        #start-screen #lobby-record-list > .empty-record {
-            grid-column: 1 / -1 !important;
-            display: flex !important;
-            justify-content: center !important;
-            align-items: center !important;
-            font-size: clamp(6px, 1.1dvh, 10px) !important;
-        }
-        #start-screen #lobby-record-list .record-rank {
-            min-width: 0 !important;
-            font-size: clamp(7px, 1.45dvh, 14px) !important;
-            line-height: 1 !important;
-        }
-        #start-screen #lobby-record-list .record-person,
-        #start-screen #lobby-record-list .record-name-line,
-        #start-screen #lobby-record-list .record-titles {
-            min-width: 0 !important;
-            max-width: 100% !important;
-            overflow: hidden !important;
-        }
-        #start-screen #lobby-record-list .record-name {
-            font-size: clamp(7px, 1.35dvh, 13px) !important;
-            line-height: 1.05 !important;
-        }
-        #start-screen #lobby-record-list .record-title-badge {
-            max-width: 100% !important;
-            padding: clamp(1px, .22dvh, 3px) clamp(2px, .4vw, 7px) !important;
-            font-size: clamp(5px, .95dvh, 9px) !important;
-            line-height: 1 !important;
-        }
-        #start-screen #lobby-record-list .record-titles.multiple-titles .record-title-badge {
-            max-width: calc(50% - 2px) !important;
-        }
-        #start-screen #lobby-record-list .record-time {
-            min-width: 0 !important;
-            overflow: hidden !important;
-            text-overflow: ellipsis !important;
-            font-size: clamp(7px, 1.3dvh, 13px) !important;
-            line-height: 1 !important;
-        }
-        #start-screen .lobby-record-panel > .lobby-record-footer {
-            flex: 0 0 auto !important;
-            min-height: 0 !important;
-            padding: clamp(2px, .45dvh, 6px) 0 0 !important;
-            margin: 0 !important;
-        }
-        #start-screen .lobby-record-panel > .lobby-record-footer .rank-refresh-btn {
-            min-height: clamp(17px, 3dvh, 28px) !important;
-            padding: 2px clamp(5px, .7vw, 9px) !important;
-            font-size: clamp(6px, .95dvh, 9px) !important;
-            line-height: 1 !important;
-        }
-
-        /* 중간 폭/세로형 화면: 브랜드와 버튼을 상단에 분리하고 랭킹은 아래 전체 폭 사용 */
         @media (max-width: 1100px) {
-            #start-screen {
-                grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr) !important;
-                grid-template-rows: clamp(68px, 19dvh, 142px) minmax(0, 1fr) !important;
-                gap: clamp(3px, .8dvh, 10px) clamp(4px, 1vw, 12px) !important;
-                padding: clamp(4px, .8vw, 12px) !important;
+            .lobby-record-columns,
+            .lobby-record-list li {
+                grid-template-columns: 48px minmax(82px, .85fr) minmax(0, 1.1fr) 102px 142px !important;
+                gap: 8px !important;
             }
-            #start-screen > .lobby-brand-block {
-                grid-column: 1 !important;
-                grid-row: 1 !important;
-                width: 100% !important;
-                display: grid !important;
-                grid-template-columns: clamp(20px, 4vw, 38px) minmax(0, 1fr) !important;
-                grid-template-rows: auto auto auto !important;
-                column-gap: clamp(4px, .7vw, 9px) !important;
-                row-gap: 1px !important;
-                align-content: center !important;
-                align-items: center !important;
-            }
-            #start-screen .lobby-kicker { grid-column: 2 !important; grid-row: 1 !important; margin: 0 !important; font-size: clamp(5px, .9dvh, 8px) !important; letter-spacing: .8px !important; }
-            #start-screen .lobby-emblem { grid-column: 1 !important; grid-row: 1 / 4 !important; width: clamp(17px, 3.8vw, 34px) !important; height: clamp(17px, 3.8vw, 34px) !important; margin: 0 0 0 2px !important; border-width: 2px !important; }
-            #start-screen .lobby-emblem::before { width: 48% !important; height: 62% !important; }
-            #start-screen .game-title { grid-column: 2 !important; grid-row: 2 !important; width: 100% !important; margin: 0 !important; font-size: clamp(13px, 2.7vw, 29px) !important; line-height: 1 !important; text-align: left !important; white-space: nowrap !important; }
-            #start-screen .game-subtitle { grid-column: 2 !important; grid-row: 3 !important; width: 100% !important; margin: 1px 0 0 !important; font-size: clamp(5px, .95dvh, 8px) !important; letter-spacing: .1px !important; text-align: left !important; }
-            #start-screen .lobby-caption { display: none !important; }
-            #start-screen > .lobby-action-block {
-                grid-column: 2 !important;
-                grid-row: 1 !important;
-                align-self: center !important;
-                width: 100% !important;
-                display: flex !important;
-                flex-direction: column !important;
-                justify-content: center !important;
-                gap: clamp(1px, .35dvh, 4px) !important;
-            }
-            #start-screen .lobby-action-block .menu-buttons {
-                width: 100% !important;
-                display: grid !important;
-                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-                gap: clamp(1px, .35dvh, 4px) !important;
-            }
-            #start-screen .lobby-action-block .menu-buttons .btn,
-            #start-screen .lobby-action-block .lobby-timer-setting .btn {
-                min-width: 0 !important;
-                min-height: clamp(16px, 3.3dvh, 30px) !important;
-                padding: 2px 3px !important;
-                font-size: clamp(5px, 1.15dvh, 10px) !important;
-                line-height: 1.05 !important;
-                white-space: normal !important;
-            }
-            #start-screen .lobby-action-block .menu-buttons .btn:nth-child(3) { grid-column: 1 / -1 !important; }
-            #start-screen .lobby-action-block .lobby-timer-setting { width: 100% !important; margin: 0 !important; }
-            #start-screen .lobby-remaining-time { min-height: 0 !important; padding: 1px 3px !important; gap: 5px !important; }
-            #start-screen .lobby-remaining-label { font-size: clamp(5px, .9dvh, 8px) !important; }
-            #start-screen #lobby-remaining-time-value { font-size: clamp(7px, 1.4dvh, 13px) !important; }
-            #start-screen .lobby-timer-warning-wrap { margin-top: 0 !important; font-size: clamp(5px, .85dvh, 8px) !important; line-height: 1 !important; }
-            #start-screen > .lobby-record-panel {
-                grid-column: 1 / -1 !important;
-                grid-row: 2 !important;
-                width: 100% !important;
-                height: 100% !important;
-                max-height: 100% !important;
-            }
-            #start-screen .lobby-record-panel > .lobby-record-columns,
-            #start-screen #lobby-record-list > li,
-            #start-screen #lobby-record-list > .empty-record {
-                grid-template-columns: clamp(22px, 4vw, 40px) minmax(0, .95fr) minmax(0, 1.05fr) clamp(68px, 13vw, 118px) !important;
-                gap: clamp(2px, .55vw, 7px) !important;
-            }
+            .lobby-record-list .record-max-stage { font-size: 10px; padding: 3px 4px; }
+            .lobby-record-columns span:nth-child(4) { font-size: 10px; }
         }
-
         @media (max-width: 620px) {
-            #start-screen {
-                grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr) !important;
-                grid-template-rows: clamp(76px, 20dvh, 148px) minmax(0, 1fr) !important;
-                gap: 3px 4px !important;
-                padding: 4px !important;
+            .lobby-record-columns,
+            .lobby-record-list li {
+                grid-template-columns: 27px minmax(42px, .72fr) minmax(0, 1fr) 66px 88px !important;
+                gap: 4px !important;
             }
-            #start-screen > .lobby-brand-block { padding-left: 1px !important; }
-            #start-screen .lobby-emblem { width: clamp(16px, 5vw, 24px) !important; height: clamp(16px, 5vw, 24px) !important; }
-            #start-screen .game-title { font-size: clamp(12px, 4vw, 22px) !important; }
-            #start-screen .game-subtitle { font-size: clamp(4px, 1.2vw, 6px) !important; }
-            #start-screen .lobby-action-block .menu-buttons .btn,
-            #start-screen .lobby-action-block .lobby-timer-setting .btn { min-height: clamp(15px, 3.2dvh, 25px) !important; font-size: clamp(5px, 1.45vw, 8px) !important; }
-            #start-screen .lobby-remaining-label { font-size: clamp(4px, 1.1vw, 6px) !important; }
-            #start-screen #lobby-remaining-time-value { font-size: clamp(7px, 2vw, 11px) !important; }
-            #start-screen .lobby-record-panel { padding: 4px 4px !important; }
-            #start-screen .lobby-record-panel > .lobby-record-heading { font-size: clamp(8px, 2.2vw, 12px) !important; }
-            #start-screen .lobby-record-panel > .lobby-record-columns,
-            #start-screen #lobby-record-list > li,
-            #start-screen #lobby-record-list > .empty-record {
-                grid-template-columns: clamp(18px, 6vw, 26px) minmax(0, .9fr) minmax(0, 1.1fr) clamp(52px, 18vw, 76px) !important;
-                gap: 2px !important;
-                padding-left: 2px !important;
-                padding-right: 2px !important;
-            }
-            #start-screen .lobby-record-panel > .lobby-record-columns { font-size: clamp(5px, 1.5vw, 7px) !important; }
-            #start-screen #lobby-record-list .record-rank { font-size: clamp(6px, 1.7vw, 9px) !important; }
-            #start-screen #lobby-record-list .record-name { font-size: clamp(6px, 1.65vw, 9px) !important; }
-            #start-screen #lobby-record-list .record-title-badge { font-size: clamp(5px, 1.35vw, 7px) !important; padding: 1px 2px !important; }
-            #start-screen #lobby-record-list .record-time { font-size: clamp(6px, 1.6vw, 9px) !important; }
-            #start-screen .lobby-record-panel > .lobby-record-footer .rank-refresh-btn { min-height: clamp(14px, 2.8dvh, 21px) !important; font-size: clamp(5px, 1.4vw, 7px) !important; }
-        }
-
-        /* 모바일 높이가 일반적인 경우에는 버튼 영역을 충분히 확보해 랭킹과 겹치지 않게 합니다. */
-        @media (max-width: 620px) and (min-height: 431px) {
-            #start-screen { grid-template-rows: clamp(138px, 25dvh, 170px) minmax(0, 1fr) !important; }
-        }
-
-        /* 아주 낮은 화면에서는 상단 메뉴 높이를 줄여 랭킹 10개 행에 공간을 확보 */
-        @media (max-height: 430px) {
-            #start-screen {
-                grid-template-rows: clamp(54px, 17dvh, 76px) minmax(0, 1fr) !important;
-                gap: 2px 4px !important;
-                padding: 3px !important;
-            }
-            #start-screen .lobby-kicker,
-            #start-screen .game-subtitle { display: none !important; }
-            #start-screen .lobby-emblem { width: 15px !important; height: 15px !important; }
-            #start-screen .game-title { font-size: clamp(10px, 2.2vw, 18px) !important; }
-            #start-screen .lobby-action-block { gap: 1px !important; }
-            #start-screen .lobby-action-block .menu-buttons { gap: 1px !important; }
-            #start-screen .lobby-action-block .menu-buttons .btn,
-            #start-screen .lobby-action-block .lobby-timer-setting .btn { min-height: 13px !important; padding: 1px 2px !important; font-size: 5px !important; }
-            #start-screen .lobby-remaining-time { padding: 0 2px !important; }
-            #start-screen .lobby-remaining-label { font-size: 4px !important; }
-            #start-screen #lobby-remaining-time-value { font-size: 6px !important; }
-            #start-screen .lobby-timer-warning-wrap { display: none !important; }
-            #start-screen .lobby-record-panel { padding: 2px !important; }
-            #start-screen .lobby-record-panel > .lobby-record-heading { margin-bottom: 1px !important; font-size: 7px !important; }
-            #start-screen .lobby-record-panel > .lobby-record-columns { min-height: 10px !important; margin-bottom: 1px !important; font-size: 5px !important; }
-            #start-screen .lobby-record-panel > .lobby-record-footer { padding-top: 1px !important; }
-            #start-screen .lobby-record-panel > .lobby-record-footer .rank-refresh-btn { min-height: 11px !important; padding: 1px 3px !important; font-size: 5px !important; }
-        }
-
-
-
-        /* v66: 랭킹 보드는 компакт하게, 메뉴 버튼은 v64 크기로 복원 */
-        #start-screen {
-            grid-template-columns: minmax(190px, 1fr) minmax(0, 670px) minmax(190px, 1fr) !important;
-            column-gap: clamp(8px, 1.1vw, 18px) !important;
-        }
-        #start-screen > .lobby-brand-block {
-            max-width: 300px !important;
-            justify-self: center !important;
-        }
-        #start-screen > .lobby-action-block {
-            width: 100% !important;
-            max-width: 230px !important;
-            justify-self: center !important;
-            gap: 8px !important;
-        }
-        #start-screen .lobby-action-block .menu-buttons {
-            gap: 7px !important;
-        }
-        #start-screen .lobby-action-block .menu-buttons .btn,
-        #start-screen .lobby-action-block .lobby-timer-setting .btn {
-            min-height: 42px !important;
-            padding: 8px 11px !important;
-            font-size: 13px !important;
-            line-height: 1.2 !important;
-        }
-        #start-screen .lobby-action-block #btn-lobby-settings {
-            min-height: 42px !important;
-            font-size: 13px !important;
-        }
-        #start-screen > .lobby-record-panel {
-            width: 100% !important;
-            max-width: 670px !important;
-            height: min(600px, 78dvh) !important;
-            max-height: calc(100dvh - 24px) !important;
-            min-height: 0 !important;
-            align-self: center !important;
-            justify-self: center !important;
-            padding: 13px 16px 10px !important;
-            border-radius: 10px !important;
-        }
-        #start-screen .lobby-record-panel > .lobby-record-heading {
-            font-size: clamp(14px, 1.55dvh, 18px) !important;
-            letter-spacing: 1.5px !important;
-            margin-bottom: 5px !important;
-        }
-        #start-screen .lobby-record-panel > .my-record-row {
-            min-height: 40px !important;
-            padding: 6px 9px !important;
-            gap: 8px !important;
-        }
-        #start-screen .lobby-record-panel > .my-record-row span { font-size: 11px !important; }
-        #start-screen .lobby-record-panel > .my-record-row strong { font-size: 14px !important; }
-        #start-screen .lobby-record-panel > .lobby-record-columns {
-            min-height: 26px !important;
-            font-size: 10px !important;
-            margin-bottom: 3px !important;
-            grid-template-columns: 38px minmax(0,.95fr) minmax(0,1.05fr) 104px !important;
-            gap: 7px !important;
-        }
-        #start-screen #lobby-record-list > li,
-        #start-screen #lobby-record-list > .empty-record {
-            grid-template-columns: 38px minmax(0,.95fr) minmax(0,1.05fr) 104px !important;
-            gap: 7px !important;
-        }
-        #start-screen #lobby-record-list .record-rank { font-size: 14px !important; }
-        #start-screen #lobby-record-list li:nth-child(1) .record-rank { font-size: 16px !important; }
-        #start-screen #lobby-record-list .record-name { font-size: 14px !important; }
-        #start-screen #lobby-record-list .record-title-badge { font-size: 10px !important; padding: 2px 5px !important; }
-        #start-screen #lobby-record-list .record-time { font-size: 14px !important; }
-        #start-screen .lobby-record-panel > .lobby-record-footer { padding-top: 5px !important; }
-        #start-screen .lobby-record-panel > .lobby-record-footer .rank-refresh-btn {
-            min-height: 25px !important;
-            padding: 4px 9px !important;
-            font-size: 9px !important;
-        }
-
-        /* 중간 폭: 상단에 기존 크기의 메뉴, 중앙 아래에 컴팩트 TOP 10 */
-        @media (max-width: 1100px) {
-            #start-screen > .lobby-action-block {
-                max-width: none !important;
-                gap: 5px !important;
-            }
-            #start-screen .lobby-action-block .menu-buttons { gap: 5px !important; }
-            #start-screen .lobby-action-block .menu-buttons .btn,
-            #start-screen .lobby-action-block .lobby-timer-setting .btn {
-                min-height: 43px !important;
-                padding: 8px 9px !important;
-                font-size: 12px !important;
-            }
-            #start-screen .lobby-action-block #btn-lobby-settings {
-                min-height: 43px !important;
-                font-size: 12px !important;
-            }
-            #start-screen > .lobby-record-panel {
-                width: min(94%, 740px) !important;
-                height: min(560px, 100%) !important;
-                max-height: 100% !important;
-                padding: 10px 13px 8px !important;
-            }
-            #start-screen .lobby-record-panel > .lobby-record-heading { font-size: 16px !important; }
-            #start-screen .lobby-record-panel > .my-record-row { min-height: 36px !important; }
-            #start-screen .lobby-record-panel > .lobby-record-columns {
-                min-height: 23px !important;
-                grid-template-columns: 34px minmax(0,.95fr) minmax(0,1.05fr) 100px !important;
-                font-size: 9px !important;
-            }
-            #start-screen #lobby-record-list > li,
-            #start-screen #lobby-record-list > .empty-record {
-                grid-template-columns: 34px minmax(0,.95fr) minmax(0,1.05fr) 100px !important;
-                gap: 5px !important;
-            }
-            #start-screen #lobby-record-list .record-rank { font-size: 13px !important; }
-            #start-screen #lobby-record-list .record-name { font-size: 13px !important; }
-            #start-screen #lobby-record-list .record-title-badge { font-size: 9px !important; }
-            #start-screen #lobby-record-list .record-time { font-size: 13px !important; }
-        }
-
-        /* 모바일: 랭킹 폭과 높이를 제한하고 10행을 균등 배분 */
-        @media (max-width: 620px) {
-            #start-screen > .lobby-action-block {
-                max-width: none !important;
-            }
-            #start-screen .lobby-action-block .menu-buttons .btn,
-            #start-screen .lobby-action-block .lobby-timer-setting .btn {
-                min-height: 33px !important;
-                padding: 6px 5px !important;
-                font-size: 9.5px !important;
-            }
-            #start-screen .lobby-action-block #btn-lobby-settings {
-                min-height: 36px !important;
-                font-size: 10px !important;
-            }
-            #start-screen > .lobby-record-panel {
-                width: 94% !important;
-                max-width: 94% !important;
-                height: min(540px, 100%) !important;
-                max-height: 100% !important;
-                padding: 8px 9px 7px !important;
-            }
-            #start-screen .lobby-record-panel > .lobby-record-heading { font-size: 13px !important; }
-            #start-screen .lobby-record-panel > .my-record-row { min-height: 31px !important; padding: 4px 6px !important; }
-            #start-screen .lobby-record-panel > .my-record-row span { font-size: 8px !important; }
-            #start-screen .lobby-record-panel > .my-record-row strong { font-size: 11px !important; }
-            #start-screen .lobby-record-panel > .lobby-record-columns {
-                min-height: 20px !important;
-                grid-template-columns: 25px minmax(0,.95fr) minmax(0,1.05fr) 78px !important;
-                gap: 3px !important;
-                font-size: 8px !important;
-            }
-            #start-screen #lobby-record-list > li,
-            #start-screen #lobby-record-list > .empty-record {
-                grid-template-columns: 25px minmax(0,.95fr) minmax(0,1.05fr) 78px !important;
-                gap: 3px !important;
-            }
-            #start-screen #lobby-record-list .record-rank { font-size: 10px !important; }
-            #start-screen #lobby-record-list li:nth-child(1) .record-rank { font-size: 12px !important; }
-            #start-screen #lobby-record-list .record-name { font-size: 10px !important; }
-            #start-screen #lobby-record-list .record-title-badge { font-size: 7px !important; padding: 1px 3px !important; }
-            #start-screen #lobby-record-list .record-time { font-size: 10px !important; }
-            #start-screen .lobby-record-panel > .lobby-record-footer .rank-refresh-btn { min-height: 20px !important; font-size: 7px !important; }
-        }
-
-        /* 낮은 화면은 버튼 크기는 기존을 유지하고 랭킹 안의 각 행만 높이를 나눕니다. */
-        @media (max-height: 430px) {
-            #start-screen > .lobby-record-panel {
-                height: 100% !important;
-                max-height: 100% !important;
-                padding: 3px 5px !important;
-            }
-            #start-screen .lobby-record-panel > .lobby-record-heading { font-size: 9px !important; margin-bottom: 1px !important; }
-            #start-screen .lobby-record-panel > .my-record-row { min-height: 15px !important; padding: 1px 3px !important; }
-            #start-screen .lobby-record-panel > .my-record-row span { font-size: 6px !important; }
-            #start-screen .lobby-record-panel > .my-record-row strong { font-size: 7px !important; }
-            #start-screen .lobby-record-panel > .lobby-record-columns { min-height: 10px !important; font-size: 6px !important; }
-            #start-screen #lobby-record-list .record-rank,
-            #start-screen #lobby-record-list .record-name,
-            #start-screen #lobby-record-list .record-time { font-size: 6px !important; }
-            #start-screen #lobby-record-list .record-title-badge { font-size: 5px !important; }
-            #start-screen .lobby-record-panel > .lobby-record-footer { padding-top: 1px !important; }
-            #start-screen .lobby-record-panel > .lobby-record-footer .rank-refresh-btn { min-height: 11px !important; font-size: 5px !important; }
-        }
-
-    
-
-        /* v67: 오호라 클리어 프레임을 실제 이름 박스로 표시 */
-        #start-screen .lobby-record-list .record-name.ohora-name-frame {
-            position: relative !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            vertical-align: middle !important;
-            box-sizing: border-box !important;
-            width: max-content !important;
-            max-width: 100% !important;
-            min-width: 0 !important;
-            padding: 3px 18px !important;
-            border: 2px solid transparent !important;
-            border-radius: 7px 3px 7px 3px !important;
-            background: linear-gradient(120deg,rgba(12,20,34,.96),rgba(25,18,38,.96)) padding-box,
-                        linear-gradient(115deg,var(--ohora-edge-a),var(--ohora-edge-b),var(--ohora-edge-c),var(--ohora-edge-a)) border-box !important;
-            box-shadow: 0 0 8px var(--ohora-glow), inset 0 0 8px var(--ohora-inner) !important;
-            text-shadow: 0 0 7px var(--ohora-glow) !important;
-            isolation: isolate;
-        }
-        #start-screen .lobby-record-list .record-name.ohora-name-frame::before,
-        #start-screen .lobby-record-list .record-name.ohora-name-frame::after {
-            display: block !important;
-            z-index: 2;
-        }
-
-        /* v68: 오호라 프레임은 첫 렌더링부터 고정하고 랭킹 상태 갱신에 따른 깜박임을 방지 */
-        .lobby-record-list .record-name.ohora-name-frame,
-        .lobby-record-list .record-name.ohora-name-frame::before,
-        .lobby-record-list .record-name.ohora-name-frame::after {
-            animation: none !important;
-            transition: none !important;
-            opacity: 1 !important;
-            visibility: visible !important;
+            .lobby-record-columns span:nth-child(4) { font-size: 7px !important; letter-spacing: -.2px; }
+            .lobby-record-list .record-max-stage { font-size: 8px; padding: 2px 2px; }
         }
 
 </style>
@@ -2598,7 +1928,7 @@
                 <span class="record-live-indicator"><span class="record-live-dot" title="전체 기록 동기화"></span> LIVE</span>
             </div>
 <div class="lobby-record-columns" aria-hidden="true">
-                <span>순위</span><span>이름</span><span>칭호</span><span>기록시간</span>
+                <span>순위</span><span>이름</span><span>칭호</span><span>최대 스테이지</span><span>기록시간</span>
             </div>
             <div class="lobby-record-viewport" id="lobby-record-viewport" role="group" aria-label="랭킹 1위부터 10위까지 전체 기록">
                 <ol id="lobby-record-list" class="lobby-record-list">
@@ -2621,7 +1951,7 @@
         <form autocomplete="off" class="result-entry-form" id="gameover-record-form">
             <label for="gameover-record-name">기록을 남길 이름</label>
             <div class="result-entry-controls">
-                <input class="record-name-input" id="gameover-record-name" type="text" maxlength="16" name="pixelarc_gameover_player_entry" autocomplete="off" autocorrect="off" aria-autocomplete="none" data-form-type="other" placeholder="이름 입력 후 Enter" required autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
+                <input class="record-name-input" id="gameover-record-name" type="text" maxlength="16" autocomplete="new-password" placeholder="이름 입력 후 Enter" required autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
                 <button class="btn btn-start" type="submit">기록 저장</button>
             </div>
             <p class="result-entry-note" id="gameover-record-note">Enter를 누르면 기록을 저장하고 로비로 돌아갑니다.</p>
@@ -2648,7 +1978,7 @@
         <form autocomplete="off" class="result-entry-form" id="victory-record-form" style="display:none">
             <label for="victory-record-name">클리어 기록을 남길 이름</label>
             <div class="result-entry-controls">
-                <input class="record-name-input" id="victory-record-name" type="text" maxlength="16" name="pixelarc_victory_player_entry" autocomplete="off" autocorrect="off" aria-autocomplete="none" data-form-type="other" placeholder="이름 입력 후 Enter" required autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
+                <input class="record-name-input" id="victory-record-name" type="text" maxlength="16" autocomplete="new-password" placeholder="이름 입력 후 Enter" required autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
                 <button class="btn btn-start" type="submit">기록 저장</button>
             </div>
             <p class="result-entry-note" id="victory-record-note">클리어 횟수가 함께 랭킹에 저장됩니다.</p>
@@ -2668,8 +1998,8 @@
                 <form autocomplete="off" class="result-entry-form" id="pause-record-form">
                     <label for="pause-record-name">현재 기록을 저장하고 로비로 나가기</label>
                     <div class="result-entry-controls">
-                        <input class="record-name-input" id="pause-record-name" type="text" maxlength="16" name="pixelarc_pause_player_entry" autocomplete="off" autocorrect="off" aria-autocomplete="none" data-form-type="other" placeholder="이름 입력 후 Enter" required autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
-                        <button class="btn btn-start" id="btn-pause-record-save" type="button">기록 저장 후 나가기</button>
+                        <input class="record-name-input" id="pause-record-name" type="text" maxlength="16" autocomplete="new-password" placeholder="이름 입력 후 Enter" required autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
+                        <button class="btn btn-start" type="submit">기록 저장 후 나가기</button>
                     </div>
                     <p class="result-entry-note" id="pause-record-note">게임 오버 화면과 동일하게 이름을 입력하면 현재 생존 시간이 랭킹에 저장됩니다.</p>
                 </form>
@@ -2948,7 +2278,7 @@ function isGoogleSheetsConfigured() {
     return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(value) && !value.includes('PASTE_NEW_');
 }
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.21.68';
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.57';
 const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 3000; // GitHub version.json을 3초마다 확인
 const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 1200; // 동시 접속자의 버전 확인 요청이 한 시점에 몰리지 않도록 분산
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
@@ -6172,6 +5502,9 @@ function readLastLocalRecord() {
 let leaderboardRecords = [];
 let lastSubmittedRecord = readLastLocalRecord();
 let leaderboardTotalRecords = 0;
+
+let leaderboardRenderToken = 0;
+
 function createLobbyRecordRow(record, index) {
     const row = document.createElement('li');
     const rank = document.createElement('span');
@@ -6185,18 +5518,17 @@ function createLobbyRecordRow(record, index) {
     name.className = 'record-name';
     name.textContent = record.name;
     nameLine.append(name);
-    const ohoraTier = Math.max(0, Math.min(3, Math.floor(Number(record.ohoraTier) || 0)));
-    if (ohoraTier > 0) {
-        name.classList.add('ohora-name-frame', `ohora-tier-${ohoraTier}`);
-        name.dataset.ohoraTier = String(ohoraTier);
+    const clearCount = Math.max(0, Math.floor(Number(record.clearCount) || 0));
+    if (clearCount > 0) {
+        name.classList.add('ohora-name-frame', `ohora-tier-${Math.min(3, clearCount)}`);
         name.title = '오호라 클리어 기록';
         name.setAttribute('aria-label', `${record.name} · 오호라 클리어 기록`);
     }
 
-    // 칭호는 Google Sheets G열에서 내려온 값만 표시합니다. 입력 UI나 게임 측 설정은 없습니다. 쉼표(,)만 개별 칭호 구분자로 사용합니다.
+    // 칭호는 Google Sheets G열에서 내려온 값만 표시합니다. 입력 UI나 게임 측 설정은 없습니다.
     const rawTitles = Array.isArray(record.titles)
         ? record.titles
-        : String(record.title || '').split(',');
+        : String(record.title || '').split(/[|\n]+/);
     const titles = [...new Set(rawTitles.map(value => String(value || '').trim()).filter(Boolean))];
     const titleSlot = document.createElement('span');
     titleSlot.className = 'record-titles';
@@ -6213,58 +5545,58 @@ function createLobbyRecordRow(record, index) {
         });
     }
 
+    const maxStage = document.createElement('span');
+    maxStage.className = 'record-max-stage';
+    const maxStageValue = Math.max(0, Math.floor(Number(record.maxStage) || 0));
+    maxStage.textContent = maxStageValue > 0 ? String(maxStageValue) : '0';
+    maxStage.title = '이 이름으로 달성한 누적 최대 스테이지';
+
     const time = document.createElement('span');
     time.className = 'record-time';
     time.textContent = record.time;
     person.append(nameLine);
-    // titleSlot 및 배지는 장식 전용이며 포인터 이벤트를 받지 않습니다.
-    row.append(rank, person, titleSlot, time);
+    // titleSlot과 maxStage는 표시 전용이며 클릭/선택 기능에 개입하지 않습니다.
+    row.append(rank, person, titleSlot, maxStage, time);
     return row;
 }
 
-function compareLeaderboardRecords(a, b) {
-    const number = (value, fallback = 0) => {
-        const n = Number(value);
-        return Number.isFinite(n) ? Math.floor(n) : fallback;
-    };
-    const aMs = Number.isFinite(Number(a.timeMs)) ? Number(a.timeMs) : parseRunTimeMs(a.time);
-    const bMs = Number.isFinite(Number(b.timeMs)) ? Number(b.timeMs) : parseRunTimeMs(b.time);
-    return (number(b.clearCount) - number(a.clearCount)) ||
-        (number(b.maxStage) - number(a.maxStage)) ||
-        (number(b.maxLevel) - number(a.maxLevel)) ||
-        (bMs - aMs) ||
-        String(b.date || '').localeCompare(String(a.date || ''));
-}
-
-let lastLobbyRecordsRenderSignature = null;
 function renderLobbyRecords() {
     const list = document.getElementById('lobby-record-list');
     if (!list) return;
+    /* 추후 스크롤 기능을 다시 도입할 때 사용할 요소 및 렌더 토큰
+    const viewport = document.getElementById('lobby-record-viewport');
+    const renderToken = ++leaderboardRenderToken;
+    */
+    /* 향후 랭킹 스크롤 재도입 시 사용할 스크롤 위치 보존 코드
+    const preservedScrollTop = viewport ? viewport.scrollTop : 0;
+    */
 
-    const sorted = leaderboardRecords.slice(0, 10);
-    // 상태 안내 등 다른 UI가 갱신될 때 내용이 같은 랭킹 DOM을 다시 만들지 않습니다.
-    // 이름/칭호/기록시간/오호라 단계 중 하나가 바뀐 경우에만 교체합니다.
-    const signature = JSON.stringify(sorted.map(record => ({
-        name: String(record.name || ''),
-        time: String(record.time || ''),
-        titles: Array.isArray(record.titles) ? record.titles.map(value => String(value || '').trim()).filter(Boolean) : String(record.title || '').split(',').map(value => value.trim()).filter(Boolean),
-        ohoraTier: Math.max(0, Math.min(3, Math.floor(Number(record.ohoraTier) || 0)))
-    })));
-    if (signature === lastLobbyRecordsRenderSignature && list.childElementCount === Math.max(1, sorted.length)) return;
+    const sorted = [...leaderboardRecords].sort((a, b) => {
+        const aMs = Number.isFinite(Number(a.timeMs)) ? Number(a.timeMs) : parseRunTimeMs(a.time);
+        const bMs = Number.isFinite(Number(b.timeMs)) ? Number(b.timeMs) : parseRunTimeMs(b.time);
+        return (Math.floor(Number(b.clearCount) || 0) - Math.floor(Number(a.clearCount) || 0)) || (bMs - aMs) || String(b.date || '').localeCompare(String(a.date || ''));
+    }).slice(0, 10);
 
-    // 모든 행을 메모리에서 완성한 뒤 한 번에 교체해 빈 목록이 잠깐 보이는 깜박임을 방지합니다.
-    const fragment = document.createDocumentFragment();
+    // 서버가 한 번에 반환한 TOP 10 전체를 즉시 표시합니다.
+    // 저장 요청만 무작위 지연하며, 조회 결과의 행을 순차 지연하거나 개별 요청하지 않습니다.
+    list.replaceChildren();
+    /* 향후 스크롤을 다시 사용할 때 복구할 스크롤 위치 복원 코드
+    const restoreScroll = () => {
+        if (!viewport || renderToken !== leaderboardRenderToken) return;
+        const maxScroll = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+        viewport.scrollTop = Math.min(preservedScrollTop, maxScroll);
+    };
+    */
     if (!sorted.length) {
         const empty = document.createElement('li');
         empty.className = 'empty-record';
         empty.textContent = '아직 등록된 기록이 없습니다.';
-        fragment.appendChild(empty);
+        list.appendChild(empty);
     } else {
-        sorted.forEach((record, index) => fragment.appendChild(createLobbyRecordRow(record, index)));
+        // TOP 10은 조회 응답 하나로 모두 그려집니다.
+        list.append(...sorted.map((record, index) => createLobbyRecordRow(record, index)));
     }
-    list.replaceChildren(fragment);
-    list.dataset.renderSignature = signature;
-    lastLobbyRecordsRenderSignature = signature;
+    /* restoreScroll(); requestAnimationFrame(restoreScroll); — 스크롤 기능 보관 */
 }
 
 function saveConfirmedSheetRecord(record) {
@@ -6376,11 +5708,7 @@ function renderPendingRunReminder() {
         nameInput.type = 'text';
         nameInput.className = 'pending-record-name';
         nameInput.maxLength = 16;
-        nameInput.autocomplete = 'off';
-        nameInput.name = `pixelarc_pending_player_entry_${index}`;
-        nameInput.setAttribute('autocorrect', 'off');
-        nameInput.setAttribute('aria-autocomplete', 'none');
-        nameInput.setAttribute('data-form-type', 'other');
+        nameInput.autocomplete = 'new-password';
         nameInput.placeholder = '기록 이름 입력';
         nameInput.setAttribute('aria-label', `${index + 1}번 대기 기록 이름`);
         nameInput.autocapitalize = 'off';
@@ -6573,39 +5901,17 @@ function finalizeActiveRunRecord(reason = 'finished') {
 }
 
 function restoreInterruptedRunCheckpoint() {
-    // 페이지를 새로 열거나 새로고침하면 새 게임을 처음 실행한 것처럼 로비부터 시작합니다.
-    // 직전 실행 중의 체크포인트를 자동 저장 대기 기록으로 승격하지 않습니다.
-    // 이미 사용자가 저장 대기 목록에 넣은 기록(PENDING_RUN_RECORDS_KEY)은 그대로 보존됩니다.
-    try { localStorage.removeItem(ACTIVE_RUN_CHECKPOINT_KEY); } catch (_) {}
+    try {
+        const raw = localStorage.getItem(ACTIVE_RUN_CHECKPOINT_KEY);
+        if (!raw) return;
+        const checkpoint = JSON.parse(raw);
+        localStorage.removeItem(ACTIVE_RUN_CHECKPOINT_KEY);
+        if (checkpoint && checkpoint.requestId && Number(checkpoint.timeMs) > 0) {
+            checkpoint.reason = 'interrupted';
+            addPendingRunRecord(checkpoint);
+        }
+    } catch (_) {}
 }
-
-function resetToFreshLobbyOnPageLoad() {
-    // 새로고침/재접속 시 게임 진행·일시정지·결과 화면 대신 최초 로비 화면을 표시합니다.
-    gameState = 'TITLE';
-    currentRunRequestId = '';
-    activeResultRequestId = '';
-    runElapsedMs = 0;
-    finalRunElapsedMs = 0;
-    runCheckpointAccumulator = 0;
-    const show = (id, display) => {
-        const el = document.getElementById(id);
-        if (el) el.style.display = display;
-    };
-    show('start-screen', 'flex');
-    show('modal-pause', 'none');
-    show('in-game-ui', 'none');
-    show('game-over-screen', 'none');
-    show('victory-screen', 'none');
-    show('modal-levelup', 'none');
-    show('modal-help', 'none');
-    show('modal-settings', 'none');
-    show('modal-timer-settings', 'none');
-    show('ngplus-choice', 'none');
-    // 설정·제한시간·키 설정·기존 저장 대기 기록은 로컬 저장값을 그대로 유지합니다.
-    try { persistCountdownRemaining('fresh-lobby-on-load'); } catch (_) {}
-    try { updateCountdownHud(); } catch (_) {}
-}
-
 
 
 function buildNamedRecord(name, snapshot) {
@@ -6679,25 +5985,37 @@ function loadSheetLeaderboard() {
                     return finish(false, `랭킹 응답 형식이 올바르지 않습니다. records 배열이 없습니다. (${shape || '빈 응답'})`);
                 }
 
-                // 화면에 필요한 필드는 이름·칭호·기록시간뿐입니다.
-                // 정렬용 오호라/스테이지/레벨 통계는 Apps Script 내부에서만 사용하며 브라우저로 받지 않습니다.
                 const normalized = rows.map(row => {
                     if (!row || typeof row !== 'object') return null;
                     const name = String(row.name ?? row.playerName ?? row.player ?? '').trim();
-                    const time = String(row.time ?? row.recordTime ?? row.survivalTime ?? '').trim();
-                    if (!name || !time) return null;
+                    const timeText = String(row.time ?? row.recordTime ?? row.survivalTime ?? '').trim();
+                    const rawMs = row.timeMs ?? row.survivalMs ?? row.milliseconds;
+                    const numericMs = rawMs === null || rawMs === undefined || rawMs === '' ? NaN : Number(rawMs);
+                    // 서버의 숨김 ms 값보다 시트 B열에 표시된 기록시간을 우선합니다.
+                    // 사용자가 B열 기록을 직접 수정하면 다음 목록 조회에서 수정값이 반영됩니다.
+                    const visibleTimeMs = parseRunTimeMs(timeText);
+                    const parsedMs = Number.isFinite(visibleTimeMs) && visibleTimeMs !== Number.MAX_SAFE_INTEGER
+                        ? visibleTimeMs
+                        : numericMs;
+                    if (!name || !timeText || !Number.isFinite(parsedMs) || parsedMs < 0 || parsedMs === Number.MAX_SAFE_INTEGER) return null;
                     const rawTitles = Array.isArray(row.titles)
                         ? row.titles
-                        : String(row.title || '').split(',');
+                        : String(row.title || '').split(/[|\n]+/);
                     const titles = [...new Set(rawTitles.map(value => String(value || '').trim()).filter(Boolean))];
-                    // 오호라 수치는 공개하지 않고, 기존 이름 테두리 표현에 필요한 색상 단계만 받습니다.
-                    const ohoraRaw = row.ohoraTier ?? row.ohora_tier ?? row.clearCount ?? row.ohoraCount ?? row.ohoraClearCount ?? 0;
-                    const ohoraTier = Math.max(0, Math.min(3, Math.floor(Number(ohoraRaw) || 0)));
-                    return { name, time, titles, ohoraTier };
+                    return {
+                        name,
+                        time: formatRunTime(parsedMs),
+                        timeMs: Math.floor(parsedMs),
+                        date: String(row.date || row.createdAt || ''),
+                        clearCount: Math.max(0, Math.min(999, Math.floor(Number(row.clearCount ?? row.ohoraCount ?? row.ngPlusClears) || 0))),
+                        titles,
+                        maxStage: Math.max(0, Math.floor(Number(row.maxStage) || 0))
+                    };
                 }).filter(Boolean);
 
-                // 서버가 내부 통계로 정렬해 반환한 순서를 바꾸지 않습니다.
-                leaderboardRecords = normalized.slice(0, 10);
+                leaderboardRecords = normalized
+                    .sort((a, b) => ((Math.floor(Number(b.clearCount) || 0) - Math.floor(Number(a.clearCount) || 0)) || (b.timeMs - a.timeMs) || String(b.date || '').localeCompare(String(a.date || '')) ))
+                    .slice(0, 10);
                 const total = payload && !Array.isArray(payload) ? Number(payload.totalRecords) : NaN;
                 leaderboardTotalRecords = Number.isFinite(total) && total >= 0 ? total : normalized.length;
                 finish(true);
@@ -6741,10 +6059,10 @@ function requestSheetRecordUpload(record) {
     return new Promise(resolve => {
         const callbackName = `__pixelArenaUpload_${Date.now()}_${Math.floor(Math.random() * 1e9)}`;
         const script = document.createElement('script');
-        script.async = true;
-        script.referrerPolicy = 'no-referrer-when-downgrade';
         let settled = false;
-        let timeoutId = null;
+        const timeoutId = setTimeout(() => finish({
+            ok: false, retryable: true, error: '서버 응답 시간 초과'
+        }), 15000);
 
         const finish = result => {
             if (settled) return;
@@ -6754,10 +6072,6 @@ function requestSheetRecordUpload(record) {
             try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
             resolve(result);
         };
-        timeoutId = setTimeout(() => finish({
-            ok: false, retryable: true,
-            error: '저장 응답이 18초 안에 오지 않았습니다. Apps Script 웹 앱을 최신 버전으로 재배포하고 접근 권한이 모든 사용자인지 확인해 주세요.'
-        }), 18000);
 
         window[callbackName] = payload => {
             if (payload && payload.ok && payload.saved) {
@@ -6776,14 +6090,13 @@ function requestSheetRecordUpload(record) {
             error: 'Apps Script 요청이 브라우저에서 차단되었거나 웹 앱 주소/접근 권한에 문제가 있습니다.'
         });
         script.onload = () => {
-            // Apps Script의 리다이렉트 응답에서 JSONP 실행이 늦게 완료되는 경우를 허용합니다.
             window.setTimeout(() => {
                 if (!settled) finish({
                     ok: false,
-                    retryable: true,
-                    error: 'Apps Script 응답은 도착했지만 저장 확인 콜백이 실행되지 않았습니다. 최신 AN v60 코드로 교체하고 웹 앱을 재배포해 주세요.'
+                    retryable: false,
+                    error: '서버 응답은 도착했지만 JSONP 저장 확인 응답이 없습니다. Apps Script 배포 버전과 callback 응답 형식을 확인하세요.'
                 });
-            }, 250);
+            }, 0);
         };
 
         const query = [
@@ -6810,7 +6123,7 @@ function requestSheetRecordUpload(record) {
 async function postRunRecordToSheetNow(record) {
     if (!isGoogleSheetsConfigured()) return false;
 
-    const maxAttempts = 3;
+    const maxAttempts = 4;
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
         updateRecordUploadStatus(attempt === 0 ? '구글 시트에 기록 저장 중…' : '서버 혼잡 · 다시 연결 중…');
         const result = await requestSheetRecordUpload(record);
@@ -6840,16 +6153,13 @@ async function postRunRecordToSheetNow(record) {
                 timeMs: savedTimeMs,
                 date: String(saved.date || record.date || ''),
                 clearCount: Math.max(0, Math.floor(Number(saved.clearCount ?? record.clearCount) || 0)),
-                playCount: Math.max(1, Math.floor(Number(saved.playCount ?? record.playCount) || 1)),
-                maxKills: Math.max(0, Math.floor(Number(saved.maxKills ?? record.mobKills ?? record.score) || 0)),
-                maxLevel: Math.max(0, Math.floor(Number(saved.maxLevel ?? record.maxLevel ?? record.level) || 0)),
                 maxStage: Math.max(0, Math.floor(Number(saved.maxStage ?? record.maxStage ?? record.stage) || 0))
             };
             record.serverSavedRecord = { ...savedRecord, row: Number(saved.row) || 0 };
             leaderboardRecords = leaderboardRecords
                 .filter(item => String(item.name || '') !== savedName)
                 .concat(savedRecord)
-                .sort(compareLeaderboardRecords)
+                .sort((a, b) => ((Math.floor(Number(b.clearCount) || 0) - Math.floor(Number(a.clearCount) || 0)) || (b.timeMs - a.timeMs) || String(b.date || '').localeCompare(String(a.date || ''))))
                 .slice(0, 10);
             if (result.newName) leaderboardTotalRecords += 1;
             leaderboardTotalRecords = Math.max(leaderboardTotalRecords, leaderboardRecords.length);
@@ -6866,16 +6176,25 @@ async function postRunRecordToSheetNow(record) {
             return false;
         }
 
-        await waitMs(600 * Math.pow(2, attempt));
+        await waitMs(Math.min(5000, 500 * Math.pow(2, attempt)) + Math.floor(Math.random() * 800));
     }
     return false;
 }
 
-// 이 브라우저 안에서는 저장 요청을 순서대로 처리합니다.
-// 서버의 ScriptLock이 여러 이용자의 동시 저장도 직렬화하므로 임의 대기 시간은 두지 않습니다.
+// 저장만 이용자별로 0~5초 무작위 분산하고, 이 브라우저 안에서도 한 건씩 순차 처리합니다.
+// 서버 측 ScriptLock도 유지되어 서로 다른 이용자의 동시 요청 역시 한 건씩 저장됩니다.
+const RECORD_UPLOAD_RANDOM_DELAY_MAX_MS = 5000;
 let recordUploadQueue = Promise.resolve();
 function postRunRecordToSheet(record) {
-    const queuedUpload = recordUploadQueue.then(() => postRunRecordToSheetNow(record));
+    const queuedUpload = recordUploadQueue.then(async () => {
+        const randomDelayMs = Math.floor(Math.random() * (RECORD_UPLOAD_RANDOM_DELAY_MAX_MS + 1));
+        if (randomDelayMs > 0) {
+            updateRecordUploadStatus(`동시 저장 요청 분산 중 · ${(randomDelayMs / 1000).toFixed(1)}초 대기`);
+            await waitMs(randomDelayMs);
+        }
+        return postRunRecordToSheetNow(record);
+    });
+    // 이전 요청의 예외가 뒤에 대기한 기록의 저장을 막지 않도록 큐를 복구합니다.
     recordUploadQueue = queuedUpload.catch(error => {
         console.warn('기록 저장 큐 오류:', error);
         return false;
@@ -6885,43 +6204,34 @@ function postRunRecordToSheet(record) {
 
 const pendingRecordSubmissions = new Map();
 
-async function submitRunRecord(formEvent, inputId, noteId, forcedSnapshot = null) {
-    if (formEvent && typeof formEvent.preventDefault === 'function') formEvent.preventDefault();
+async function submitRunRecord(formEvent, inputId, noteId) {
+    formEvent.preventDefault();
     const input = document.getElementById(inputId);
     const note = document.getElementById(noteId);
-    const form = input?.form || (formEvent?.currentTarget?.tagName === 'FORM' ? formEvent.currentTarget : null);
-    const submitButton = form?.querySelector('button[type="submit"], #btn-pause-record-save');
-    if (form?.dataset.submitting === 'true') return false;
-
+    const form = formEvent.currentTarget || input?.form;
+    const submitButton = form?.querySelector('button[type="submit"]');
     const name = String(input?.value || '').trim().replace(/[<>]/g, '').slice(0, 16);
     if (!name) {
         if (note) note.textContent = '이름을 입력해 주세요.';
-        return false;
+        input?.focus();
+        return;
     }
 
     let record = pendingRecordSubmissions.get(inputId);
-    if (record && record.name !== name) {
-        // 서버 응답이 불확실했던 재시도에서 요청 ID와 원본 플레이 기록은 보존하고 이름만 갱신합니다.
-        const retrySnapshot = findPendingRunRecord(record.requestId) || forcedSnapshot;
-        if (retrySnapshot) {
-            record = buildNamedRecord(name, retrySnapshot);
-            pendingRecordSubmissions.set(inputId, record);
-        } else {
+    if (record) {
+        if (record.name !== name) {
             if (input) input.value = record.name;
-            if (note) note.textContent = '이전 저장 요청의 확인이 끝나지 않았습니다. 기존 이름으로 먼저 확인해 주세요.';
-            return false;
+            if (note) note.textContent = '이전 저장 요청을 안전하게 재시도하기 위해 이름을 기존 제출값으로 복원했습니다.';
         }
-    }
-
-    if (!record) {
-        let snapshot = forcedSnapshot;
-        if (!snapshot && inputId === 'pause-record-name') {
+    } else {
+        let snapshot = null;
+        if (inputId === 'pause-record-name') {
             snapshot = findPendingRunRecord(activeResultRequestId);
             if (!snapshot) {
                 snapshot = addPendingRunRecord(makeRunRecordSnapshot('pause-save'));
                 activeResultRequestId = snapshot ? snapshot.requestId : '';
             }
-        } else if (!snapshot) {
+        } else {
             snapshot = findPendingRunRecord(activeResultRequestId) || findPendingRunRecord();
             if (!snapshot && finalRunElapsedMs > 0) {
                 snapshot = addPendingRunRecord({
@@ -6929,146 +6239,65 @@ async function submitRunRecord(formEvent, inputId, noteId, forcedSnapshot = null
                     timeMs: Math.max(0, Math.floor(finalRunElapsedMs)),
                     date: localDateTimeText(new Date()),
                     score: Math.max(0, Math.floor(Number(score) || 0)),
-                    mobKills: Math.max(0, Math.floor(Number(score) || 0)),
-                    level: getCumulativeLevelNumber(),
-                    maxLevel: getCumulativeLevelNumber(),
-                    stage: getCumulativeStageNumber(),
-                    maxStage: getCumulativeStageNumber(),
+                    level: Math.max(1, Math.floor(Number(player.level) || 1)),
+                    stage: Math.max(1, Math.floor(Number(currentStage) || 1)),
                     clearCount: Math.max(0, Math.floor(Number(ngPlusClearCount) || 0)),
                     reason: 'result'
                 });
             }
         }
         if (!snapshot) {
-            if (note) note.textContent = '저장할 플레이 기록을 찾지 못했습니다. 로비의 저장 대기 기록을 확인해 주세요.';
-            return false;
+            if (note) note.textContent = '저장할 플레이 기록을 찾지 못했습니다. 현재 시간이 유지되도록 로비의 저장 대기 기록을 확인해 주세요.';
+            return;
         }
         record = buildNamedRecord(name, snapshot);
         pendingRecordSubmissions.set(inputId, record);
     }
 
-    if (form) form.dataset.submitting = 'true';
     if (submitButton) submitButton.disabled = true;
-    if (note) note.textContent = 'Google Sheets에 저장 요청을 전송했습니다. 서버의 완료 응답을 기다리는 중입니다…';
+    if (note) note.textContent = '구글 시트에 기록 저장 중입니다. 저장 확인 후 로비로 이동합니다.';
 
     if (!isGoogleSheetsConfigured()) {
-        updateRecordUploadStatus('Google Sheets 웹 앱 주소가 설정되지 않아 기록을 저장할 수 없습니다.');
-        if (note) note.textContent = 'Google Apps Script 웹 앱 주소를 확인해 주세요. 기록은 이 기기에 보존했습니다.';
+        updateRecordUploadStatus('새 랭킹보드 웹 앱 주소가 설정되지 않아 기록을 저장할 수 없습니다.');
+        if (note) note.textContent = '새 Google Apps Script 웹 앱 주소를 GOOGLE_SHEETS_WEB_APP_URL에 입력해 주세요.';
         if (submitButton) submitButton.disabled = false;
-        if (form) form.dataset.submitting = 'false';
-        return false;
+        return;
     }
 
-    let saved = false;
-    try {
-        saved = await postRunRecordToSheet(record);
-    } catch (uploadError) {
-        console.error('기록 저장 요청 중 예외 발생:', uploadError);
-        updateRecordUploadStatus(`기록 저장 중 오류: ${String(uploadError && uploadError.message || uploadError).slice(0, 120)}`);
-        saved = false;
-    }
-
+    const saved = await postRunRecordToSheet(record);
     if (!saved) {
-        if (note) note.textContent = `저장 확인에 실패했습니다. 기록은 이 기기에 보존했습니다. 아래 상태를 확인하고 다시 눌러 주세요. (${recordUploadStatus || '서버 응답 없음'})`;
+        if (note) note.textContent = `시트 저장을 확인하지 못했습니다. 기록은 이 기기에 보존했습니다. 연결을 확인한 뒤 다시 제출해 주세요. (${recordUploadStatus || '응답 없음'})`;
         if (submitButton) submitButton.disabled = false;
-        if (form) form.dataset.submitting = 'false';
-        return false;
+        input?.focus();
+        return;
     }
 
     saveConfirmedSheetRecord(record.serverSavedRecord || record);
     removePendingRunRecord(record.requestId);
     pendingRecordSubmissions.delete(inputId);
     if (input) input.value = '';
-    if (form) form.dataset.submitting = 'false';
     goHome();
-    return true;
 }
 
-async function submitPauseRunRecord(formEvent) {
-    // 이 폼은 어떤 상황에서도 기본 제출/새로고침을 하지 않습니다.
-    if (formEvent && typeof formEvent.preventDefault === 'function') formEvent.preventDefault();
-    if (formEvent && typeof formEvent.stopPropagation === 'function') formEvent.stopPropagation();
-    if (formEvent && typeof formEvent.stopImmediatePropagation === 'function') formEvent.stopImmediatePropagation();
-
-    const form = document.getElementById('pause-record-form');
-    const input = document.getElementById('pause-record-name');
-    const note = document.getElementById('pause-record-note');
-    const button = document.getElementById('btn-pause-record-save') || form?.querySelector('button[type="submit"]');
-    if (!form || !input) {
-        if (note) note.textContent = '저장 화면을 찾지 못했습니다. 게임을 다시 일시정지해 주세요.';
-        return false;
-    }
-    if (form.dataset.submitting === 'true') return false;
-
-    const name = String(input.value || '').trim().replace(/[<>]/g, '').slice(0, 16);
-    if (!name) {
-        if (note) note.textContent = '이름을 입력해 주세요.';
-        return false;
-    }
-    if (gameState !== 'PAUSED') {
-        if (note) note.textContent = `저장할 수 없는 게임 상태입니다 (${String(gameState || '알 수 없음')}). 게임을 일시정지한 뒤 다시 눌러 주세요.`;
-        if (button) button.disabled = false;
-        if (form) form.dataset.submitting = 'false';
-        return false;
-    }
-
-    // 실패 후 재시도는 기존 요청 ID를 그대로 사용해 판수 중복 증가를 막습니다.
-    const previousSubmission = pendingRecordSubmissions.get('pause-record-name');
-    let snapshot = previousSubmission
-        ? findPendingRunRecord(previousSubmission.requestId)
-        : findPendingRunRecord(activeResultRequestId);
-
-    if (!snapshot) {
-        // 오래된 제출 맵 참조가 남아 있으면 새 플레이 기록과 섞이지 않게 정리합니다.
-        pendingRecordSubmissions.delete('pause-record-name');
-        finalRunElapsedMs = Math.max(0, Math.floor(runElapsedMs));
-        finalRunRemainingMs = Math.max(0, Math.floor(countdownRemainingMs));
-        persistCountdownRemaining('pause-record-save');
-        snapshot = addPendingRunRecord(makeRunRecordSnapshot('pause-save'));
-    }
-
-    if (!snapshot || !snapshot.requestId) {
-        if (note) note.textContent = '현재 기록을 기기에 임시 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.';
-        if (button) button.disabled = false;
-        return false;
-    }
-
-    activeResultRequestId = snapshot.requestId;
-    if (note) note.textContent = '저장 요청을 준비했습니다. Google Sheets의 완료 응답을 확인하고 있습니다…';
-    return await submitRunRecord(formEvent, 'pause-record-name', 'pause-record-note', snapshot);
+function submitPauseRunRecord(formEvent) {
+    if (gameState !== 'PAUSED') return;
+    finalRunElapsedMs = Math.max(0, Math.floor(runElapsedMs));
+    finalRunRemainingMs = Math.max(0, Math.floor(countdownRemainingMs));
+    persistCountdownRemaining('pause-record-save');
+    const snapshot = addPendingRunRecord(makeRunRecordSnapshot('pause-save'));
+    activeResultRequestId = snapshot ? snapshot.requestId : '';
+    submitRunRecord(formEvent, 'pause-record-name', 'pause-record-note');
 }
-
-function suppressSavedNameAutofill() {
-    document.querySelectorAll('.record-name-input').forEach((input, index) => {
-        // 브라우저가 과거에 입력한 이름을 자동으로 채우거나 추천하지 않도록 합니다.
-        // readonly로 키보드 입력을 막지 않으며, 자동 포커스도 하지 않습니다.
-        input.setAttribute('autocomplete', 'off');
-        input.setAttribute('autocorrect', 'off');
-        input.setAttribute('autocapitalize', 'off');
-        input.setAttribute('aria-autocomplete', 'none');
-        input.setAttribute('spellcheck', 'false');
-        input.setAttribute('data-lpignore', 'true');
-        input.setAttribute('data-1p-ignore', 'true');
-        input.setAttribute('data-bwignore', 'true');
-        input.name = `pa_manual_run_name_${index}_${Math.random().toString(36).slice(2, 11)}`;
-        input.readOnly = false;
-        input.removeAttribute('readonly');
-    });
-}
-suppressSavedNameAutofill();
 
 function focusResultNameInput(inputId) {
     requestAnimationFrame(() => {
         const input = document.getElementById(inputId);
         if (input) {
-            input.value = '';
-            input.setAttribute('autocomplete', 'off');
-            input.setAttribute('aria-autocomplete', 'none');
-            input.setAttribute('autocapitalize', 'off');
-            input.setAttribute('spellcheck', 'false');
-            input.readOnly = false;
-            input.removeAttribute('readonly');
-            // 자동 완성 팝업이 열리지 않도록 자동 포커스하지 않습니다.
+        input.value = '';
+        input.setAttribute('autocomplete', 'new-password');
+        input.setAttribute('autocapitalize', 'off');
+        input.setAttribute('spellcheck', 'false');
+        input.focus();
         }
     });
 }
@@ -7448,32 +6677,7 @@ document.getElementById('btn-home').addEventListener('click', goHome);
 document.getElementById('btn-victory-home').addEventListener('click', showVictoryRecordForm);
 document.getElementById('gameover-record-form').addEventListener('submit', event => submitRunRecord(event, 'gameover-record-name', 'gameover-record-note'));
 document.getElementById('victory-record-form').addEventListener('submit', event => submitRunRecord(event, 'victory-record-name', 'victory-record-note'));
-const pauseRecordForm = document.getElementById('pause-record-form');
-const pauseRecordSaveButton = document.getElementById('btn-pause-record-save');
-const pauseRecordNameInput = document.getElementById('pause-record-name');
-if (pauseRecordForm) {
-    pauseRecordForm.addEventListener('submit', event => {
-        event.preventDefault();
-        event.stopPropagation();
-        submitPauseRunRecord(event);
-    });
-}
-if (pauseRecordSaveButton) {
-    pauseRecordSaveButton.addEventListener('click', event => {
-        event.preventDefault();
-        event.stopPropagation();
-        submitPauseRunRecord(event);
-    });
-}
-if (pauseRecordNameInput) {
-    pauseRecordNameInput.addEventListener('keydown', event => {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            submitPauseRunRecord(event);
-        }
-    });
-}
-
+document.getElementById('pause-record-form').addEventListener('submit', submitPauseRunRecord);
 document.getElementById('btn-resume').addEventListener('click', resumeGame);
 document.getElementById('btn-pause-exit').addEventListener('click', exitPausedRunToResults);
 updateCountdownHud();
@@ -7704,7 +6908,6 @@ window.addEventListener('beforeunload', () => { persistCountdownRemaining('befor
 window.addEventListener('freeze', () => { persistCountdownRemaining('page-freeze'); checkpointActiveRun(); });
 
 restoreInterruptedRunCheckpoint();
-resetToFreshLobbyOnPageLoad();
 // v2 canonical 상태가 없는 구버전 이용자는 기존 duration/remaining 키를 읽어 한 번 즉시 이관한다.
 if (!INITIAL_COUNTDOWN_STATE) persistCountdownRemaining('legacy-migration');
 updateCountdownHud();
@@ -7733,36 +6936,11 @@ function startLeaderboardAutoRefresh() {
 startLeaderboardAutoRefresh();
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    const SW_REFRESH_GUARD_KEY = 'pixelArcServiceWorkerReloadBuild_v1';
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-        // 새 서비스 워커가 활성화되면 현재 탭도 새 HTML로 한 번만 다시 시작합니다.
-        let refreshedForBuild = '';
-        try { refreshedForBuild = sessionStorage.getItem(SW_REFRESH_GUARD_KEY) || ''; } catch (_) {}
-        if (refreshedForBuild === PIXEL_ARENA_BUILD_VERSION) return;
-        try { sessionStorage.setItem(SW_REFRESH_GUARD_KEY, PIXEL_ARENA_BUILD_VERSION); } catch (_) {}
-        window.location.reload();
-    });
-
     window.addEventListener('load', async () => {
         try {
-            const registration = await navigator.serviceWorker.register('./sw.js', {
-                scope: './',
-                updateViaCache: 'none'
-            });
-            // 이미 대기 중인 새 워커가 있으면 즉시 활성화하도록 합니다.
-            if (registration.waiting) registration.waiting.postMessage({ type: 'PIXELARC_SKIP_WAITING' });
-            registration.addEventListener('updatefound', () => {
-                const installing = registration.installing;
-                if (!installing) return;
-                installing.addEventListener('statechange', () => {
-                    if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-                        installing.postMessage({ type: 'PIXELARC_SKIP_WAITING' });
-                    }
-                });
-            });
-            // 브라우저 캐시에 의존하지 않고 현재 배포된 sw.js의 최신 내용을 확인합니다.
+            // 페이지를 열 때마다 서비스 워커 스크립트의 최신 버전을 서버에서 확인합니다.
+            const registration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
             await registration.update();
-            if (registration.waiting) registration.waiting.postMessage({ type: 'PIXELARC_SKIP_WAITING' });
         } catch (err) {
             console.warn('서비스 워커 최신 버전 확인 실패:', err);
         }
