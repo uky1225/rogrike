@@ -770,6 +770,32 @@
         #modal-timer-settings { z-index:450; }
         #modal-timer-settings .modal-content { border-color:#d7a56e; box-shadow:0 0 28px rgba(215,165,110,.2); }
         #modal-timer-settings .modal-header { color:#ffd39b; }
+        #modal-pending-delete-confirm { z-index:600; background:rgba(2,3,8,.88); backdrop-filter:blur(5px); }
+        #modal-pending-delete-confirm .modal-content {
+            width:min(430px, calc(100vw - 30px)); max-height:80dvh;
+            border:1px solid rgba(255,174,112,.72);
+            background:linear-gradient(160deg,#21171a 0%,#100d14 72%,#0b0b12 100%);
+            box-shadow:0 0 34px rgba(255,112,75,.18), inset 0 1px rgba(255,230,190,.08);
+            animation:pendingDeleteEnter .18s ease-out;
+        }
+        #modal-pending-delete-confirm .modal-header {
+            color:#ffd39b; background:linear-gradient(90deg,#382218,#21151a);
+            border-bottom-color:rgba(255,174,112,.28); font-size:14px; letter-spacing:.08em;
+        }
+        #modal-pending-delete-confirm .modal-body { display:flex; flex-direction:column; align-items:center; gap:10px; padding:22px 20px 18px; text-align:center; }
+        #pending-delete-symbol { width:42px; height:42px; display:grid; place-items:center; border:1px solid rgba(255,126,104,.62); border-radius:50%; color:#ff9d83; font:900 25px/1 ui-monospace,monospace; box-shadow:0 0 18px rgba(255,95,74,.12); }
+        #pending-delete-message { color:#f2e3d3; font-size:13px; line-height:1.7; font-weight:800; overflow-wrap:anywhere; }
+        #pending-delete-warning { color:#c5a58b; font-size:10px; line-height:1.6; }
+        #modal-pending-delete-confirm .modal-footer { display:flex; gap:9px; padding:12px 16px; background:rgba(12,9,13,.78); border-top-color:rgba(255,174,112,.2); }
+        #modal-pending-delete-confirm .modal-footer .btn { min-height:40px; max-width:none; flex:1; }
+        #btn-confirm-pending-delete { border-color:rgba(255,100,88,.8); color:#fff0e8; background:linear-gradient(180deg,#9c302b,#5e171b); box-shadow:inset 0 1px rgba(255,220,210,.16); }
+        #btn-confirm-pending-delete:hover { filter:brightness(1.15); }
+        @keyframes pendingDeleteEnter { from { opacity:.5; transform:translateY(8px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+        @media (max-width:480px) {
+            #modal-pending-delete-confirm .modal-body { padding:18px 14px 15px; }
+            #modal-pending-delete-confirm .modal-footer { padding:10px; }
+            #modal-pending-delete-confirm .modal-footer .btn { min-height:42px; font-size:12px; }
+        }
         .timer-admin-input, .timer-value-input { background:#100e14; color:#fff4e8; border:1px solid #80553c; border-radius:4px; padding:9px 11px; font:700 15px ui-monospace,monospace; outline:none; }
         .timer-code-field { -webkit-text-security: disc; text-security: disc; user-select:text; }
         .timer-admin-input:focus, .timer-value-input:focus { border-color:#ffc17d; box-shadow:0 0 0 2px rgba(255,193,125,.14); }
@@ -801,11 +827,11 @@
         .pending-record-heading-count { color:#fff0df; }
         #btn-delete-all-pending { min-height:25px; padding:3px 8px; border-color:rgba(255,105,95,.65); color:#ffaaa0; font-size:9px; }
         #pending-record-summary { margin:0; color:#c3a993; font:10px/1.45 ui-monospace,monospace; }
-        #pending-record-list { display:flex; flex-direction:column; gap:6px; min-height:0; max-height:220px; overflow-y:auto; padding-right:3px; scrollbar-width:thin; scrollbar-color:#8d684c rgba(255,255,255,.06); }
-        #pending-record-list::-webkit-scrollbar { width:6px; }
-        #pending-record-list::-webkit-scrollbar-track { background:rgba(255,255,255,.06); border-radius:6px; }
-        #pending-record-list::-webkit-scrollbar-thumb { background:#8d684c; border-radius:6px; }
-        .pending-record-item { padding:7px 8px; border:1px solid rgba(216,169,119,.24); border-radius:5px; background:rgba(8,7,12,.62); }
+        #pending-record-list { display:flex; flex-direction:column; gap:6px; min-height:0; max-height:260px; overflow-y:auto; overscroll-behavior:contain; padding-right:5px; scrollbar-width:auto; scrollbar-color:#b1845f rgba(255,255,255,.08); }
+        #pending-record-list::-webkit-scrollbar { width:8px; }
+        #pending-record-list::-webkit-scrollbar-track { background:rgba(255,255,255,.08); border-radius:6px; }
+        #pending-record-list::-webkit-scrollbar-thumb { background:#b1845f; border:1px solid rgba(25,15,14,.55); border-radius:6px; }
+        .pending-record-item { flex:0 0 auto; padding:7px 8px; border:1px solid rgba(216,169,119,.24); border-radius:5px; background:rgba(8,7,12,.62); }
         .pending-record-item-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
         .pending-record-item-title { color:#ffe0ae; font:800 10px/1.35 ui-monospace,monospace; }
         .pending-record-item-info { margin:3px 0 6px; color:#bca795; font:9px/1.4 ui-monospace,monospace; overflow-wrap:anywhere; }
@@ -1796,6 +1822,8 @@
             .lobby-record-list .record-max-stage { font-size: 8px; padding: 2px 2px; }
         }
 
+
+.level-up-cadence-note{font-size:.52em;font-weight:700;color:#aeb8c8;letter-spacing:.02em;vertical-align:middle}
 </style>
 </head>
 <body data-controls="keyboard-only">
@@ -2049,7 +2077,7 @@
                     <div class="help-title"><svg class="ui-icon"><use href="#i-controller"/></svg> 기본 조작법</div>
                     <div class="help-desc">
                         • <b>A / D:</b> 좌/우 이동 | <b>Space:</b> 점프 / 2단점프<br>
-                        • <b>Enter:</b> 공격 (칼 공격 / 활은 0.7초 이상 누른 뒤 손을 떼면 발사)<br>
+                        • <b>Enter:</b> 공격 (칼 공격 / 활은 기본 0.50초 차징 후 손을 떼면 발사, 완전 차징은 1.40초)<br>
                         • <b>Q:</b> 무기 교체 (칼 ↔ 활)<br>
                         • <b>ESC:</b> 게임 일시정지
                     </div>
@@ -2075,15 +2103,15 @@
                         <b>STAGE 1 · 광란의 블레이드 로드</b> HP 1,944: 돌진 강습, 지면 충격파, 삼연참(세 줄의 검기).<br>
                         <b>STAGE 2 · 환영의 마도사</b> HP 4,848: 영혼탄 난사, 순간이동 분신, 메테오 대폭격.<br>
                         <b>STAGE 3 · 종말의 카오스 디스트로이어</b> HP 8,712: 공중 강습, 양방향 균열파, 세로 차원 균열 필살기.<br>
-                        <b>STAGE 4 · 심연의 폭풍</b> NG+ 전용: 전격수·서리 궁수·폭풍 하피·뇌전 망령. 폭풍 감시자(중간 보스)는 풍절 파편·삼중 낙뢰 사슬·급강하와 폭풍 감옥 특수 공격, 심연의 폭풍 군주는 돌진·표적 낙뢰·회오리와 천공 낙뢰 필살기를 사용합니다.<br>
+                        <b>STAGE 4 · 심연의 폭풍</b> NG+ 전용: 전격수·서리 궁수·폭풍 하피·뇌전 망령이 등장하며, 심연의 폭풍 군주는 돌진·표적 낙뢰·회오리와 천공 낙뢰 필살기를 사용합니다.<br>
                         <b>STAGE 4 · 심연의 폭풍 군주</b> HP 13,824: 추적 번개 기둥, 천공 낙뢰, 교차 충격파.<br>
-                        보스전은 5레벨마다 진행됩니다. STAGE 1~3의 정식 보스를 10·20·30레벨에 격파하면 클리어 선택창이 나타납니다. 30레벨 세 번째 보스를 격파한 뒤 연장 플레이를 선택하면 스테이지 1부터 다시 시작하며 난이도는 회차마다 2배씩 증가하고 모든 업그레이드가 2단계 하향됩니다.
+                        보스전은 10레벨마다 진행됩니다. STAGE 1~3의 정식 보스를 10·20·30레벨에 격파하면 클리어 선택창이 나타납니다. 30레벨 세 번째 보스를 격파한 뒤 연장 플레이를 선택하면 스테이지 1부터 다시 시작하며 난이도는 회차마다 2배씩 증가하고 모든 업그레이드가 2단계 하향됩니다.
                     </div>
                 </div>
                 <div class="help-section">
                     <div class="help-title"><svg class="ui-icon"><use href="#i-warning"/></svg> 하드코어 전투 팁</div>
                     <div class="help-desc">
-                        • 5레벨마다 중간 보스 또는 정식 보스가 등장합니다. 10레벨 보스를 처치하면 다음 스테이지로 이동합니다!<br>
+                        • 10레벨마다 정식 보스가 등장합니다. 10·20레벨 보스를 처치하면 다음 스테이지로 이동합니다!<br>
                         • 보스들이 직접 **점프해서 내리찍거나 공중을 비행**하므로 타이밍에 맞춰 점프로 회피해야 합니다!<br>
                         • 바닥 장판·충격파는 붉은 예고가 끝나기 전에 점프하면 회피할 수 있습니다. 스턴 공격은 준비 동작 뒤 발동하며, 점프 타이밍으로 피할 수 있습니다.<br>• 레벨업 스테이터스에서 「활 자동 조준」을 획득하면 활 화살만 적을 추적합니다. 칼 공격에는 적용되지 않습니다.
                     </div>
@@ -2095,7 +2123,7 @@
 
     <div class="modal" id="modal-levelup">
         <div class="modal-content">
-            <div class="modal-header"><svg class="ui-icon"><use href="#i-party"/></svg> LEVEL UP!</div>
+            <div class="modal-header"><svg class="ui-icon"><use href="#i-party"/></svg> LEVEL UP! <span class="level-up-cadence-note">· 2레벨마다 선택</span></div>
             <div class="modal-body">
                 <div class="upgrade-cards-container" id="upgrade-cards-list"></div>
             </div>
@@ -2117,6 +2145,21 @@
 
             </div>
             <div class="modal-footer"><button class="btn" id="btn-close-settings">저장 및 나가기</button></div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-pending-delete-confirm" role="dialog" aria-modal="true" aria-labelledby="pending-delete-title" aria-describedby="pending-delete-message" style="display:none">
+        <div class="modal-content">
+            <div class="modal-header" id="pending-delete-title">기록 삭제 확인</div>
+            <div class="modal-body">
+                <div id="pending-delete-symbol" aria-hidden="true">!</div>
+                <p id="pending-delete-message">선택한 임시 기록을 삭제할까요?</p>
+                <p id="pending-delete-warning">삭제한 기록은 복구할 수 없습니다.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" id="btn-cancel-pending-delete" type="button">취소</button>
+                <button class="btn" id="btn-confirm-pending-delete" type="button">삭제하기</button>
+            </div>
         </div>
     </div>
 </div>
@@ -2278,7 +2321,7 @@ function isGoogleSheetsConfigured() {
     return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(value) && !value.includes('PASTE_NEW_');
 }
 // 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.57';
+const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.67';
 const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 3000; // GitHub version.json을 3초마다 확인
 const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 1200; // 동시 접속자의 버전 확인 요청이 한 시점에 몰리지 않도록 분산
 const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
@@ -2294,7 +2337,7 @@ let stageRotationOffset = 0;
 let levelRotationOffset = 0;
 function getCumulativeStageNumber() { return Math.max(1, stageRotationOffset + Math.floor(Number(currentStage) || 1)); }
 function getCumulativeLevelNumber() { return Math.max(1, levelRotationOffset + Math.floor(Number(player?.level) || 1)); }
-// 5레벨 단위로 보스전을 예약한다. 10레벨 단위의 보스 격파 때만 다음 스테이지로 넘어간다.
+// 10레벨 단위로 정식 보스전을 예약한다. 중간 보스 없이 10/20/30레벨( NG+는 40레벨까지 )에 등장한다.
 let pendingBossMilestones = [];
 let killCombo = 0, comboTimer = 0, comboBest = 0;
 let stagePulse = 0;
@@ -2404,6 +2447,17 @@ function handleGameKeyDown(e) {
     const code = e.code || '';
     if (!code) return;
 
+    // 임시 기록 삭제 확인창이 열려 있을 때는 키 입력을 게임 조작으로 전달하지 않는다.
+    // ESC는 취소, Enter/Space는 포커스된 모달 버튼의 기본 동작으로 처리한다.
+    const pendingDeleteModal = document.getElementById('modal-pending-delete-confirm');
+    if (pendingDeleteModal && pendingDeleteModal.style.display === 'flex') {
+        if (code === 'Escape' && !e.repeat) {
+            e.preventDefault();
+            closePendingRecordDeleteModal();
+        }
+        return;
+    }
+
     keysPressed[code] = true;
     const isFirstPress = !e.repeat;
     const gameBoundCodes = [keyBindings.left, keyBindings.right, keyBindings.jump, keyBindings.attack, keyBindings.swap];
@@ -2435,7 +2489,7 @@ function handleGameKeyDown(e) {
     if (code === keyBindings.attack && gameState === 'PLAYING') {
         if (!player.isAttackKeyDown) {
             if (player.weapon === 'bow') {
-                if (Date.now() < player.bowNextAllowedAt || player.stunTimer > 0 || player.freezeTimer > 0) {
+                if (player.stunTimer > 0 || player.freezeTimer > 0) {
                     keysPressed[code] = false;
                     return;
                 }
@@ -2443,10 +2497,12 @@ function handleGameKeyDown(e) {
                 player.attackKeyPressedTime = Date.now();
                 player.bowChargeStartedAt = performance.now();
                 player.bowShotTriggered = false;
+                player.bowChargeKeyCode = code; // 차징을 시작한 실제 키를 기억해, 그 키의 keyup에서만 발사한다.
+                player.bowReleaseRequested = false;
             } else {
                 player.isAttackKeyDown = true;
                 player.attackKeyPressedTime = Date.now();
-                player.bowChargeStartedAt = 0;
+                player.bowChargeStartedAt = null;
                 player.tryPerformMeleeAttack();
             }
         }
@@ -2459,19 +2515,34 @@ document.addEventListener('keydown', handleGameKeyDown, false);
 
 document.addEventListener('keyup', (e) => {
     keysPressed[e.code] = false;
-    if (e.code === keyBindings.attack) {
-        if (player.weapon === 'bow' && gameState === 'PLAYING' && player.isAttackKeyDown) player.releaseBowAttack();
+
+    // 활은 차징을 시작했던 바로 그 키의 keyup에서만 발사한다.
+    // 게이지가 흰색 기준선을 넘거나 완전 차징에 도달해도 자동 발사하지 않는다.
+    const releasedBowChargeKey = Boolean(
+        player.bowChargeKeyCode && e.code === player.bowChargeKeyCode
+    );
+    if (releasedBowChargeKey) {
+        if (player.weapon === 'bow' && gameState === 'PLAYING' && player.isAttackKeyDown) {
+            player.releaseBowAttack(e.code, performance.now());
+        }
+        player.bowChargeKeyCode = '';
+        player.bowReleaseRequested = false;
+    }
+
+    if (e.code === keyBindings.attack || releasedBowChargeKey) {
         player.isAttackKeyDown = false;
         player.attackKeyPressedTime = 0;
-        player.bowChargeStartedAt = 0;
+        player.bowChargeStartedAt = null;
     }
-});
+}, true); // 다른 UI 리스너가 keyup을 소비하기 전에 먼저 처리
 
 window.addEventListener('blur', () => {
     for (const key in keysPressed) keysPressed[key] = false;
     player.isAttackKeyDown = false;
     player.attackKeyPressedTime = 0;
-    player.bowChargeStartedAt = 0;
+    player.bowChargeStartedAt = null;
+    player.bowChargeKeyCode = '';
+    player.bowReleaseRequested = false;
 });
 
 function drawPixelGrid(ctx, x, y, pSize, map, colorTable, flipX = false, overrideColor = null) {
@@ -2774,7 +2845,7 @@ const UPGRADES_DEF = [
     { id: 'shield', name: '보호막 장갑', icon: 'shield', max: 3, desc: '적에게 받는 데미지 12% 감소' },
     { id: 'meleeDmg', name: '칼 대미지', icon: 'sword', max: 5, desc: '칼 기본 데미지 대폭 강화' },
     { id: 'rangedDmg', name: '활 대미지', icon: 'bow', max: 4, desc: '활 화살 피해 +8' },
-    { id: 'chargeSpeed', name: '차징 속도', icon: 'lightning', max: 3, desc: '게이지 후반은 천천히 차며, 단계마다 차징이 소폭 빨라집니다.' },
+    { id: 'chargeSpeed', name: '차징 속도', icon: 'lightning', max: 3, desc: '최소 차징과 완전 차징 시간이 함께 짧아집니다.' },
     { id: 'attackSpeed', name: '공격 쿨타임', icon: 'dagger', max: 5, desc: '칼 베기 쿨다운 감소' },
     { id: 'moveSpeed', name: '이동 속도', icon: 'boot', max: 3, desc: '이동 속도 +10% 증가' },
     { id: 'doubleJump', name: '2단 점프', icon: 'jump', max: 1, desc: '공중 2단 점프 가능' },
@@ -2788,9 +2859,9 @@ function getXpRequirementForLevel(level) {
 }
 
 // 활 게이지는 초반에 빠르게 차고 후반으로 갈수록 천천히 차는 감속 곡선을 사용한다.
-// 최소 차징은 0.7초이며, 게이지가 준비되어도 공격 키를 놓기 전에는 절대 발사하지 않는다.
-const MIN_BOW_CHARGE_SECONDS = 0.7;
-const MIN_BOW_SHOT_INTERVAL_MS = 1500; // 활 발사 사이 최소 1.5초, 차징 업그레이드 후에도 연사 방지
+// 최소 차징은 0.5초이며, 게이지가 준비되어도 공격 키를 놓기 전에는 절대 발사하지 않는다.
+// 발사 후 별도 재장전 대기시간은 두지 않아, 키를 놓은 직후 다음 차징을 시작할 수 있다.
+const MIN_BOW_CHARGE_SECONDS = 0.5;
 
 const player = {
     x: 480, y: GROUND_Y - 42,
@@ -2801,7 +2872,8 @@ const player = {
     hp: 500, maxHp: 500, whiteHp: 500,
     level: 1, xp: 0, nextXp: getXpRequirementForLevel(1),
     facing: 1, weapon: 'sword',
-    isAttackKeyDown: false, attackKeyPressedTime: 0, bowChargeStartedAt: 0, bowShotTriggered: false, lastBowShotAt: 0, bowNextAllowedAt: 0,
+    isAttackKeyDown: false, attackKeyPressedTime: 0, bowChargeStartedAt: null, bowShotTriggered: false,
+    bowChargeKeyCode: '', bowReleaseRequested: false, lastBowShotAt: 0, bowNextAllowedAt: 0,
     swordSwingTimer: 0, swordCooldownTimer: 0,
     stunTimer: 0, freezeTimer: 0, moveAnimTimer: 0, slashTrails: [],
     knockbackTimer: 0, stunGuardTimer: 0, hurtInvulnTimer: 0,
@@ -2811,21 +2883,21 @@ const player = {
     getMeleeDamage() { return 28 + (this.upgrades.meleeDmg * 8); },
     // 활 피해는 사거리 이점을 고려해 하향하고, 피해 업그레이드도 단계당 +8로 제한한다.
     getRangedDamage() { return 60 + (this.upgrades.rangedDmg * 8); },
-    // 기본 완전 차징 시간은 1.40초. 차징 업그레이드마다 0.07초만 줄어 최종 단계도 약 15%만 빨라진다.
+    // 기본 완전 차징은 1.40초, 최소 차징은 0.50초다. 차징 속도 업그레이드는 두 시간을 같은 비율로 줄인다.
     getChargeTime() { return Math.max(1.19, 1.40 - (this.upgrades.chargeSpeed * 0.07)); },
-    // 경과 시간에 따른 게이지 진행률: 초반은 빠르고, 게이지가 찰수록 증가 속도가 점점 느려진다.
+    // 게이지는 실제 경과 시간에 비례해 왼쪽에서 오른쪽으로 선형 진행한다.
+    // 따라서 기본 상태에서 0.50초는 게이지의 약 35.7% 지점, 1.40초는 완전 차징이다.
     getChargeProgress(elapsedSeconds) {
-        const normalized = Math.max(0, Math.min(1, elapsedSeconds / this.getChargeTime()));
-        return 1 - Math.pow(1 - normalized, 2);
+        return Math.max(0, Math.min(1, elapsedSeconds / this.getChargeTime()));
     },
     // 차징 시간은 performance.now() 기반으로 측정해 시스템 시각 변화와 입력 이벤트 지연의 영향을 줄인다.
-    getBowChargeElapsed() {
-        if (!this.bowChargeStartedAt) return 0;
-        return Math.max(0, (performance.now() - this.bowChargeStartedAt) / 1000);
+    getBowChargeElapsed(now = performance.now()) {
+        if (this.bowChargeStartedAt === null) return 0;
+        return Math.max(0, (now - this.bowChargeStartedAt) / 1000);
     },
-    // 흰색 최소 차징 구간은 실제 경과 시간 0.7초에 맞춘다.
+    // 기본 최소 차징은 0.50초. 차징 속도 업그레이드가 있으면 완전 차징과 같은 비율로 단축한다.
     getMinimumBowChargeTime() {
-        return MIN_BOW_CHARGE_SECONDS;
+        return MIN_BOW_CHARGE_SECONDS * (this.getChargeTime() / 1.40);
     },
     getAttackCooldown() { return Math.max(0.30, 0.48 - (this.upgrades.attackSpeed * 0.055)); },
     getSpeed() { return this.baseSpeed * (1 + this.upgrades.moveSpeed * 0.10); },
@@ -2836,7 +2908,9 @@ const player = {
         this.maxHp = 500; this.hp = 500; this.whiteHp = 500;
         this.level = 1; this.xp = 0; this.nextXp = getXpRequirementForLevel(1);
         this.weapon = 'sword'; this.facing = 1;
-        this.isAttackKeyDown = false; this.attackKeyPressedTime = 0; this.bowChargeStartedAt = 0; this.bowShotTriggered = false; this.lastBowShotAt = 0; this.bowNextAllowedAt = 0;
+        this.isAttackKeyDown = false; this.attackKeyPressedTime = 0; this.bowChargeStartedAt = null;
+        this.bowShotTriggered = false; this.bowChargeKeyCode = ''; this.bowReleaseRequested = false;
+        this.lastBowShotAt = 0; this.bowNextAllowedAt = 0;
         for (const key in keysPressed) keysPressed[key] = false;
         this.swordCooldownTimer = 0; this.swordSwingTimer = 0;
         this.stunTimer = 0; this.freezeTimer = 0; this.moveAnimTimer = 0; this.maxJumps = 1; this.jumpsLeft = 1;
@@ -2847,6 +2921,14 @@ const player = {
     },
 
     swapWeapon() {
+        // 차징 중 무기를 바꾸면 화살을 발사하지 않고 진행 중인 차징만 취소한다.
+        if (this.weapon === 'bow' && this.isAttackKeyDown) {
+            this.isAttackKeyDown = false;
+            this.attackKeyPressedTime = 0;
+            this.bowChargeStartedAt = null;
+            this.bowChargeKeyCode = '';
+            this.bowReleaseRequested = false;
+        }
         this.weapon = this.weapon === 'sword' ? 'bow' : 'sword';
         updateWeaponUI();
     },
@@ -2944,16 +3026,25 @@ const player = {
         });
     },
 
-    releaseBowAttack() {
+    releaseBowAttack(releasedKeyCode, releasedAt = performance.now()) {
+        // keyup된 키가 차징 시작 키와 같은지 먼저 확인한다.
+        // 시작/종료 모두 performance.now()를 사용해 실제 경과시간만 측정한다.
+        if (!releasedKeyCode || releasedKeyCode !== this.bowChargeKeyCode || !this.isAttackKeyDown) return false;
         if (this.weapon !== 'bow' || this.bowShotTriggered || this.stunTimer > 0 || this.freezeTimer > 0) return false;
-        const chargeDuration = this.getBowChargeElapsed();
-        if (chargeDuration < this.getMinimumBowChargeTime()) return false;
-        return this.fireBowArrow(chargeDuration);
+        const chargeDuration = this.getBowChargeElapsed(releasedAt);
+        // 기본 0.50초(업그레이드 시 비례 감소) 미만이면 발사하지 않는다.
+        if (chargeDuration + 0.000001 < this.getMinimumBowChargeTime()) return false;
+        this.bowReleaseRequested = true;
+        const fired = this.fireBowArrow(chargeDuration);
+        this.bowReleaseRequested = false;
+        return fired;
     },
     fireBowArrow(chargeDuration = this.getBowChargeElapsed()) {
+        // 다른 업데이트/차징 루프에서는 호출되어도 발사되지 않는다. 실제 키를 놓은 경우만 허용한다.
+        if (!this.bowReleaseRequested) return false;
         if (this.weapon !== 'bow' || this.bowShotTriggered || this.stunTimer > 0 || this.freezeTimer > 0) return false;
         const now = Date.now();
-        if (chargeDuration < this.getMinimumBowChargeTime() || now < this.bowNextAllowedAt) return false;
+        if (chargeDuration < this.getMinimumBowChargeTime()) return false;
 
         const aimTarget = this.upgrades.bowAutoAim > 0 ? this.getNearestBowTarget() : null;
         if (aimTarget) {
@@ -2968,11 +3059,12 @@ const player = {
             : unchargedDamage + (this.getRangedDamage() - unchargedDamage) * chargeRatio * 0.55;
 
         this.lastBowShotAt = now;
-        this.bowNextAllowedAt = now + MIN_BOW_SHOT_INTERVAL_MS;
+        this.bowNextAllowedAt = 0; // 다음 발사를 막는 재장전 대기시간 없음
         this.bowShotTriggered = true;
         this.isAttackKeyDown = false;
         this.attackKeyPressedTime = 0;
-        this.bowChargeStartedAt = 0;
+        this.bowChargeStartedAt = null;
+        this.bowChargeKeyCode = '';
         if (typeof GameAudio !== 'undefined') GameAudio.sfx('bow');
         projectiles.push(new PixelArrow(
             this.x + (this.facing === 1 ? this.width + 8 : -8),
@@ -3008,19 +3100,26 @@ const player = {
     },
 
     addXp(amount) {
+        // 스테이터스 선택은 실제 레벨이 2번 오를 때마다 1회 제공한다.
+        // 기본 LV.1에서 시작하므로 첫 선택은 LV.3, 이후 LV.5, 7, 9...에서 열린다.
+        const previousLevel = this.level;
         this.xp += amount;
-        let gainedLevels = 0;
         while (this.xp >= this.nextXp) {
             this.xp -= this.nextXp;
             this.level++;
             this.nextXp = getXpRequirementForLevel(this.level);
-            gainedLevels++;
-            // 한 번에 여러 레벨을 획득해도 5/10/15...레벨 보스전을 건너뛰지 않도록 예약한다.
+            // 한 번에 여러 레벨을 획득해도 10/20/30...레벨 보스전을 건너뛰지 않도록 예약한다.
             const bossLevelCap = ngPlusClearCount > 0 ? 40 : 30;
-            if (this.level <= bossLevelCap && this.level % 5 === 0) pendingBossMilestones.push(this.level);
+            if (this.level <= bossLevelCap && this.level % 10 === 0) pendingBossMilestones.push(this.level);
         }
-        if (gainedLevels > 0) {
-            pendingLevelUps += gainedLevels;
+
+        // LV.1 기준으로 2레벨 단위 구간을 몇 개 통과했는지 계산한다.
+        // XP를 한 번에 많이 얻어 여러 구간을 통과한 경우 선택창도 해당 횟수만큼 예약한다.
+        const statusChoicesEarned = Math.max(0,
+            Math.floor((this.level - 1) / 2) - Math.floor((previousLevel - 1) / 2)
+        );
+        if (statusChoicesEarned > 0) {
+            pendingLevelUps += statusChoicesEarned;
             if (gameState === 'PLAYING') triggerLevelUpModal();
         }
         updatePlayerXpUI();
@@ -3154,18 +3253,18 @@ const player = {
 
             ctx.save();
             ctx.translate(handX, handY);
-            if (!isRight) ctx.scale(-1, 1);
-
+            // 활은 바라보는 방향에 맞춰 좌우 대칭으로 그린다. 캔버스 전체 scale에 의존하지 않고 좌표에 방향값을 적용한다.
+            const bowDirection = isRight ? 1 : -1;
             const topTipX = 0, topTipY = -15;
             const botTipX = 0, botTipY = 15;
-            const midX = 10, midY = 0;
+            const midX = 10 * bowDirection, midY = 0;
 
             ctx.beginPath();
             ctx.moveTo(topTipX, topTipY);
             ctx.quadraticCurveTo(midX, -7, midX, midY);
             ctx.quadraticCurveTo(midX, 7, botTipX, botTipY);
-            ctx.quadraticCurveTo(midX - 3, 7, midX - 3, midY);
-            ctx.quadraticCurveTo(midX - 3, -7, topTipX, topTipY);
+            ctx.quadraticCurveTo(midX - 3 * bowDirection, 7, midX - 3 * bowDirection, midY);
+            ctx.quadraticCurveTo(midX - 3 * bowDirection, -7, topTipX, topTipY);
             ctx.closePath();
             ctx.fillStyle = '#6d4c41';
             ctx.fill();
@@ -3174,13 +3273,14 @@ const player = {
             ctx.fillRect(topTipX - 1, topTipY, 3, 3);
             ctx.fillRect(botTipX - 1, botTipY - 3, 3, 3);
             ctx.fillStyle = '#3e2723';
-            ctx.fillRect(midX - 3, -3, 4, 6);
+            const handleCenterX = midX - bowDirection;
+            ctx.fillRect(handleCenterX - 2, -3, 4, 6);
 
             // 대기 상태: 활의 양 끝 장식 중앙을 잇는 팽팽한 수직 직선 시위. 활대와 겹쳐 보이지 않도록 선명하게 분리한다.
             // 차징 상태: 키를 누르면 시위 중앙의 노크가 뒤로 당겨지며 뚜렷한 V 형태가 된다.
-            const stringRestX = 0.5; // 위·아래 팁의 중앙과 일치
+            const stringRestX = 0.5 * bowDirection; // 양쪽 방향에서 시위의 대기 위치를 대칭으로 유지
             const stringPull = this.isAttackKeyDown ? (5 + chargeRatio * 13) : 0;
-            const strX = stringRestX - stringPull;
+            const strX = stringRestX - (bowDirection * stringPull); // 어느 방향을 보더라도 플레이어 쪽으로 당긴다
             const drawString = () => {
                 ctx.beginPath();
                 ctx.moveTo(stringRestX, topTipY + 1);
@@ -3202,9 +3302,11 @@ const player = {
             if (this.isAttackKeyDown) {
                 // 당겨 놓은 화살의 몸통과 촉
                 ctx.fillStyle = '#8d6e63';
-                ctx.fillRect(strX, -1, 18, 2);
+                const arrowShaftEndX = strX + bowDirection * 18;
+                ctx.fillRect(Math.min(strX, arrowShaftEndX), -1, 18, 2);
                 ctx.fillStyle = chargeRatio >= 1.0 ? '#ffd700' : '#e8edf2';
-                ctx.fillRect(strX + 16, -2, 4, 4);
+                const arrowHeadX = strX + bowDirection * 16;
+                ctx.fillRect(arrowHeadX - 2, -2, 4, 4);
 
                 ctx.restore();
                 const barW = 30, barH = 4;
@@ -3212,39 +3314,46 @@ const player = {
                 const barY = Math.round(this.y - 6); // 게이지를 기존 위치보다 6px 아래로 이동
                 const minChargeSeconds = this.getMinimumBowChargeTime();
                 const minChargeRatio = this.getChargeProgress(minChargeSeconds);
-                const minChargeWidth = Math.max(1, Math.min(barW, Math.floor(barW * minChargeRatio)));
+                const minChargeWidth = Math.max(1, Math.min(barW, Math.round(barW * minChargeRatio)));
                 const chargeElapsed = this.getBowChargeElapsed();
-                const cooldownReady = Date.now() >= this.bowNextAllowedAt;
-                const canFire = chargeElapsed >= minChargeSeconds && cooldownReady;
+                const readyToRelease = chargeElapsed >= minChargeSeconds;
                 const chargeWidth = Math.max(0, Math.min(barW, Math.floor(barW * chargeRatio)));
 
+                // 최소 차징 구간은 게이지 왼쪽의 흰색 영역으로 고정한다.
+                // 차징은 왼쪽에서 오른쪽으로 진행하고, 흰색 영역 끝에 도달하면 발사 가능 상태가 된다.
                 ctx.fillStyle = 'rgba(0,0,0,0.9)';
                 ctx.fillRect(barX - 1, barY - 1, barW + 2, barH + 2);
-                ctx.fillStyle = 'rgba(246,231,189,0.28)';
-                ctx.fillRect(barX, barY, minChargeWidth, barH); // 최소 차징 구간은 게이지 왼쪽의 흰색 영역
+                ctx.fillStyle = 'rgba(246,231,189,0.10)';
+                ctx.fillRect(barX, barY, barW, barH);
+                ctx.fillStyle = 'rgba(232,237,242,0.26)';
+                ctx.fillRect(barX, barY, minChargeWidth, barH);
 
-                if (chargeWidth <= minChargeWidth) {
+                if (chargeWidth > 0) {
+                    const whiteFillWidth = Math.min(chargeWidth, minChargeWidth);
                     ctx.fillStyle = '#e8edf2';
-                    ctx.fillRect(barX, barY, chargeWidth, barH);
-                } else {
-                    ctx.fillStyle = '#f6e7bd';
-                    ctx.fillRect(barX, barY, minChargeWidth, barH);
-                    ctx.fillStyle = chargeRatio >= 1.0 ? '#ffd700' : '#c58a46';
-                    ctx.fillRect(barX + minChargeWidth, barY, chargeWidth - minChargeWidth, barH);
+                    ctx.fillRect(barX, barY, whiteFillWidth, barH);
+
+                    if (chargeWidth > minChargeWidth) {
+                        ctx.fillStyle = chargeRatio >= 1.0 ? '#ffd700' : '#c58a46';
+                        ctx.fillRect(barX + minChargeWidth, barY, chargeWidth - minChargeWidth, barH);
+                    }
                 }
+
+                // 흰색 영역의 오른쪽 끝은 최소 차징 경계다. 이 선을 넘어도 키를 놓기 전까지 발사하지 않는다.
                 ctx.fillStyle = '#fff8e8';
                 ctx.fillRect(barX + minChargeWidth - 1, barY - 1, 1, barH + 2);
 
-                if (chargeElapsed >= minChargeSeconds && !cooldownReady) {
-                    ctx.fillStyle = '#f0c18b';
-                    ctx.font = 'bold 7px sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText('RELOAD', barX + barW / 2, barY - 3);
-                } else if (canFire) {
+                ctx.font = 'bold 7px sans-serif';
+                ctx.textAlign = 'center';
+                if (readyToRelease && chargeRatio >= 1.0) {
+                    ctx.fillStyle = '#ffd700';
+                    ctx.fillText('FULL POWER · RELEASE TO FIRE', barX + barW / 2, barY - 3);
+                } else if (readyToRelease) {
                     ctx.fillStyle = '#fff0c9';
-                    ctx.font = 'bold 7px sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText('RELEASE', barX + barW / 2, barY - 3);
+                    ctx.fillText('KEEP HOLDING · RELEASE TO FIRE', barX + barW / 2, barY - 3);
+                } else {
+                    ctx.fillStyle = '#e8edf2';
+                    ctx.fillText('HOLD TO CHARGE', barX + barW / 2, barY - 3);
                 }
                 ctx.save();
             } else {
@@ -4119,7 +4228,7 @@ class Boss {
     constructor(stage, milestoneLevel = player.level) {
         this.stage = stage;
         this.milestoneLevel = milestoneLevel;
-        this.isMidBoss = milestoneLevel % 10 === 5;
+        this.isMidBoss = false; // 보스는 10레벨 단위로만 등장하므로 중간 보스는 사용하지 않는다.
         this.width = 50; this.height = 65;
         this.pSize = 3.8;
         this.x = canvas.width / 2 - this.width / 2;
@@ -4138,6 +4247,9 @@ class Boss {
         this.approachStopDistance = 76;
         this.approachDamagePending = false;
         this.hoverPhase = 0;
+        // 공격 쿨다운 중에도 보스가 전투 공간을 능동적으로 이동하도록 하는 자율 이동 상태.
+        this.idleMovePhase = Math.random() * Math.PI * 2;
+        this.attackMoveTimer = 0;
         this.ultCooldown = 9.0;
         this.spawnDuration = 1.05;
         this.actionInterval = BOSS_DIFFICULTY[stage].actionInterval;
@@ -4174,7 +4286,7 @@ class Boss {
 
         const bossBalance = BOSS_DIFFICULTY[stage];
         const ngMultiplier = getNgPlusDifficultyMultiplier();
-        // 5레벨 중간 보스는 같은 스테이지 수호자의 약 88% 체력이며, NG+마다 난이도 배율이 적용된다.
+        // 정식 보스는 각 스테이지의 기본 체력을 사용하며, NG+마다 난이도 배율이 적용된다.
         this.maxHp = Math.round(this.maxHp * bossBalance.hp * (this.isMidBoss ? (stage === 4 ? 0.82 : 0.88) : 1) * ngMultiplier);
         this.damage = Math.max(1, Math.round(this.damage * ngMultiplier));
         this.actionInterval = Math.max(0.22, this.actionInterval / Math.pow(ngMultiplier, 0.65));
@@ -4217,6 +4329,56 @@ class Boss {
         const frameScale = dt * 60;
         // 원거리 보스는 플레이어가 가까워졌을 때만 후퇴한다. 멀다고 쫓아가지 않는다.
         if (distance < nearBand) this.x -= dir * speed * 1.25 * frameScale;
+    }
+
+    updateAutonomousMovement(dt) {
+        // 등장 연출, 피격 경직, 강습/돌진/급강하 패턴 중에는 자율 이동이 패턴 이동을 덮지 않는다.
+        if (this.isDying || this.spawnTimer > 0 || this.hitStunTimer > 0) return;
+        if (this.approachTimer > 0 || this.midDiveTimer > 0) return;
+        if (this.attackMoveTimer > 0) {
+            this.attackMoveTimer = Math.max(0, this.attackMoveTimer - dt);
+            return;
+        }
+
+        const playerCenter = player.x + player.width / 2;
+        const bossCenter = this.x + this.width / 2;
+        const dx = playerCenter - bossCenter;
+        const distance = Math.abs(dx);
+        const dir = dx >= 0 ? 1 : -1;
+        const frameScale = Math.min(2.5, Math.max(0, dt * 60));
+        this.idleMovePhase += dt * (this.stage === 2 || (this.stage === 4 && this.isMidBoss) ? 2.15 : 1.55);
+
+        let move = 0;
+        const strafe = Math.sin(this.idleMovePhase);
+
+        if (this.stage === 2) {
+            // 환영의 마도사: 멀리서 플레이어를 쫓아다니지 않고, 공중에서 좌우로 재배치하며
+            // 가까워졌을 때만 확실하게 거리를 벌린다.
+            if (distance < 205) move = -dir * 1.65 * frameScale;
+            else if (distance < 245) move = -dir * 0.65 * frameScale + strafe * 0.55 * frameScale;
+            else move = strafe * 1.35 * frameScale;
+        } else if (this.stage === 4 && this.isMidBoss) {
+            // 폭풍 감시자: 공중 선회가 기본 동작이며 근접한 플레이어에게서 후퇴한다.
+            if (distance < 190) move = -dir * 1.75 * frameScale;
+            else if (distance < 230) move = -dir * 0.55 * frameScale + strafe * 0.7 * frameScale;
+            else move = strafe * 1.5 * frameScale;
+        } else {
+            // 근접/혼합형 보스: 일정 거리까지는 스스로 전진하고, 너무 가까우면 짧게 물러난다.
+            // 공격 선택 순간에만 급격히 돌진하도록 하여 평상시 추격은 느리고 읽기 쉽게 유지한다.
+            const preferredDistance = this.stage === 1 ? 158 : this.stage === 3 ? 190 : 205;
+            const approachSpeed = this.stage === 1 ? 1.55 : this.stage === 3 ? 1.35 : 1.25;
+            const retreatSpeed = this.stage === 1 ? 0.95 : this.stage === 3 ? 1.05 : 1.1;
+            if (distance > preferredDistance + 34) {
+                move = dir * approachSpeed * frameScale;
+            } else if (distance < preferredDistance - 34) {
+                move = -dir * retreatSpeed * frameScale;
+            } else {
+                move = strafe * (this.stage === 1 ? 0.72 : 0.9) * frameScale;
+            }
+        }
+
+        this.x += move;
+        this.x = Math.max(24, Math.min(canvas.width - this.width - 24, this.x));
     }
 
     update(dt) {
@@ -4278,6 +4440,8 @@ class Boss {
             return;
         }
 
+        // 공격 타이머와 별개로 매 프레임 자율 이동을 실행해 공격 대기 중에도 보스가 멈춰 서 있지 않게 한다.
+        this.updateAutonomousMovement(dt);
         this.actionTimer += dt;
         this.ultCooldown -= dt;
 
@@ -4314,8 +4478,6 @@ class Boss {
                     this.attackAnim=0.52; this.attackPose='slam';
                 }
                 this.actionTimer=0;
-            } else {
-                this.maintainRangedSpacing(235,1.75,dt);
             }
         } else if (this.stage === 1) {
             if (this.ultCooldown <= 0) {
@@ -4347,12 +4509,7 @@ class Boss {
                     }));
                 }
                 this.actionTimer = 0;
-            } else {
-                // 근접 보스는 공격 선택 전에는 플레이어를 계속 추적하지 않는다.
-            // 돌진/강습 패턴을 선택한 순간에만 vx로 접근한다.
-            this.vx *= 0.92;
-        }
-
+            }
         } else if (this.stage === 2) {
             if (this.ultCooldown <= 0) {
                 this.executeBoss2Ultimate();
@@ -4371,10 +4528,7 @@ class Boss {
                     floatingTexts.push(new FloatingText("공중 순간이동!", this.x, this.y - 15, '#e040fb'));
                 }
                 this.actionTimer = 0;
-            } else {
-                this.maintainRangedSpacing(270, 1.9, dt);
             }
-
         } else if (this.stage === 3) {
             if (this.ultCooldown <= 0) {
                 this.executeBoss3Ultimate();
@@ -4384,6 +4538,7 @@ class Boss {
                 if (rand < 0.4) {
                     this.vy = -14;
                     this.vx = dir * 8;
+                    this.attackMoveTimer = 0.72;
                 } else if (rand < 0.7) {
                     const laneX = Math.max(36, Math.min(canvas.width-36, player.x + player.width/2));
                     const rift = {x:laneX-16,y:35,width:32,height:GROUND_Y-35};
@@ -4397,8 +4552,6 @@ class Boss {
                     }
                 }
                 this.actionTimer = 0;
-            } else {
-                this.maintainRangedSpacing(245, 2.0, dt);
             }
         } else if (this.stage === 4) {
             // 심연의 폭풍 군주: 일반 공격 3종(심연 돌진·표적 낙뢰 연쇄·폭풍 회오리) + 천공 낙뢰 필살기.
@@ -4433,7 +4586,7 @@ class Boss {
                     createHitParticles(originX,GROUND_Y-36,'#67e8f9',18);
                 }
                 this.actionTimer=0;
-            } else { this.maintainRangedSpacing(285, 2.25, dt); }
+            }
         }
 
         if (this.approachTimer > 0) {
@@ -4769,7 +4922,7 @@ function updateSpawns(dt) {
 }
 
 function checkStageProgress() {
-    // 첫 회차는 STAGE 1~3, NG+부터는 STAGE 1~4까지 5레벨마다 보스전을 연다.
+    // 첫 회차는 STAGE 1~3, NG+부터는 STAGE 1~4까지 10레벨마다 정식 보스전을 연다.
     const maxStage = ngPlusClearCount > 0 ? 4 : 3;
     const maxBossLevel = ngPlusClearCount > 0 ? 40 : 30;
     if (bossActive || isTransitioning || gameState === 'LEVEL_UP' || currentStage > maxStage) return;
@@ -4792,7 +4945,7 @@ function triggerBossCinematicTransition(stageNum, milestoneLevel = player.level)
     projectiles = projectiles.filter(p => p instanceof PixelArrow && p.stuck && !p.stuckTarget);
     telegraphs = []; fallingMeteors = [];
 
-    const isMidBoss = milestoneLevel % 10 === 5;
+    const isMidBoss = false; // 5레벨 중간 보스 연출은 비활성화한다.
     const overlay = document.getElementById('boss-transition-overlay');
     document.getElementById('transition-title').innerText = isMidBoss
         ? `STAGE ${stageNum} MID-BOSS APPROACHING`
@@ -4932,7 +5085,9 @@ function continueNewGamePlus() {
     player.isGrounded = true;
     player.isAttackKeyDown = false;
     player.attackKeyPressedTime = 0;
-    player.bowChargeStartedAt = 0;
+    player.bowChargeStartedAt = null;
+    player.bowChargeKeyCode = '';
+    player.bowReleaseRequested = false;
     player.bowShotTriggered = false;
     player.lastBowShotAt = 0;
     player.bowNextAllowedAt = 0;
@@ -5649,6 +5804,22 @@ const pendingRecordNames = new Map();
 const pendingRecordNotes = new Map();
 const pendingRecordUploadingIds = new Set();
 
+// 대기 기록 목록은 항상 첫 두 항목의 실제 높이만큼만 보여 주고 나머지는 내부 스크롤로 관리한다.
+function fitPendingRecordListViewport(list) {
+    if (!list) return;
+    const first = list.children[0];
+    if (!first) { list.style.maxHeight = '0px'; return; }
+    const second = list.children[1] || first;
+    const firstRect = first.getBoundingClientRect();
+    const secondRect = second.getBoundingClientRect();
+    const visibleHeight = Math.max(first.offsetHeight, Math.ceil(secondRect.bottom - firstRect.top));
+    list.style.maxHeight = `${visibleHeight}px`;
+}
+
+window.addEventListener('resize', () => {
+    fitPendingRecordListViewport(document.getElementById('pending-record-list'));
+}, { passive: true });
+
 function writePendingRunRecords(records) {
     pendingRunRecords = Array.isArray(records) ? records.slice(-MAX_PENDING_RUN_RECORDS) : [];
     try { localStorage.setItem(PENDING_RUN_RECORDS_KEY, JSON.stringify(pendingRunRecords)); } catch (_) {}
@@ -5673,8 +5844,9 @@ function renderPendingRunReminder() {
     }
 
     panel.hidden = false;
-    if (summary) summary.textContent = '저장할 기록은 각각 직접 저장하고, 필요 없는 기록은 개별 또는 전체 삭제할 수 있습니다.';
+    if (summary) summary.textContent = '화면에는 최대 2건 표시됩니다. 아래로 스크롤해 다른 기록도 저장하거나 삭제하세요.';
     if (note && !note.dataset.keepMessage) note.textContent = '';
+    const previousScrollTop = list.scrollTop;
     list.replaceChildren();
 
     records.forEach((record, index) => {
@@ -5735,6 +5907,8 @@ function renderPendingRunReminder() {
         item.append(top, details, controls, rowNote);
         list.appendChild(item);
     });
+    fitPendingRecordListViewport(list);
+    list.scrollTop = previousScrollTop;
 }
 
 async function submitPendingRunRecordFromLobby(requestId, item) {
@@ -5748,6 +5922,7 @@ async function submitPendingRunRecordFromLobby(requestId, item) {
         const message = '이 기록에 사용할 이름을 입력해 주세요.';
         pendingRecordNotes.set(requestId, message);
         if (note) note.textContent = message;
+        fitPendingRecordListViewport(document.getElementById('pending-record-list'));
         input?.focus();
         return;
     }
@@ -5760,6 +5935,7 @@ async function submitPendingRunRecordFromLobby(requestId, item) {
         const message = 'Google Sheets API 주소를 확인해 주세요. 기록은 이 기기에 그대로 보존됩니다.';
         pendingRecordNotes.set(requestId, message);
         if (note) note.textContent = message;
+        fitPendingRecordListViewport(document.getElementById('pending-record-list'));
         return;
     }
 
@@ -5795,18 +5971,62 @@ async function submitPendingRunRecordFromLobby(requestId, item) {
     }
 }
 
+let pendingRecordDeleteAction = null;
+let pendingRecordDeletePreviousFocus = null;
+
+function showPendingRecordDeleteModal(message, onConfirm, warning = '삭제한 기록은 복구할 수 없습니다.') {
+    const modal = document.getElementById('modal-pending-delete-confirm');
+    const messageNode = document.getElementById('pending-delete-message');
+    const warningNode = document.getElementById('pending-delete-warning');
+    if (!modal || !messageNode || typeof onConfirm !== 'function') return;
+
+    pendingRecordDeletePreviousFocus = document.activeElement;
+    pendingRecordDeleteAction = onConfirm;
+    messageNode.textContent = String(message || '선택한 임시 기록을 삭제할까요?');
+    if (warningNode) warningNode.textContent = String(warning || '삭제한 기록은 복구할 수 없습니다.');
+    modal.style.display = 'flex';
+    requestAnimationFrame(() => document.getElementById('btn-cancel-pending-delete')?.focus());
+}
+
+function closePendingRecordDeleteModal() {
+    const modal = document.getElementById('modal-pending-delete-confirm');
+    if (modal) modal.style.display = 'none';
+    pendingRecordDeleteAction = null;
+    const previous = pendingRecordDeletePreviousFocus;
+    pendingRecordDeletePreviousFocus = null;
+    if (previous && previous.isConnected && typeof previous.focus === 'function') {
+        try { previous.focus({ preventScroll: true }); } catch (_) { previous.focus(); }
+    }
+}
+
+function confirmPendingRecordDeleteModal() {
+    const action = pendingRecordDeleteAction;
+    closePendingRecordDeleteModal();
+    if (typeof action === 'function') action();
+}
+
+document.getElementById('btn-cancel-pending-delete')?.addEventListener('click', closePendingRecordDeleteModal);
+document.getElementById('btn-confirm-pending-delete')?.addEventListener('click', confirmPendingRecordDeleteModal);
+document.getElementById('modal-pending-delete-confirm')?.addEventListener('click', (event) => {
+    if (event.target?.id === 'modal-pending-delete-confirm') closePendingRecordDeleteModal();
+});
+
 function deletePendingRunRecordFromLobby(requestId) {
     if (!requestId || pendingRecordUploadingIds.has(requestId)) return;
     const record = findPendingRunRecord(requestId);
     if (!record) return;
-    const ok = window.confirm(`기록 ${formatRunTime(Number(record.timeMs) || 0)} · STAGE ${Number(record.stage) || 1} 을(를) 삭제할까요?`);
-    if (!ok) return;
-    pendingRecordNames.delete(requestId);
-    pendingRecordNotes.delete(requestId);
-    removePendingRunRecord(requestId);
-    if (!readPendingRunRecords().length) {
-        try { localStorage.removeItem(ACTIVE_RUN_CHECKPOINT_KEY); } catch (_) {}
-    }
+    showPendingRecordDeleteModal(
+        `기록 ${formatRunTime(Number(record.timeMs) || 0)} · STAGE ${Number(record.stage) || 1} 을(를) 삭제할까요?`,
+        () => {
+            // 확인 버튼을 누른 경우에만 실제 로컬 임시 기록을 제거한다.
+            pendingRecordNames.delete(requestId);
+            pendingRecordNotes.delete(requestId);
+            removePendingRunRecord(requestId);
+            if (!readPendingRunRecords().length) {
+                try { localStorage.removeItem(ACTIVE_RUN_CHECKPOINT_KEY); } catch (_) {}
+            }
+        }
+    );
 }
 
 function deleteAllPendingRunRecordsFromLobby() {
@@ -5817,17 +6037,19 @@ function deleteAllPendingRunRecordsFromLobby() {
     }
     const records = readPendingRunRecords();
     if (!records.length) { renderPendingRunReminder(); return; }
-    const ok = window.confirm(`저장 대기 기록 ${records.length}건을 모두 삭제할까요? 삭제한 기록은 복구할 수 없습니다.`);
-    if (!ok) return;
-
-    pendingRecordNames.clear();
-    pendingRecordNotes.clear();
-    if (typeof pendingRecordSubmissions !== 'undefined') pendingRecordSubmissions.clear();
-    activeResultRequestId = '';
-    try { localStorage.removeItem(ACTIVE_RUN_CHECKPOINT_KEY); } catch (_) {}
-    writePendingRunRecords([]);
-    const note = document.getElementById('pending-record-note');
-    if (note) note.textContent = '';
+    showPendingRecordDeleteModal(
+        `저장 대기 기록 ${records.length}건을 모두 삭제할까요?`,
+        () => {
+            pendingRecordNames.clear();
+            pendingRecordNotes.clear();
+            if (typeof pendingRecordSubmissions !== 'undefined') pendingRecordSubmissions.clear();
+            activeResultRequestId = '';
+            try { localStorage.removeItem(ACTIVE_RUN_CHECKPOINT_KEY); } catch (_) {}
+            writePendingRunRecords([]);
+            const note = document.getElementById('pending-record-note');
+            if (note) note.textContent = '';
+        }
+    );
 }
 
 function addPendingRunRecord(snapshot) {
@@ -6392,6 +6614,10 @@ function pauseGame(autoTimer = false) {
     fixedStepAccumulator = 0;
     // 공격 키를 누른 채 일시정지해도 재개 후 과거 차징이 발사되지 않게 정리한다.
     player.isAttackKeyDown = false;
+    player.attackKeyPressedTime = 0;
+    player.bowChargeStartedAt = null;
+    player.bowChargeKeyCode = '';
+    player.bowReleaseRequested = false;
     keysPressed[keyBindings.attack] = false;
     updatePauseScoreSummary();
     updateCountdownHud();
@@ -6548,7 +6774,7 @@ function renderStatusPanelUI() {
         else if (def.id === 'shield') valText = `-${curLv * 12}%`;
         else if (def.id === 'meleeDmg') valText = `+${curLv * 8}`;
         else if (def.id === 'rangedDmg') valText = `+${curLv * 8}`;
-        else if (def.id === 'chargeSpeed') valText = `${player.getChargeTime().toFixed(1)}s`;
+        else if (def.id === 'chargeSpeed') valText = `${player.getMinimumBowChargeTime().toFixed(2)} / ${player.getChargeTime().toFixed(2)}s`;
         else if (def.id === 'attackSpeed') valText = `${player.getAttackCooldown().toFixed(2)}s`;
         else if (def.id === 'moveSpeed') valText = `+${curLv * 10}%`;
         else if (def.id === 'doubleJump') valText = curLv > 0 ? 'ON' : 'OFF';
@@ -6637,6 +6863,11 @@ function closeLevelUpModal() {
 }
 
 function applyUpgrade(id) {
+    const definition = UPGRADES_DEF.find(item => item.id === id);
+    if (!definition || !Object.prototype.hasOwnProperty.call(player.upgrades, id)) return false;
+    if (player.upgrades[id] >= definition.max) return false;
+
+    // 선택창은 2레벨마다 열리지만, 선택한 능력의 상승량은 기존과 동일하게 1단계다.
     player.upgrades[id]++;
     if (id === 'hp') {
         player.maxHp += 150;
@@ -6646,7 +6877,9 @@ function applyUpgrade(id) {
     } else if (id === 'doubleJump') {
         player.maxJumps = 2;
     }
+
     renderStatusPanelUI();
+    return true;
 }
 
 window.addEventListener('keydown', (e) => {
