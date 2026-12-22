@@ -2320,13 +2320,17 @@ function isGoogleSheetsConfigured() {
     const value = String(GOOGLE_SHEETS_WEB_APP_URL || '').trim();
     return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:[?#].*)?$/.test(value) && !value.includes('PASTE_NEW_');
 }
-// 게임 코드 버전. 새 게임 파일을 배포할 때 이 값을 반드시 올립니다.
-const PIXEL_ARENA_BUILD_VERSION = '2026.12.20.67';
-const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 3000; // GitHub version.json을 3초마다 확인
-const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 1200; // 동시 접속자의 버전 확인 요청이 한 시점에 몰리지 않도록 분산
-const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v1';
+// 웹 게임 업데이트 버전은 같은 폴더의 sw.js에 있는 SW_VERSION 한 곳에서만 관리합니다.
+// 업데이트 확인 요청이 오래 멈춰 전체 확인 루프가 중단되는 일을 막습니다.
+const PIXEL_ARENA_UPDATE_POLL_MIN_MS = 8000;
+const PIXEL_ARENA_UPDATE_POLL_JITTER_MS = 4000;
+const PIXEL_ARENA_UPDATE_REQUEST_TIMEOUT_MS = 6000;
+const PIXEL_ARENA_UPDATE_RETRY_BASE_MS = 4000;
+const PIXEL_ARENA_UPDATE_RETRY_MAX_MS = 30000;
+const PIXEL_ARENA_UPDATE_ATTEMPT_KEY = 'pixelArenaUpdateAttempt_v2';
 let pendingGameUpdate = null;
 let updateCheckRunning = false;
+let updateCheckFailureCount = 0;
 let updateNoticeElement = null;
 const MAX_CONCURRENT_MOBS = 18; // 전장 전체 몬스터 안전 상한. 후반 스테이지의 대규모 웨이브 지원
 const GROUND_Y = 440;
@@ -6956,9 +6960,9 @@ function handleRebind(e) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// 원격 게임 코드 업데이트 신호
-// 웹 버전은 같은 배포 폴더의 version.json을 확인하고, 다운로드판은 로컬 업데이트 도우미가 원격 ZIP을 준비한다.
-// 플레이 중에는 다운로드만 진행하며 TITLE(로비) 상태에서 파일을 교체하고 페이지를 다시 불러온다.
+// 게임 코드 업데이트
+// 웹 버전은 sw.js의 SW_VERSION 변경으로 서비스 워커를 교체합니다.
+// 다운로드판은 기존 로컬 업데이트 도우미를 사용합니다.
 function ensureGameUpdateNotice() {
     if (updateNoticeElement) return updateNoticeElement;
     const el = document.createElement('div');
@@ -6994,13 +6998,34 @@ function hideGameUpdateNotice() {
     if (updateNoticeElement) updateNoticeElement.classList.remove('visible');
 }
 
+// 로컬 업데이트 도우미가 응답하지 않으면 6초 후 요청을 중단합니다.
+async function fetchJsonWithTimeout(url, options = {}, timeoutMs = PIXEL_ARENA_UPDATE_REQUEST_TIMEOUT_MS) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const response = await fetch(url, {
+            cache: 'no-store',
+            ...options,
+            headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache', ...(options.headers || {}) },
+            signal: controller.signal
+        });
+        if (!response.ok) throw new Error(`업데이트 서버 응답 오류: ${response.status}`);
+        return await response.json();
+    } finally {
+        window.clearTimeout(timer);
+    }
+}
+
 function buildGameUpdateUrl(rawUrl, version) {
     try {
         const target = new URL(String(rawUrl || '').trim());
         if (target.protocol !== 'https:') return null;
         if (target.hostname === 'script.google.com' || target.hostname.endsWith('.googleusercontent.com')) return null;
+        // 버전과 매 요청마다 달라지는 값을 넣어 브라우저/중간 캐시가 구 HTML을 재사용하지 않게 합니다.
         target.searchParams.set('pixelarena_version', String(version));
-        target.searchParams.set('pixelarena_refresh', String(Date.now()));
+        // 현재 서비스 워커(sw.js)의 캐시 우회 규칙과 동일한 파라미터를 사용합니다.
+        target.searchParams.set('update_check', '1');
+        target.searchParams.set('pixelarena_refresh', `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`);
         return target.href;
     } catch (_) {
         return null;
@@ -7011,112 +7036,106 @@ function isPixelArcLocalUpdaterHost() {
     return location.protocol === 'http:' && location.hostname === '127.0.0.1' && location.port === '8765';
 }
 
+function readUpdateAttemptState(remoteVersion) {
+    try {
+        const raw = sessionStorage.getItem(PIXEL_ARENA_UPDATE_ATTEMPT_KEY);
+        if (!raw) return null;
+        const state = JSON.parse(raw);
+        if (!state || String(state.version) !== String(remoteVersion)) return null;
+        return state;
+    } catch (_) { return null; }
+}
+
 function applyPendingGameUpdate() {
     if (!pendingGameUpdate || gameState !== 'TITLE') return false;
     const remoteVersion = String(pendingGameUpdate.version || '').trim();
     if (isPixelArcLocalUpdaterHost()) {
         showGameUpdateNotice(`새 버전 ${remoteVersion} 적용 중…`);
-        fetch(`/__update/apply?version=${encodeURIComponent(remoteVersion)}&_=${Date.now()}`, { cache: 'no-store' })
-            .then(response => response.json())
+        fetchJsonWithTimeout(`/__update/apply?version=${encodeURIComponent(remoteVersion)}&_=${Date.now()}`, {}, 12000)
             .then(payload => {
                 if (!payload || payload.ok !== true) throw new Error(payload && payload.error || '업데이트 적용 실패');
                 showGameUpdateNotice(`버전 ${remoteVersion} 적용 완료 · 게임을 다시 불러옵니다.`);
-                window.setTimeout(() => window.location.reload(), 250);
+                window.setTimeout(() => window.location.reload(), 350);
             })
             .catch(error => {
                 console.warn('로컬 게임 업데이트 적용 실패:', error);
-                showGameUpdateNotice(`업데이트 파일은 준비되었지만 적용하지 못했습니다: ${String(error.message || error)}`);
+                showGameUpdateNotice(`업데이트 적용이 지연되고 있습니다. 자동으로 다시 확인합니다. (${String(error.message || error)})`);
             });
         return true;
     }
+
     const updateUrl = buildGameUpdateUrl(pendingGameUpdate.url, remoteVersion);
     if (!updateUrl) {
         showGameUpdateNotice('업데이트 신호는 받았지만 최신 게임 HTTPS 주소가 올바르지 않습니다.');
         return false;
     }
-    let attempted = '';
-    try { attempted = sessionStorage.getItem(PIXEL_ARENA_UPDATE_ATTEMPT_KEY) || ''; } catch (_) {}
-    if (attempted === remoteVersion) {
-        showGameUpdateNotice(`버전 ${remoteVersion} 업데이트 주소를 열었지만 새 코드가 확인되지 않았습니다. 웹 배포 파일과 주소를 확인해 주세요.`);
-        return false;
+
+    // 구버전이 캐시에서 다시 열리면 무한 새로고침하지 않고 잠시 기다렸다 재시도합니다.
+    const previousAttempt = readUpdateAttemptState(remoteVersion);
+    const now = Date.now();
+    if (previousAttempt) {
+        const attempts = Math.max(1, Number(previousAttempt.attempts) || 1);
+        const cooldown = attempts >= 3 ? 120000 : 25000;
+        const elapsed = now - (Number(previousAttempt.attemptedAt) || 0);
+        if (elapsed < cooldown) {
+            showGameUpdateNotice(`새 버전 ${remoteVersion} 파일 반영을 기다리는 중입니다. 자동으로 다시 확인합니다.`);
+            return false;
+        }
     }
-    try { sessionStorage.setItem(PIXEL_ARENA_UPDATE_ATTEMPT_KEY, remoteVersion); } catch (_) {}
+    const attempts = previousAttempt ? Math.max(1, Number(previousAttempt.attempts) || 1) + 1 : 1;
+    try {
+        sessionStorage.setItem(PIXEL_ARENA_UPDATE_ATTEMPT_KEY, JSON.stringify({ version: remoteVersion, attemptedAt: now, attempts }));
+        // 이전 버전에서 쓰던 차단 키가 재시도를 막지 않도록 정리합니다.
+        sessionStorage.removeItem('pixelArenaUpdateAttempt_v1');
+    } catch (_) {}
     showGameUpdateNotice(`새 버전 ${remoteVersion} 적용 중…`);
-    window.setTimeout(() => window.location.replace(updateUrl), 350);
+    window.setTimeout(() => window.location.replace(updateUrl), 400);
     return true;
 }
 
-function checkLocalPixelArcUpdate() {
-    if (!isPixelArcLocalUpdaterHost() || updateCheckRunning || document.visibilityState === 'hidden' || !navigator.onLine) return Promise.resolve(false);
+async function checkLocalPixelArcUpdate() {
+    if (!isPixelArcLocalUpdaterHost() || updateCheckRunning || document.visibilityState === 'hidden' || !navigator.onLine) return false;
     updateCheckRunning = true;
-    return fetch(`/__update/status?_=${Date.now()}`, { cache: 'no-store' })
-        .then(response => {
-            if (!response.ok) throw new Error(`로컬 업데이트 도우미 응답 오류: ${response.status}`);
-            return response.json();
-        })
-        .then(payload => {
-            if (!payload || payload.ok !== true) return false;
-            if (!payload.ready || !payload.version) {
-                if (!pendingGameUpdate) hideGameUpdateNotice();
-                return true;
-            }
-            pendingGameUpdate = { version: String(payload.version), url: 'local-helper', message: String(payload.message || '새 게임 버전이 준비되었습니다.') };
-            if (gameState === 'TITLE') applyPendingGameUpdate();
-            else showGameUpdateNotice(`새 버전 ${payload.version} 다운로드 완료 · 플레이가 끝나고 로비로 돌아오면 자동 적용됩니다.`);
+    try {
+        const payload = await fetchJsonWithTimeout(`/__update/status?_=${Date.now()}-${Math.random()}`, {}, PIXEL_ARENA_UPDATE_REQUEST_TIMEOUT_MS);
+        if (!payload || payload.ok !== true) throw new Error('로컬 업데이트 도우미 응답이 올바르지 않습니다.');
+        updateCheckFailureCount = 0;
+        if (!payload.ready || !payload.version) {
+            if (!pendingGameUpdate) hideGameUpdateNotice();
             return true;
-        })
-        .catch(error => {
-            console.warn('로컬 게임 업데이트 확인 실패:', error);
-            return false;
-        })
-        .finally(() => { updateCheckRunning = false; });
+        }
+        pendingGameUpdate = { version: String(payload.version), url: 'local-helper', message: String(payload.message || '새 게임 버전이 준비되었습니다.') };
+        if (gameState === 'TITLE') applyPendingGameUpdate();
+        else showGameUpdateNotice(`새 버전 ${payload.version} 다운로드 완료 · 플레이가 끝나고 로비로 돌아오면 자동 적용됩니다.`);
+        return true;
+    } catch (error) {
+        updateCheckFailureCount = Math.min(8, updateCheckFailureCount + 1);
+        console.warn('로컬 게임 업데이트 확인 실패:', error);
+        if (updateCheckFailureCount >= 2 && gameState === 'TITLE') showGameUpdateNotice('업데이트 확인이 지연되고 있습니다. 게임은 계속 이용할 수 있으며 자동으로 다시 확인합니다.');
+        return false;
+    } finally {
+        updateCheckRunning = false;
+    }
 }
 
-function checkGameUpdateSignal() {
-    // 다운로드판은 BAT가 시작한 로컬 업데이트 도우미를 통해 최신 ZIP을 준비/적용한다.
+async function checkGameUpdateSignal() {
+    // 웹 실행판은 version.json이 아니라 sw.js의 SW_VERSION 변경으로 업데이트합니다.
+    // 로컬 다운로드판의 전용 업데이트 도우미만 이 폴링 함수를 사용합니다.
     if (isPixelArcLocalUpdaterHost()) return checkLocalPixelArcUpdate();
-    // index.html을 file://로 직접 더블클릭하면 브라우저가 로컬 업데이트 도우미를 호출할 수 없다.
-    if (location.protocol === 'file:') return Promise.resolve(false);
-    if (updateCheckRunning || document.visibilityState === 'hidden' || !navigator.onLine) return Promise.resolve(false);
-    updateCheckRunning = true;
-    const versionUrl = new URL('./version.json', window.location.href);
-    versionUrl.searchParams.set('_', String(Date.now()));
-    return fetch(versionUrl.href, { cache: 'no-store', headers: { 'Cache-Control': 'no-cache' } })
-        .then(response => {
-            if (!response.ok) throw new Error(`버전 파일 응답 오류: ${response.status}`);
-            return response.json();
-        })
-        .then(payload => {
-            const remoteVersion = String(payload && payload.version || '').trim();
-            if (!remoteVersion) throw new Error('version.json에 version 값이 없습니다.');
-            if (compareBuildVersions(remoteVersion, PIXEL_ARENA_BUILD_VERSION) <= 0) {
-                pendingGameUpdate = null;
-                try { sessionStorage.removeItem(PIXEL_ARENA_UPDATE_ATTEMPT_KEY); } catch (_) {}
-                hideGameUpdateNotice();
-                return true;
-            }
-            pendingGameUpdate = {
-                version: remoteVersion,
-                url: window.location.href.split('?')[0].split('#')[0],
-                message: String(payload.message || 'GitHub에 새 게임 버전이 게시되었습니다.')
-            };
-            if (gameState === 'TITLE') {
-                applyPendingGameUpdate();
-            } else {
-                showGameUpdateNotice(`새 버전 ${remoteVersion} 준비 완료 · 게임을 마치고 로비로 돌아오면 자동 적용됩니다.`);
-            }
-            return true;
-        })
-        .catch(error => {
-            // 버전 확인 실패는 게임 및 랭킹 이용을 막지 않습니다.
-            console.warn('GitHub 게임 업데이트 확인 실패:', error);
-            return false;
-        })
-        .finally(() => { updateCheckRunning = false; });
+    return false;
+}
+
+function getNextGameUpdateCheckDelay() {
+    if (updateCheckFailureCount > 0) {
+        const backoff = Math.min(PIXEL_ARENA_UPDATE_RETRY_MAX_MS,
+            PIXEL_ARENA_UPDATE_RETRY_BASE_MS * Math.pow(2, Math.min(updateCheckFailureCount - 1, 4)));
+        return backoff + Math.floor(Math.random() * 2500);
+    }
+    return PIXEL_ARENA_UPDATE_POLL_MIN_MS + Math.floor(Math.random() * PIXEL_ARENA_UPDATE_POLL_JITTER_MS);
 }
 
 function scheduleNextGameUpdateCheck() {
-    const delay = PIXEL_ARENA_UPDATE_POLL_MIN_MS + Math.floor(Math.random() * PIXEL_ARENA_UPDATE_POLL_JITTER_MS);
+    const delay = getNextGameUpdateCheckDelay();
     window.setTimeout(async () => {
         await checkGameUpdateSignal();
         scheduleNextGameUpdateCheck();
@@ -7124,16 +7143,21 @@ function scheduleNextGameUpdateCheck() {
 }
 
 window.addEventListener('focus', () => {
-    if (gameState === 'TITLE') {
-        checkGameUpdateSignal();
-        loadSheetLeaderboard();
-    }
+    if (isPixelArcLocalUpdaterHost()) checkGameUpdateSignal();
+    if (gameState === 'TITLE') loadSheetLeaderboard();
+});
+window.addEventListener('online', () => {
+    updateCheckFailureCount = 0;
+    if (isPixelArcLocalUpdaterHost()) checkGameUpdateSignal();
+});
+window.addEventListener('pageshow', () => {
+    if (isPixelArcLocalUpdaterHost() && gameState === 'TITLE') checkGameUpdateSignal();
 });
 document.addEventListener('visibilitychange', () => {
     if (document.hidden) { persistCountdownRemaining('visibility-hidden'); checkpointActiveRun(); }
-    if (!document.hidden && gameState === 'TITLE') {
-        checkGameUpdateSignal();
-        loadSheetLeaderboard();
+    if (!document.hidden) {
+        if (isPixelArcLocalUpdaterHost()) checkGameUpdateSignal();
+        if (gameState === 'TITLE') loadSheetLeaderboard();
     }
 });
 window.addEventListener('pagehide', () => { persistCountdownRemaining('pagehide'); checkpointActiveRun(); });
@@ -7153,8 +7177,10 @@ document.getElementById('btn-refresh-leaderboard')?.addEventListener('click', ()
     leaderboardLoadError = '';
     loadSheetLeaderboard();
 });
-checkGameUpdateSignal();
-scheduleNextGameUpdateCheck();
+if (isPixelArcLocalUpdaterHost()) {
+    checkGameUpdateSignal();
+    scheduleNextGameUpdateCheck();
+}
 // 랭킹 조회는 매 3초마다 TOP 10 전체를 한 번의 요청으로 가져옵니다.
 // 0~5초 무작위 지연은 저장 요청에만 적용되며 조회 주기에는 영향을 주지 않습니다.
 const LEADERBOARD_REFRESH_INTERVAL_MS = 3000;
@@ -7169,15 +7195,35 @@ function startLeaderboardAutoRefresh() {
 startLeaderboardAutoRefresh();
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    window.addEventListener('load', async () => {
+    let pixelArcSwRegistration = null;
+    let pixelArcSwUpdateCheckRunning = false;
+    const PIXEL_ARC_SW_UPDATE_CHECK_INTERVAL_MS = 60000;
+
+    async function checkPixelArcServiceWorkerUpdate() {
+        if (pixelArcSwUpdateCheckRunning || document.visibilityState === 'hidden' || !navigator.onLine) return;
+        pixelArcSwUpdateCheckRunning = true;
         try {
-            // 페이지를 열 때마다 서비스 워커 스크립트의 최신 버전을 서버에서 확인합니다.
-            const registration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
-            await registration.update();
+            if (!pixelArcSwRegistration) {
+                pixelArcSwRegistration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+            }
+            // SW_VERSION이 바뀌면 브라우저가 새 sw.js를 설치하고 activate 단계로 넘깁니다.
+            await pixelArcSwRegistration.update();
         } catch (err) {
+            // 업데이트 확인 실패는 게임 플레이와 랭킹 기능에 영향을 주지 않습니다.
             console.warn('서비스 워커 최신 버전 확인 실패:', err);
+        } finally {
+            pixelArcSwUpdateCheckRunning = false;
         }
+    }
+
+    window.addEventListener('load', checkPixelArcServiceWorkerUpdate);
+    window.addEventListener('focus', checkPixelArcServiceWorkerUpdate);
+    window.addEventListener('online', checkPixelArcServiceWorkerUpdate);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) checkPixelArcServiceWorkerUpdate();
     });
+    // 이미 열린 게임도 최대 60초 간격으로 sw.js 변경 여부를 확인합니다.
+    window.setInterval(checkPixelArcServiceWorkerUpdate, PIXEL_ARC_SW_UPDATE_CHECK_INTERVAL_MS);
 }
 
 requestAnimationFrame((ts) => {
