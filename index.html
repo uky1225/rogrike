@@ -6120,6 +6120,7 @@ function makeRunRecordSnapshot(reason = 'finished') {
         date: localDateTimeText(new Date()),
         score: mobKills,
         mobKills,
+        maxMonsterKills: mobKills,
         level: cumulativeLevel,
         stage: cumulativeStage,
         maxStage: cumulativeStage,
@@ -6170,6 +6171,7 @@ function buildNamedRecord(name, snapshot) {
         date: String(snapshot.date || localDateTimeText(new Date())),
         score: mobKills,
         mobKills,
+        maxMonsterKills: Math.max(0, Math.floor(Number(snapshot.maxMonsterKills ?? mobKills) || 0)),
         level,
         stage: maxStage,
         maxStage,
@@ -6255,7 +6257,9 @@ function loadSheetLeaderboard() {
                         titles,
                         maxStage: Math.max(0, Math.floor(Number(row.maxStage ?? row.stage) || 0)),
                         // 서버가 반환한 대표 기록의 레벨을 정렬에만 사용하며 UI에는 출력하지 않습니다.
-                        level: Math.max(1, Math.floor(Number(row.level ?? row.maxLevel) || 1))
+                        level: Math.max(1, Math.floor(Number(row.level ?? row.maxLevel) || 1)),
+                        playCount: Math.max(1, Math.floor(Number(row.playCount) || 1)),
+                        maxMonsterKills: Math.max(0, Math.floor(Number(row.maxMonsterKills ?? row.mobKills) || 0))
                     };
                 }).filter(Boolean);
 
@@ -6351,7 +6355,8 @@ function requestSheetRecordUpload(record) {
             `timeMs=${encodeURIComponent(String(record.timeMs))}`,
             `date=${encodeURIComponent(record.date || '')}`,
             `score=${encodeURIComponent(String(record.score || 0))}`,
-            `mobKills=${encodeURIComponent(String(record.mobKills || 0))}`,
+            `mobKills=${encodeURIComponent(String(record.mobKills || record.score || 0))}`,
+            `maxMonsterKills=${encodeURIComponent(String(record.maxMonsterKills ?? record.mobKills ?? record.score ?? 0))}`,
             `level=${encodeURIComponent(String(record.level || 1))}`,
             `stage=${encodeURIComponent(String(record.stage || 1))}`,
             `maxStage=${encodeURIComponent(String(record.maxStage || record.stage || 1))}`,
@@ -6400,7 +6405,9 @@ async function postRunRecordToSheetNow(record) {
                 clearCount: Math.max(0, Math.floor(Number(saved.clearCount ?? record.clearCount) || 0)),
                 maxStage: Math.max(0, Math.floor(Number(saved.maxStage ?? record.maxStage ?? record.stage) || 0)),
                 // 대표 기록의 레벨: TOP 10 행에는 표시하지 않고 정렬에만 사용합니다.
-                level: Math.max(1, Math.floor(Number(saved.level ?? saved.maxLevel ?? record.level) || 1))
+                level: Math.max(1, Math.floor(Number(saved.level ?? saved.maxLevel ?? record.level) || 1)),
+                playCount: Math.max(1, Math.floor(Number(saved.playCount) || 1)),
+                maxMonsterKills: Math.max(0, Math.floor(Number(saved.maxMonsterKills ?? record.maxMonsterKills ?? record.mobKills) || 0))
             };
             record.serverSavedRecord = { ...savedRecord, row: Number(saved.row) || 0 };
             leaderboardRecords = leaderboardRecords
