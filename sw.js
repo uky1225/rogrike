@@ -1,4 +1,4 @@
-const SW_VERSION = 'pixel-arc-roguelike-2026.12.21.68';
+const SW_VERSION = 'pixel-arc-roguelike-2026.12.21.69';
 const CACHE_PREFIX = 'pixel-arc-roguelike-';
 
 self.addEventListener('install', event => {
