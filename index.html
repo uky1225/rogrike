@@ -7,12 +7,12 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="manifest" href="./manifest.webmanifest?v=2026.12.22.71">
-    <link rel="icon" href="./favicon.ico?v=2026.12.22.71" sizes="any">
-    <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png?v=2026.12.22.71">
-    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=2026.12.22.71">
-    <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=2026.12.22.71">
-    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=2026.12.22.71">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
     <title>로그라이크 - 픽셀 아크 : 보스 레이드</title>
     <style>
         * {
@@ -5665,6 +5665,27 @@ let leaderboardRecords = [];
 let lastSubmittedRecord = readLastLocalRecord();
 let leaderboardTotalRecords = 0;
 
+// 공통 랭킹 우선순위: 오호라 클리어 횟수 → 최고 기록 스테이지 → 대표 기록의 레벨(비공개) → 생존 시간.
+// 레벨은 이름별로 따로 최고값을 집계하지 않습니다. 선택된 대표 기록 한 건의 값을 그대로 사용하며 화면에는 표시하지 않습니다. 날짜는 정렬 기준에서 제외합니다.
+function compareLeaderboardRecords(a, b) {
+    const clearDiff = Math.floor(Number(b.clearCount) || 0) - Math.floor(Number(a.clearCount) || 0);
+    if (clearDiff) return clearDiff;
+    const stageA = Math.max(0, Math.floor(Number(a.maxStage ?? a.stage) || 0));
+    const stageB = Math.max(0, Math.floor(Number(b.maxStage ?? b.stage) || 0));
+    const stageDiff = stageB - stageA;
+    if (stageDiff) return stageDiff;
+    // 대표 기록에 저장된 레벨을 숨김 3순위 기준으로 사용합니다.
+    const levelA = Math.max(1, Math.floor(Number(a.level ?? a.maxLevel) || 1));
+    const levelB = Math.max(1, Math.floor(Number(b.level ?? b.maxLevel) || 1));
+    const levelDiff = levelB - levelA;
+    if (levelDiff) return levelDiff;
+    const aMs = Number.isFinite(Number(a.timeMs)) ? Number(a.timeMs) : parseRunTimeMs(a.time);
+    const bMs = Number.isFinite(Number(b.timeMs)) ? Number(b.timeMs) : parseRunTimeMs(b.time);
+    const timeDiff = bMs - aMs;
+    if (timeDiff) return timeDiff;
+    return 0;
+}
+
 let leaderboardRenderToken = 0;
 
 function createLobbyRecordRow(record, index) {
@@ -5711,7 +5732,7 @@ function createLobbyRecordRow(record, index) {
     maxStage.className = 'record-max-stage';
     const maxStageValue = Math.max(0, Math.floor(Number(record.maxStage) || 0));
     maxStage.textContent = maxStageValue > 0 ? String(maxStageValue) : '0';
-    maxStage.title = '이 이름으로 달성한 누적 최대 스테이지';
+    maxStage.title = '이 이름의 최고 랭킹 기록에서 달성한 누적 최대 스테이지';
 
     const time = document.createElement('span');
     time.className = 'record-time';
@@ -5733,11 +5754,7 @@ function renderLobbyRecords() {
     const preservedScrollTop = viewport ? viewport.scrollTop : 0;
     */
 
-    const sorted = [...leaderboardRecords].sort((a, b) => {
-        const aMs = Number.isFinite(Number(a.timeMs)) ? Number(a.timeMs) : parseRunTimeMs(a.time);
-        const bMs = Number.isFinite(Number(b.timeMs)) ? Number(b.timeMs) : parseRunTimeMs(b.time);
-        return (Math.floor(Number(b.clearCount) || 0) - Math.floor(Number(a.clearCount) || 0)) || (bMs - aMs) || String(b.date || '').localeCompare(String(a.date || ''));
-    }).slice(0, 10);
+    const sorted = [...leaderboardRecords].sort(compareLeaderboardRecords).slice(0, 10);
 
     // 서버가 한 번에 반환한 TOP 10 전체를 즉시 표시합니다.
     // 저장 요청만 무작위 지연하며, 조회 결과의 행을 순차 지연하거나 개별 요청하지 않습니다.
@@ -6104,7 +6121,6 @@ function makeRunRecordSnapshot(reason = 'finished') {
         score: mobKills,
         mobKills,
         level: cumulativeLevel,
-        maxLevel: cumulativeLevel,
         stage: cumulativeStage,
         maxStage: cumulativeStage,
         clearCount: Math.max(0, Math.floor(Number(ngPlusClearCount) || 0)),
@@ -6145,7 +6161,7 @@ function restoreInterruptedRunCheckpoint() {
 
 function buildNamedRecord(name, snapshot) {
     const mobKills = Math.max(0, Math.floor(Number(snapshot.mobKills ?? snapshot.score) || 0));
-    const maxLevel = Math.max(1, Math.floor(Number(snapshot.maxLevel ?? snapshot.level) || 1));
+    const level = Math.max(1, Math.floor(Number(snapshot.level ?? snapshot.maxLevel) || 1));
     const maxStage = Math.max(1, Math.floor(Number(snapshot.maxStage ?? snapshot.stage) || 1));
     return {
         name,
@@ -6154,8 +6170,7 @@ function buildNamedRecord(name, snapshot) {
         date: String(snapshot.date || localDateTimeText(new Date())),
         score: mobKills,
         mobKills,
-        level: maxLevel,
-        maxLevel,
+        level,
         stage: maxStage,
         maxStage,
         clearCount: Math.max(0, Math.min(999, Math.floor(Number(snapshot.clearCount ?? ngPlusClearCount) || 0))),
@@ -6238,12 +6253,14 @@ function loadSheetLeaderboard() {
                         date: String(row.date || row.createdAt || ''),
                         clearCount: Math.max(0, Math.min(999, Math.floor(Number(row.clearCount ?? row.ohoraCount ?? row.ngPlusClears) || 0))),
                         titles,
-                        maxStage: Math.max(0, Math.floor(Number(row.maxStage) || 0))
+                        maxStage: Math.max(0, Math.floor(Number(row.maxStage ?? row.stage) || 0)),
+                        // 서버가 반환한 대표 기록의 레벨을 정렬에만 사용하며 UI에는 출력하지 않습니다.
+                        level: Math.max(1, Math.floor(Number(row.level ?? row.maxLevel) || 1))
                     };
                 }).filter(Boolean);
 
                 leaderboardRecords = normalized
-                    .sort((a, b) => ((Math.floor(Number(b.clearCount) || 0) - Math.floor(Number(a.clearCount) || 0)) || (b.timeMs - a.timeMs) || String(b.date || '').localeCompare(String(a.date || '')) ))
+                    .sort(compareLeaderboardRecords)
                     .slice(0, 10);
                 const total = payload && !Array.isArray(payload) ? Number(payload.totalRecords) : NaN;
                 leaderboardTotalRecords = Number.isFinite(total) && total >= 0 ? total : normalized.length;
@@ -6336,7 +6353,6 @@ function requestSheetRecordUpload(record) {
             `score=${encodeURIComponent(String(record.score || 0))}`,
             `mobKills=${encodeURIComponent(String(record.mobKills || 0))}`,
             `level=${encodeURIComponent(String(record.level || 1))}`,
-            `maxLevel=${encodeURIComponent(String(record.maxLevel || record.level || 1))}`,
             `stage=${encodeURIComponent(String(record.stage || 1))}`,
             `maxStage=${encodeURIComponent(String(record.maxStage || record.stage || 1))}`,
             `clearCount=${encodeURIComponent(String(record.clearCount || 0))}`,
@@ -6364,8 +6380,8 @@ async function postRunRecordToSheetNow(record) {
                 updateRecordUploadStatus(`기존 요청 확인${savedRowText}`);
             } else if (result.mergedByName) {
                 updateRecordUploadStatus(result.improved
-                    ? `동일 이름의 최고 기록 갱신${savedRowText}`
-                    : `동일 이름의 기존 최고 기록 유지${savedRowText}`);
+                    ? `동일 이름의 대표 기록 전체 갱신${savedRowText}`
+                    : `동일 이름의 기존 대표 기록 유지${savedRowText}`);
             } else {
                 updateRecordUploadStatus(`구글 시트 기록 완료${savedRowText}`);
             }
@@ -6382,13 +6398,15 @@ async function postRunRecordToSheetNow(record) {
                 timeMs: savedTimeMs,
                 date: String(saved.date || record.date || ''),
                 clearCount: Math.max(0, Math.floor(Number(saved.clearCount ?? record.clearCount) || 0)),
-                maxStage: Math.max(0, Math.floor(Number(saved.maxStage ?? record.maxStage ?? record.stage) || 0))
+                maxStage: Math.max(0, Math.floor(Number(saved.maxStage ?? record.maxStage ?? record.stage) || 0)),
+                // 대표 기록의 레벨: TOP 10 행에는 표시하지 않고 정렬에만 사용합니다.
+                level: Math.max(1, Math.floor(Number(saved.level ?? saved.maxLevel ?? record.level) || 1))
             };
             record.serverSavedRecord = { ...savedRecord, row: Number(saved.row) || 0 };
             leaderboardRecords = leaderboardRecords
                 .filter(item => String(item.name || '') !== savedName)
                 .concat(savedRecord)
-                .sort((a, b) => ((Math.floor(Number(b.clearCount) || 0) - Math.floor(Number(a.clearCount) || 0)) || (b.timeMs - a.timeMs) || String(b.date || '').localeCompare(String(a.date || ''))))
+                .sort(compareLeaderboardRecords)
                 .slice(0, 10);
             if (result.newName) leaderboardTotalRecords += 1;
             leaderboardTotalRecords = Math.max(leaderboardTotalRecords, leaderboardRecords.length);
